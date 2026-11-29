@@ -276,6 +276,12 @@ Metanorma::Document::Components::Inline::FmtTitleElement:
 Metanorma::Document::Components::Inline::FmtXrefLabelElement:
   container: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
 
+Metanorma::Document::Components::Inline::FmtXrefElement:
+  bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
+  input: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
+  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
+  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
+
 Metanorma::Document::Components::Inline::FnElement:
   hiddenref: "OPEN metanorma-ietf#293: footnote family"
   original_reference: "OPEN metanorma-ietf#293: footnote family"
