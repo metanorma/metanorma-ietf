@@ -29,6 +29,18 @@ module Metanorma
         register_render "Metanorma::Standoc::Document::Sections::DefinitionSection",
                         :render_clause
 
+        # The flavor's own theme resolution (mirrors the iso wiring):
+        # THEME_DIR lives in the parent namespace file (html.rb). The
+        # inherited resolve_theme pins the ISO gem's own theme dir,
+        # which leaves the flavor's templates unresolvable (the rfc
+        # cover) — the flavor resolves its own instead, and an
+        # explicit `theme:` passed to Generator.generate still wins.
+        def resolve_theme
+          return load_theme_override(@theme_override) if @theme_override
+
+          Metanorma::Html::Theme.from_theme_dir(THEME_DIR)
+        end
+
         # RFC documents carry an RFC header (stream, category, date,
         # docidentifier, authors) instead of an ISO standards cover.
         def render_coverpage(doc)
