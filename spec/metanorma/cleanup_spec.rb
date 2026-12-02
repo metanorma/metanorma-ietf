@@ -98,13 +98,11 @@ RSpec.describe Metanorma::Ietf do
                  <letter-symbol>
                    <name>
                      <stem type="MathML" block="false">
-                       <math xmlns="http://www.w3.org/1998/Math/MathML">
-                         <mstyle displaystyle="false">
-                           <msub>
-                             <mi>t</mi>
-                             <mn>90</mn>
-                           </msub>
-                         </mstyle>
+                       <math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false">
+                         <msub>
+                           <mi>t</mi>
+                           <mn>90</mn>
+                         </msub>
                        </math>
                        <asciimath>t_90</asciimath>
                      </stem>
@@ -116,13 +114,11 @@ RSpec.describe Metanorma::Ietf do
                    <p id="_">This paragraph is extraneous</p>
                    <formula id="_">
                      <stem type="MathML" block="true">
-                       <math xmlns="http://www.w3.org/1998/Math/MathML">
-                         <mstyle displaystyle="true">
-                           <msub>
-                             <mi>t</mi>
-                             <mi>A</mi>
-                           </msub>
-                         </mstyle>
+                       <math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="true">
+                         <msub>
+                           <mi>t</mi>
+                           <mi>A</mi>
+                         </msub>
                        </math>
                        <asciimath>t_A</asciimath>
                      </stem>

@@ -316,8 +316,8 @@ RSpec.describe "IETF inline rendering (WS3)" do
       <sections><clause id="inlineclause"><title>Inline</title>
       <p>
       <stem type="AsciiMath">&lt;A&gt;</stem>
-      <stem type="MathML"><math xmlns="http://www.w3.org/1998/Math/MathML"><mstyle displaystyle="true"><mi>X</mi></mstyle></math></stem>
-      <stem type="MathML"><math xmlns="http://www.w3.org/1998/Math/MathML"><mstyle displaystyle="true"><mi>X</mi></mstyle></math><asciimath>XYZ</asciimath></stem>
+      <stem type="MathML"><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="true"><mi>X</mi></math></stem>
+      <stem type="MathML"><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="true"><mi>X</mi></math><asciimath>XYZ</asciimath></stem>
       <stem type="None">Latex?</stem>
       </p>
       </clause></sections>
