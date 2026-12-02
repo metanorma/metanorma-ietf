@@ -275,7 +275,7 @@ RSpec.describe Metanorma::Ietf do
             <p id="_">See<index primary="true"><primary>See</primary></index>#{' '}
             Index <em>term</em><index><primary><em>term</em></primary></index>#{' '}
             and<index primary="true"><primary>A<sub>B</sub></primary>
-            <secondary><stem type="MathML" block="false"><math xmlns="http://www.w3.org/1998/Math/MathML"><mstyle displaystyle="false"><mi>α</mi></mstyle></math><asciimath>alpha</asciimath></stem></secondary>
+            <secondary><stem type="MathML" block="false"><math xmlns="http://www.w3.org/1998/Math/MathML" displaystyle="false"><mi>α</mi></math><asciimath>alpha</asciimath></stem></secondary>
             <tertiary>Ⲁ</tertiary></index>.</p>
         </sections>
       </metanorma>
