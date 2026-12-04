@@ -3,7 +3,7 @@ source "https://rubygems.org"
 gemspec
 gem "metanorma-mirror", "~> 1.0", github: "metanorma/metanorma-mirror", branch: "main"
 
-gem "metanorma-standoc", "~> 3.5.7" # Standoc::Document rename
+gem "metanorma-standoc", "~> 3.5.42"
 gem "metanorma-document", "~> 0.5.15"
 gem "isodoc", "~> 3.7.9"
 gem "pubid", "~> 2.0"
