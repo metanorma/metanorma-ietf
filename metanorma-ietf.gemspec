@@ -42,7 +42,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "metanorma-ietf-data"
   spec.add_dependency "metanorma-standoc", "~> 3.5.48"
   spec.add_dependency "leptris", "~> 1.9"
-  spec.add_dependency "relaton", "~> 3.1.22"
+  spec.add_dependency "relaton", "~> 3.1.24"
 
   spec.metadata["rubygems_mfa_required"] = "true"
 end
