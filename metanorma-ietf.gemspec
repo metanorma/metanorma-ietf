@@ -40,7 +40,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "isodoc", "~> 3.7.46"
   spec.add_dependency "metanorma-document"
   spec.add_dependency "metanorma-ietf-data"
-  spec.add_dependency "metanorma-standoc", "~> 3.5.42"
+  spec.add_dependency "metanorma-standoc", "~> 3.5.48"
   spec.add_dependency "leptris", "~> 1.9"
   spec.add_dependency "relaton", "~> 3.1.22"
 
