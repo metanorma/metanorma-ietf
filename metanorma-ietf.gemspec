@@ -37,12 +37,12 @@ Gem::Specification.new do |spec|
   spec.required_ruby_version = Gem::Requirement.new(">= 3.3.0")
 
   spec.add_dependency "base64"
-  spec.add_dependency "isodoc", "~> 3.7"
+  spec.add_dependency "isodoc", "~> 3.7.46"
   spec.add_dependency "metanorma-document"
   spec.add_dependency "metanorma-ietf-data"
   spec.add_dependency "metanorma-standoc", "~> 3.5.42"
   spec.add_dependency "leptris", "~> 1.9"
-  spec.add_dependency "relaton", "~> 3.1.1"
+  spec.add_dependency "relaton", "~> 3.1.22"
 
   spec.metadata["rubygems_mfa_required"] = "true"
 end
