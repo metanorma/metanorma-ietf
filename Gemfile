@@ -1,15 +1,11 @@
 source "https://rubygems.org"
 
 gemspec
-gem "metanorma-mirror", "~> 1.0", github: "metanorma/metanorma-mirror", branch: "main"
 
-gem "metanorma-standoc", "~> 3.5.42"
-gem "metanorma-document", "~> 0.5.15"
-gem "isodoc", "~> 3.7.46"
-gem "pubid", "~> 2.0"
+gem "metanorma-mirror", "~> 1.0", github: "metanorma/metanorma-mirror", branch: "main"
+gem "metanorma-iso", github: "metanorma/metanorma-iso", branch: "main"
 
 gem "canon"
-gem "htmlentities"
 gem "metanorma", "~> 2.5.14"
 gem "rake"
 gem "rspec"
@@ -20,8 +16,3 @@ gem "timecop"
 gem "webmock"
 
 eval_gemfile("Gemfile.devel") rescue nil
-
-gem "metanorma-iso", github: "metanorma/metanorma-iso", branch: "main"
-gem "metanorma-core", "~> 0.2.7" # published flavor/taste table (metanorma-core#18)
-# leptris 1.9.359+ drops Declaration#to_xml and changes the validator
-# surface (leptris#1733); pin the 1.9.356-era pair until leptris ships

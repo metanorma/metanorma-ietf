@@ -36,13 +36,24 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
   spec.required_ruby_version = Gem::Requirement.new(">= 3.3.0")
 
+  spec.add_dependency "asciidoctor"
   spec.add_dependency "base64"
+  spec.add_dependency "htmlentities"
   spec.add_dependency "isodoc", "~> 3.7.46"
-  spec.add_dependency "metanorma-document"
-  spec.add_dependency "metanorma-ietf-data"
-  spec.add_dependency "metanorma-standoc", "~> 3.5.48"
   spec.add_dependency "leptris", "~> 1.9"
-  spec.add_dependency "relaton", "~> 3.1.24"
+  spec.add_dependency "lutaml-model", "~> 0.8.214"
+  spec.add_dependency "metanorma-core", "~> 0.2.7"
+  spec.add_dependency "metanorma-document", "~> 0.5.15"
+  spec.add_dependency "metanorma-ietf-data"
+  spec.add_dependency "metanorma-iso"
+  spec.add_dependency "metanorma-standoc", "~> 3.5.48"
+  spec.add_dependency "metanorma-utils"
+  spec.add_dependency "nokogiri"
+  spec.add_dependency "plurimath"
+  spec.add_dependency "relaton", "~> 3.1.30"
+  spec.add_dependency "rfcxml"
+  spec.add_dependency "sterile"
+  spec.add_dependency "vectory"
 
   spec.metadata["rubygems_mfa_required"] = "true"
 end
