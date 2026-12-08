@@ -41,7 +41,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "htmlentities"
   spec.add_dependency "isodoc", "~> 3.7.46"
   spec.add_dependency "leptris", "~> 1.9"
-  spec.add_dependency "lutaml-model", "~> 0.8.214"
+  spec.add_dependency "lutaml-model", "~> 0.8.214", "!= 0.8.215"
   spec.add_dependency "metanorma-core", "~> 0.2.7"
   spec.add_dependency "metanorma-document", "~> 0.5.15"
   spec.add_dependency "metanorma-ietf-data"
