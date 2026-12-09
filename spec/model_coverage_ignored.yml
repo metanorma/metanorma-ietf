@@ -1920,3 +1920,19 @@ Relaton::Bib::LocalizedString:
 Relaton::Bib::Address:
   postcode: "relaton metadata; no RFC v3 carrier (parity with released leg)"
   state: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+# 2026-12-09 pass: relaton 3.1.31's subdivision unit-record vocabulary.
+# A unit reference links a subdivision to its unit record; the RFC v3
+# output carries no carrier for it today. Rendering tracked in
+# metanorma-ietf#407; the attributes stay UNTRIAGED until the
+# transformer learns to emit them.
+Metanorma::Document::Relaton::OrgSubdivision:
+  unit_ref: "UNTRIAGED: unit record link; no RFC v3 carrier (#407)"
+  identifier: "UNTRIAGED: subdivision identifier; no RFC v3 carrier (#407)"
+  logo: "UNTRIAGED: subdivision logo; no RFC v3 carrier (#407)"
+  subtype: "UNTRIAGED: subdivision subtype; no RFC v3 carrier (#407)"
+
+Relaton::Org::Unit::UnitRef:
+  notation: "UNTRIAGED: unit record link; no RFC v3 carrier (#407)"
+  ref: "UNTRIAGED: unit record link; no RFC v3 carrier (#407)"
+  scheme: "UNTRIAGED: unit record link; no RFC v3 carrier (#407)"
