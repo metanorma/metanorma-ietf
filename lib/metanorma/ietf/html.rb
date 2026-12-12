@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "metanorma/iso/html"
-
 module Metanorma
   module Ietf
     # HTML format slice for the flavor: the renderer, registered with
