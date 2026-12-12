@@ -1974,3 +1974,6 @@ Metanorma::Standoc::Document::Elements::FormInput:
   maxlength: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   minlength: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   readonly: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
+
+Metanorma::Standoc::Document::Elements::Label:
+  for_attr: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
