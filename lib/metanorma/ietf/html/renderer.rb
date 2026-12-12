@@ -38,6 +38,18 @@ module Metanorma
           Metanorma::Html::Theme.from_theme_dir(THEME_DIR)
         end
 
+        def render_sections(sections, **_opts)
+          children = collect_ordered_children(sections)
+          parts = []
+          children.each do |node|
+            next if node.is_a?(String)
+            next if is_title_element?(node, sections)
+
+            parts << (render(node, level: 1) || "")
+          end
+          parts.join
+        end
+
         # RFC documents carry an RFC header (stream, category, date,
         # docidentifier, authors) instead of an ISO standards cover.
         def render_coverpage(doc)
