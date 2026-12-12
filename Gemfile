@@ -3,7 +3,6 @@ source "https://rubygems.org"
 gemspec
 
 gem "metanorma-mirror", "~> 1.0", github: "metanorma/metanorma-mirror", branch: "main"
-gem "metanorma-iso", github: "metanorma/metanorma-iso", branch: "main"
 
 gem "canon"
 gem "rake"

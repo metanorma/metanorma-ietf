@@ -1,40 +1,37 @@
 # frozen_string_literal: true
 
-require "metanorma/iso/html"
-
 module Metanorma
   module Ietf
     # HTML format slice for the flavor: the renderer, registered with
-    # the harness from ietf/document.rb. Renders iso-style; the IETF
-    # root uses the IETF sections plus shared standoc classes.
+    # the harness from ietf/document.rb. Renders through the shared
+    # StandardRenderer; the IETF root uses the IETF sections plus
+    # shared standoc classes.
     module Html
-      class Renderer < Metanorma::Iso::Html::Renderer
-        register_render "Metanorma::Ietf::Document::Root", :render_document
+      class Renderer < Metanorma::Html::StandardRenderer
+        register_render "Metanorma::Ietf::Document::Root",
+                        :render_standard_document
         register_render "Metanorma::Ietf::Document::Sections::IetfSections",
                         :render_sections
         register_render "Metanorma::Ietf::Document::Sections::IetfAnnexSection",
-                        :render_annex
+                        :render_annex_section
         register_render "Metanorma::Standoc::Document::Sections::Preface",
                         :render_preface
         register_render "Metanorma::Standoc::Document::Sections::ClauseSection",
-                        :render_clause
+                        :render_standard_section
         register_render "Metanorma::Standoc::Document::Sections::AnnexSection",
-                        :render_annex
+                        :render_annex_section
         register_render "Metanorma::Standoc::Document::Sections::ContentSection",
-                        :render_clause
+                        :render_standard_section
         register_render "Metanorma::Standoc::Document::Sections::TermsSection",
                         :render_terms_section
         register_render "Metanorma::Standoc::Document::Sections::BibliographySection",
-                        :render_clause
+                        :render_references_section
         register_render "Metanorma::Standoc::Document::Sections::DefinitionSection",
-                        :render_clause
+                        :render_standard_section
 
-        # The flavor's own theme resolution (mirrors the iso wiring):
-        # THEME_DIR lives in the parent namespace file (html.rb). The
-        # inherited resolve_theme pins the ISO gem's own theme dir,
-        # which leaves the flavor's templates unresolvable (the rfc
-        # cover) — the flavor resolves its own instead, and an
-        # explicit `theme:` passed to Generator.generate still wins.
+        # The flavor's own theme resolution: THEME_DIR lives in the
+        # parent namespace file (html.rb). An explicit `theme:` passed
+        # to Generator.generate still wins.
         def resolve_theme
           return load_theme_override(@theme_override) if @theme_override
 
@@ -49,10 +46,10 @@ module Metanorma
 
           render_liquid("_rfc_cover.html.liquid", {
                           "stream" => "Internet Engineering Task Force (IETF)",
-                          "category" => extract_doctype(bibdata).to_s,
+                          "category" => cover_doctype_value(bibdata).to_s,
                           "date" => rfc_date(bibdata).to_s,
                           "docid" => rfc_docid(bibdata).to_s,
-                          "title" => cover_title(bibdata, "en").to_s,
+                          "title" => extract_display_title(bibdata).to_s,
                           "authors" => rfc_authors(bibdata),
                         })
         end

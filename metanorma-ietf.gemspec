@@ -47,7 +47,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency "lutaml", "~> 0.12.0", "!= 0.8.215"
   spec.add_dependency "metanorma-document", "~> 0.5.15"
   spec.add_dependency "metanorma-ietf-data"
-  spec.add_dependency "metanorma-iso"
   spec.add_dependency "nokogiri"
   spec.add_dependency "plurimath"
   spec.add_dependency "relaton", "~> 3.1.30"
