@@ -866,6 +866,10 @@ Metanorma::Document::Components::Lists::ListItem:
   checkedcheckbox: "adjudicated low/design: checkbox li (WS5b A4.12; old output was invalid v3)"
   label: "no per-li label in v3 (parity)"
   uncheckedcheckbox: "adjudicated low/design: checkbox li (WS5b A4.12; old output was invalid v3)"
+  admonition: "0.4.x model migration: attribute introduced on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
+  permission: "0.4.x model migration: attribute introduced on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
+  recommendation: "0.4.x model migration: attribute introduced on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
+  requirement: "0.4.x model migration: attribute introduced on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Document::Components::Lists::OrderedList:
   display: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
@@ -1951,11 +1955,6 @@ Metanorma::Document::Components::Inline::FmtTermsourceElement:
   textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
 
-Metanorma::Document::Components::Lists::ListItem:
-  admonition: "0.4.x model migration: attribute introduced on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  permission: "0.4.x model migration: attribute introduced on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  recommendation: "0.4.x model migration: attribute introduced on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  requirement: "0.4.x model migration: attribute introduced on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Document::Elements::Add:
   bookmark: "0.4.x model migration: attribute introduced on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
