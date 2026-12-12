@@ -1967,3 +1967,10 @@ Metanorma::Document::Elements::Del:
   input: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
+
+Metanorma::Standoc::Document::Elements::FormInput:
+  checked: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
+  disabled: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
+  maxlength: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
+  minlength: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
+  readonly: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
