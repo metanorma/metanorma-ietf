@@ -25,7 +25,7 @@ module Metanorma
         register_render "Metanorma::Standoc::Document::Sections::TermsSection",
                         :render_terms_section
         register_render "Metanorma::Standoc::Document::Sections::BibliographySection",
-                        :render_references_section
+                        :render_bibliography
         register_render "Metanorma::Standoc::Document::Sections::DefinitionSection",
                         :render_standard_section
 
