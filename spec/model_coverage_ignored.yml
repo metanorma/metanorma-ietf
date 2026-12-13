@@ -776,6 +776,7 @@ Metanorma::Document::Components::Inline::SemxElement:
   admitted_child: "OPEN metanorma-ietf#292: flattening family (WS5b T3)"
   annotation_child: "OPEN metanorma-ietf#292: flattening family (WS5b T3)"
   author_child: "OPEN metanorma-ietf#292: flattening family (WS5b T3)"
+  bookmark: "0.4.x model migration: attribute introduced on the unified models (metanorma-document 0.5.32 semx bookmark); no RFC v3 carrier in the transformer (the shared HTML harness renders it)"
   br_child: "OPEN metanorma-ietf#292: flattening family (WS5b T3)"
   callout_annotation_child: "OPEN metanorma-ietf#292: flattening family (WS5b T3)"
   concept_child: "OPEN metanorma-ietf#292: flattening family (WS5b T3)"
