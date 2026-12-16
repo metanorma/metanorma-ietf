@@ -28,6 +28,7 @@ Metanorma::Document::Components::AncillaryBlocks::CoordsElement:
   y: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Document::Components::AncillaryBlocks::ExampleBlock:
+  admonition: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   permission: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
   recommendation: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
   requirement: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
@@ -878,6 +879,7 @@ Metanorma::Document::Components::Lists::OrderedList:
   display_style: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Document::Components::MultiParagraph::AdmonitionBlock:
+  deviation: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   add: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   alignment: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   block_class: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
@@ -906,6 +908,7 @@ Metanorma::Document::Components::MultiParagraph::ParagraphsBlock:
   type_attr: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
 
 Metanorma::Document::Components::MultiParagraph::QuoteBlock:
+  deviation: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   add: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   alignment: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   bookmark: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
@@ -937,6 +940,7 @@ Metanorma::Document::Components::MultiParagraph::ReviewBlock:
   type_attr: "annotation/review carrier: cref pipeline is a bucket-A model-vintage deferral (#291)"
 
 Metanorma::Document::Components::Paragraphs::ParagraphBlock:
+  deviation: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   add: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   alignment: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   bookmark: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
@@ -952,6 +956,7 @@ Metanorma::Document::Components::Paragraphs::ParagraphBlock:
   type_attr: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
 
 Metanorma::Document::Components::Paragraphs::ParagraphWithFootnote:
+  deviation: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   add: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   alignment: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   bookmark: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
@@ -1036,6 +1041,7 @@ Metanorma::Document::Components::Tables::HeaderTableCell:
   valign: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
 
 Metanorma::Document::Components::Tables::TableBlock:
+  deviation: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   colgroup: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   subsequence: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   summary: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
@@ -1078,6 +1084,7 @@ Metanorma::Document::Components::TextElements::TextElementType:
   elements: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
 
 Metanorma::Document::Components::TextElements::UnderlineElement:
+  style: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   bookmark: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   input: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
@@ -1287,6 +1294,7 @@ Metanorma::Ietf::Document::Sections::IetfAnnexSection:
   variant_title: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Ietf::Document::Sections::IetfClauseSection:
+  untitled: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   amend: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   columnbreaks: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
@@ -1644,6 +1652,7 @@ Metanorma::Standoc::Document::Metadata::MetanormaSemanticSource:
   semantic_roots: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Standoc::Document::Metadata::PresentationMetadata:
+  ol_label_list: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   color_admonition_caution: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   color_admonition_editor: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   color_admonition_important: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
@@ -1773,6 +1782,7 @@ Metanorma::Standoc::Document::Metadata::Unitsml::UnitsmlRoot:
   unit_set: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Standoc::Document::Sections::ClauseSection:
+  untitled: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   amend: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   columnbreaks: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
