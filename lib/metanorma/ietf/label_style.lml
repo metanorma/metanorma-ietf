@@ -41,7 +41,16 @@ instance IETFLabelStyle < LabelStyle {
     "id:annex_figure_labeller",
     "id:table_labeller",
     "id:annex_table_labeller",
-    "id:note_labeller"
+    "id:note_labeller",
+    "id:subclause_note_labeller",
+    "id:annex_note_labeller",
+    "id:annex_clause_note_labeller",
+    "id:foreword_note_labeller",
+    "id:abstract_note_labeller",
+    "id:introduction_note_labeller",
+    "id:acknowledgements_note_labeller",
+    "id:formula_labeller",
+    "id:annex_formula_labeller"
   ]
 
   // References to all sequences used in this style
@@ -66,7 +75,9 @@ instance IETFLabelStyle < LabelStyle {
     AnnexFigureLabelTemplate,
     TableLabelTemplate,
     AnnexTableLabelTemplate,
-    NoteLabelTemplate
+    NoteLabelTemplate,
+    FormulaLabelTemplate,
+    AnnexFormulaLabelTemplate
   ]
 
   // References to all contexts used in this style
@@ -75,7 +86,11 @@ instance IETFLabelStyle < LabelStyle {
     ClauseContext,
     SubclauseContext,
     AnnexContext,
-    AnnexClauseContext
+    AnnexClauseContext,
+    ForewordContext,
+    AbstractContext,
+    IntroductionContext,
+    AcknowledgementsContext
   ]
 }
 
@@ -107,6 +122,34 @@ instance AnnexClauseContext < LabelContext {
   name = "annex_clause"
   parent = AnnexContext
   definition "Context for sections within appendices"
+}
+
+// Preface sections scope their own notes.
+instance ForewordContext < LabelContext {
+  name = "foreword"
+  parent = DocumentContext
+  definition "Context for the foreword"
+}
+
+// Preface sections scope their own notes.
+instance AbstractContext < LabelContext {
+  name = "abstract"
+  parent = DocumentContext
+  definition "Context for the abstract"
+}
+
+// Preface sections scope their own notes.
+instance IntroductionContext < LabelContext {
+  name = "introduction"
+  parent = DocumentContext
+  definition "Context for the introduction"
+}
+
+// Preface sections scope their own notes.
+instance AcknowledgementsContext < LabelContext {
+  name = "acknowledgements"
+  parent = DocumentContext
+  definition "Context for the acknowledgements"
 }
 
 // Section templates: headings carry a trailing dot per component;
@@ -290,4 +333,97 @@ instance NoteLabeller < Labeller {
   type = "note"
   template = NoteLabelTemplate
   definition "Labeller for notes (bare, unnumbered)"
+}
+
+instance SubclauseNoteLabeller < Labeller {
+  id = "subclause_note_labeller"
+  sequence = DecimalNumericSequence
+  context = SubclauseContext
+  type = "note"
+  template = NoteLabelTemplate
+  definition "Labeller for notes: the count restarts in each subclause"
+}
+
+instance AnnexNoteLabeller < Labeller {
+  id = "annex_note_labeller"
+  sequence = DecimalNumericSequence
+  context = AnnexContext
+  type = "note"
+  template = NoteLabelTemplate
+  definition "Labeller for notes: the count restarts in each annex"
+}
+
+instance AnnexClauseNoteLabeller < Labeller {
+  id = "annex_clause_note_labeller"
+  sequence = DecimalNumericSequence
+  context = AnnexClauseContext
+  type = "note"
+  template = NoteLabelTemplate
+  definition "Labeller for notes: the count restarts in each annex clause"
+}
+
+instance ForewordNoteLabeller < Labeller {
+  id = "foreword_note_labeller"
+  sequence = DecimalNumericSequence
+  context = ForewordContext
+  type = "note"
+  template = NoteLabelTemplate
+  definition "Labeller for notes: the count restarts in each foreword"
+}
+
+instance AbstractNoteLabeller < Labeller {
+  id = "abstract_note_labeller"
+  sequence = DecimalNumericSequence
+  context = AbstractContext
+  type = "note"
+  template = NoteLabelTemplate
+  definition "Labeller for notes: the count restarts in each abstract"
+}
+
+instance IntroductionNoteLabeller < Labeller {
+  id = "introduction_note_labeller"
+  sequence = DecimalNumericSequence
+  context = IntroductionContext
+  type = "note"
+  template = NoteLabelTemplate
+  definition "Labeller for notes: the count restarts in each introduction"
+}
+
+instance AcknowledgementsNoteLabeller < Labeller {
+  id = "acknowledgements_note_labeller"
+  sequence = DecimalNumericSequence
+  context = AcknowledgementsContext
+  type = "note"
+  template = NoteLabelTemplate
+  definition "Labeller for notes: the count restarts in each acknowledgements"
+}
+
+// Formulas: numbered through the document, and within each appendix.
+instance FormulaLabelTemplate < LabelTemplate {
+  pattern = "(%n)"
+  definition "Template for formula labels"
+}
+
+instance FormulaLabeller < Labeller {
+  id = "formula_labeller"
+  sequence = DecimalNumericSequence
+  context = DocumentContext
+  type = "formula"
+  template = FormulaLabelTemplate
+  definition "Labeller for formulas in the document"
+}
+
+instance AnnexFormulaLabelTemplate < LabelTemplate {
+  pattern = "(%pn.%n)"
+  definition "Template for formula labels in appendices"
+}
+
+instance AnnexFormulaLabeller < Labeller {
+  id = "annex_formula_labeller"
+  sequence = DecimalNumericSequence
+  context = AnnexContext
+  parent = AnnexLabeller
+  type = "formula"
+  template = AnnexFormulaLabelTemplate
+  definition "Labeller for formulas in appendices"
 }
