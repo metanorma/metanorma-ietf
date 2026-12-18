@@ -49,6 +49,14 @@ instance IETFLabelStyle < LabelStyle {
     "id:abstract_note_labeller",
     "id:introduction_note_labeller",
     "id:acknowledgements_note_labeller",
+    "id:example_labeller",
+    "id:subclause_example_labeller",
+    "id:annex_example_labeller",
+    "id:annex_clause_example_labeller",
+    "id:foreword_example_labeller",
+    "id:abstract_example_labeller",
+    "id:introduction_example_labeller",
+    "id:acknowledgements_example_labeller",
     "id:formula_labeller",
     "id:annex_formula_labeller"
   ]
@@ -76,6 +84,7 @@ instance IETFLabelStyle < LabelStyle {
     TableLabelTemplate,
     AnnexTableLabelTemplate,
     NoteLabelTemplate,
+    ExampleLabelTemplate,
     FormulaLabelTemplate,
     AnnexFormulaLabelTemplate
   ]
@@ -426,4 +435,82 @@ instance AnnexFormulaLabeller < Labeller {
   type = "formula"
   template = AnnexFormulaLabelTemplate
   definition "Labeller for formulas in appendices"
+}
+
+// Examples: counted like notes, restarting in each section.
+instance ExampleLabelTemplate < LabelTemplate {
+  pattern = "Example %n"
+  definition "Template for examples"
+}
+
+instance ExampleLabeller < Labeller {
+  id = "example_labeller"
+  sequence = DecimalNumericSequence
+  context = ClauseContext
+  type = "example"
+  template = ExampleLabelTemplate
+  definition "Labeller for examples: the count restarts in each clause"
+}
+
+instance SubclauseExampleLabeller < Labeller {
+  id = "subclause_example_labeller"
+  sequence = DecimalNumericSequence
+  context = SubclauseContext
+  type = "example"
+  template = ExampleLabelTemplate
+  definition "Labeller for examples: the count restarts in each subclause"
+}
+
+instance AnnexExampleLabeller < Labeller {
+  id = "annex_example_labeller"
+  sequence = DecimalNumericSequence
+  context = AnnexContext
+  type = "example"
+  template = ExampleLabelTemplate
+  definition "Labeller for examples: the count restarts in each annex"
+}
+
+instance AnnexClauseExampleLabeller < Labeller {
+  id = "annex_clause_example_labeller"
+  sequence = DecimalNumericSequence
+  context = AnnexClauseContext
+  type = "example"
+  template = ExampleLabelTemplate
+  definition "Labeller for examples: the count restarts in each annex clause"
+}
+
+instance ForewordExampleLabeller < Labeller {
+  id = "foreword_example_labeller"
+  sequence = DecimalNumericSequence
+  context = ForewordContext
+  type = "example"
+  template = ExampleLabelTemplate
+  definition "Labeller for examples: the count restarts in each foreword"
+}
+
+instance AbstractExampleLabeller < Labeller {
+  id = "abstract_example_labeller"
+  sequence = DecimalNumericSequence
+  context = AbstractContext
+  type = "example"
+  template = ExampleLabelTemplate
+  definition "Labeller for examples: the count restarts in each abstract"
+}
+
+instance IntroductionExampleLabeller < Labeller {
+  id = "introduction_example_labeller"
+  sequence = DecimalNumericSequence
+  context = IntroductionContext
+  type = "example"
+  template = ExampleLabelTemplate
+  definition "Labeller for examples: the count restarts in each introduction"
+}
+
+instance AcknowledgementsExampleLabeller < Labeller {
+  id = "acknowledgements_example_labeller"
+  sequence = DecimalNumericSequence
+  context = AcknowledgementsContext
+  type = "example"
+  template = ExampleLabelTemplate
+  definition "Labeller for examples: the count restarts in each acknowledgements"
 }
