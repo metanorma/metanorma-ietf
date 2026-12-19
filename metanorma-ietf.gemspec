@@ -44,7 +44,7 @@ Gem::Specification.new do |spec|
   spec.add_dependency "metanorma-plugin-lutaml", "~> 0.7", ">= 0.7.74"
   spec.add_dependency "metanorma-plugin-plantuml", "~> 1.0.0"
   spec.add_dependency "leptris", "~> 1.10.1"
-  spec.add_dependency "lutaml", "~> 0.12.0", "!= 0.8.215"
+  spec.add_dependency "lutaml", "~> 0.12.20", "!= 0.8.215"
   spec.add_dependency "metanorma-document", "~> 0.5.15"
   spec.add_dependency "metanorma-ietf-data"
   spec.add_dependency "nokogiri"
