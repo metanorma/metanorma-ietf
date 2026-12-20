@@ -2,8 +2,6 @@ source "https://rubygems.org"
 
 gemspec
 
-gem "metanorma-mirror", "~> 1.0", github: "metanorma/metanorma-mirror", branch: "main"
-
 gem "canon"
 gem "rake"
 gem "rspec"
