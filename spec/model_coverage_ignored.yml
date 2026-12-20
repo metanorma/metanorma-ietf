@@ -864,6 +864,7 @@ Metanorma::Document::Components::Lists::DdElement:
   quote: "OPEN metanorma-ietf#294/#295/#297: container/coverage family (WS5b T4)"
 
 Metanorma::Document::Components::Lists::DtElement:
+  bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   ruby: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Document::Components::Lists::ListItem:
