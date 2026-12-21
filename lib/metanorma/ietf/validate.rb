@@ -106,6 +106,8 @@ module Metanorma
                          File.basename(filename, ".*"))
         @log.respond_to?(:write_diagnostics) and
           return @log.write_diagnostics(base)
+        # remove when the metanorma dependency requires a release with
+        # write_diagnostics
         @log.save_to(filename)
         @log.write
         "#{base}.err.html"
