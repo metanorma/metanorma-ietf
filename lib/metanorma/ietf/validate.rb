@@ -52,7 +52,7 @@ module Metanorma
     # leg, in the Metanorma::Standoc::Validate shape: findings are
     # recorded through Metanorma::Utils::Log against the flavor
     # catalog (severity 0 aborts the compile), the full report is
-    # rendered to the standard .err.html artifact, and the submitted
+    # written to the standard .diagnostics.json artifact, and the submitted
     # filename hint is logged as info.
     class RfcValidate
       def initialize
@@ -98,12 +98,17 @@ module Metanorma
         !@log.messages.empty?
       end
 
+      # Writes <dir>/<basename>.diagnostics.json, prints the terminal
+      # report, and returns the report's path. metanorma releases
+      # without Log#write_diagnostics get the <basename>.err.html report
       def write(filename)
+        base = File.join(File.dirname(filename),
+                         File.basename(filename, ".*"))
+        @log.respond_to?(:write_diagnostics) and
+          return @log.write_diagnostics(base)
         @log.save_to(filename)
         @log.write
-        # the same name save_to computes for the report
-        File.join(File.dirname(filename),
-                  "#{File.basename(filename, '.*')}.err.html")
+        "#{base}.err.html"
       end
     end
   end

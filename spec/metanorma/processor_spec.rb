@@ -131,7 +131,8 @@ RSpec.describe Metanorma::Ietf::Processor do
     end.to output(/Cannot continue processing/).to_stderr
     expect(File.exist?("quarantine.rfc.xml")).to be false
     expect(File.exist?("quarantine.rfc.xml.err")).to be true
-    FileUtils.rm_f "quarantine.rfc.xml.err"
+    FileUtils.rm_f ["quarantine.rfc.xml.err", "quarantine.rfc.diagnostics.json",
+                    "quarantine.rfc.err.html"]
   end
 
   it "escapes bare ampersands on the processor leg (#302)" do
@@ -149,7 +150,8 @@ RSpec.describe Metanorma::Ietf::Processor do
     out = File.read("escape.rfc.xml")
     expect(out).to include("&amp;para;")
     expect { Nokogiri::XML(out) { |c| c.strict } }.not_to raise_error
-    FileUtils.rm_f "escape.rfc.xml"
+    FileUtils.rm_f ["escape.rfc.xml", "escape.rfc.diagnostics.json",
+                    "escape.rfc.err.html"]
   end
 
   it "does not find xml2rfc" do
@@ -180,10 +182,20 @@ RSpec.describe Metanorma::Ietf::Processor, "preptool warnings" do
     )
     expect(v.entries?).to be true
     report = v.write("preptool.rfc.xml")
-    text = File.read(report).gsub(/<[^>]+>/, " ")
-    expect(text).to include("xml2rfc preptool warning: Duplicate")
+    # <basename>.err.html on metanorma releases without
+    # Log#write_diagnostics
+    if v.instance_variable_get(:@log).respond_to?(:write_diagnostics)
+      expect(report).to eq "./preptool.rfc.diagnostics.json"
+      messages = JSON.parse(File.read(report))["diagnostics"]
+        .map { |d| d["message"] }.join("\n")
+    else
+      expect(report).to eq "./preptool.rfc.err.html"
+      messages = File.read(report).gsub(/<[^>]+>/, " ")
+    end
+    expect(messages).to include("xml2rfc preptool warning: Duplicate")
       .and include("xml2rfc preptool warning: legacy uppercase form")
-    FileUtils.rm_f(report)
+    FileUtils.rm_f [report, "probe.rfc.diagnostics.json",
+                    "probe.rfc.err.html"]
   end
 
   # the txt lane wires the validator through the xml2rfc run; a clean
@@ -212,9 +224,11 @@ RSpec.describe Metanorma::Ietf::Processor, "preptool warnings" do
       </sections>
       </metanorma>
     INPUT
-    FileUtils.rm_f ["pt.rfc.xml", "pt.rfc.xml.err", "pt.rfc.err.html", "pt.txt"]
+    files = ["pt.rfc.xml", "pt.rfc.xml.err", "pt.rfc.diagnostics.json",
+             "pt.txt"]
+    FileUtils.rm_f files
     @processor.output(sem, "pt.xml", "pt.txt", :txt)
     expect(File.exist?("pt.txt")).to be true
-    FileUtils.rm_f ["pt.rfc.xml", "pt.rfc.xml.err", "pt.rfc.err.html", "pt.txt"]
+    FileUtils.rm_f files
   end
 end
