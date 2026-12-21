@@ -2,32 +2,52 @@ require "spec_helper"
 require "fileutils"
 
 RSpec.describe Metanorma::Ietf do
+  # The validation report of a compile of <base>.adoc:
+  # <base>.diagnostics.json, or <base>.err.html on metanorma releases
+  # without Log#write_diagnostics. Returns the report's message text
+  # (the err.html zero-width break spaces removed); raises when the
+  # compile wrote neither report.
+  def validation_report(base = "test")
+    json = "#{base}.diagnostics.json"
+    html = "#{base}.err.html"
+    text = if File.exist?(json)
+             JSON.parse(File.read(json))["diagnostics"]
+               .map { |d| d["message"] }.join("\n")
+           elsif File.exist?(html)
+             File.read(html).gsub(/<[^>]+>/, " ")
+           else
+             raise "no validation report: neither #{json} nor #{html}"
+           end
+    text.delete("​")
+  end
+
+  def clear_validation_report(base = "test")
+    FileUtils.rm_f ["#{base}.diagnostics.json", "#{base}.err.html"]
+  end
+
   it "warns that image is not SVG" do
-    FileUtils.rm_f "test.err.html"
+    clear_validation_report
     Asciidoctor.convert(<<~"INPUT", *OPTIONS)
       #{VALIDATING_BLANK_HDR}
 
       image::spec/assets/rice_image1.png[]
     INPUT
-    expect(File.read("test.err.html"))
-      .to include("image spec/​assets/rice_​image1.png is not SVG")
+    expect(validation_report)
+      .to include("image spec/assets/rice_image1.png is not SVG")
   end
 
   it "does not warn that image is SVG" do
-    FileUtils.rm_f "test.err.html"
+    clear_validation_report
     Asciidoctor.convert(<<~"INPUT", *OPTIONS)
       #{VALIDATING_BLANK_HDR}
 
       image::spec/assets/Example.svg[]
     INPUT
-    if File.exist?("test.err.html")
-      expect(File.read("test.err.html"))
-        .not_to include("is not SVG")
-    end
+    expect(validation_report).not_to include("is not SVG")
   end
 
   it "warns of status in editorial stream" do
-    FileUtils.rm_f "test.err.html"
+    clear_validation_report
     Asciidoctor.convert(<<~INPUT, *OPTIONS)
       = Document title
       Author
@@ -37,10 +57,10 @@ RSpec.describe Metanorma::Ietf do
       :submission-type: editorial
 
     INPUT
-    expect(File.read("test.err.html"))
+    expect(validation_report)
       .to include("Editorial stream must have Informational status")
 
-    FileUtils.rm_f "test.err.html"
+    clear_validation_report
     Asciidoctor.convert(<<~INPUT, *OPTIONS)
       = Document title
       Author
@@ -50,44 +70,40 @@ RSpec.describe Metanorma::Ietf do
       :submission-type: editorial
 
     INPUT
-    expect(File.read("test.err.html"))
+    expect(validation_report)
       .not_to include("Editorial stream must have Informational status")
   end
 
   it "warns of invalid workgroup" do
-      FileUtils.rm_f "test.err.html"
-      Asciidoctor.convert(<<~INPUT, *OPTIONS)
-        = Document title
-        Author
-        :docfile: test.adoc
-        :nodoc:
-        :workgroup: Group
-        :flush-caches: true
+    clear_validation_report
+    Asciidoctor.convert(<<~INPUT, *OPTIONS)
+      = Document title
+      Author
+      :docfile: test.adoc
+      :nodoc:
+      :workgroup: Group
+      :flush-caches: true
 
-      INPUT
-      expect(File.read("test.err.html"))
-        .to include("unrecognised working group")
+    INPUT
+    expect(validation_report).to include("unrecognised working group")
   end
 
   it "does not warn of valid workgroup suffixed with Working Group" do
-      FileUtils.rm_f "test.err.html"
-      Asciidoctor.convert(<<~INPUT, *OPTIONS)
-        = Document title
-        Author
-        :docfile: test.adoc
-        :nodoc:
-        :workgroup: Global Access to the Internet for All Research Group
-        :flush-caches: true
+    clear_validation_report
+    Asciidoctor.convert(<<~INPUT, *OPTIONS)
+      = Document title
+      Author
+      :docfile: test.adoc
+      :nodoc:
+      :workgroup: Global Access to the Internet for All Research Group
+      :flush-caches: true
 
-      INPUT
-      if File.exist?("test.err.html")
-        expect(File.read("test.err.html"))
-          .not_to include("unrecognised working group")
-      end
+    INPUT
+    expect(validation_report).not_to include("unrecognised working group")
   end
 
   it "warns of cref macro not pointing to valid element" do
-    FileUtils.rm_f "test.err.html"
+    clear_validation_report
     Asciidoctor.convert(<<~INPUT, *OPTIONS)
       = Document title
       Author
@@ -112,18 +128,16 @@ RSpec.describe Metanorma::Ietf do
       == Clause 2
 
     INPUT
-    if File.exist?("test.err.html")
-      expect(File.read("test.err.html"))
-        .to include("No matching annotation for cref:​[xyz]")
-      expect(File.read("test.err.html"))
-        .to include("No matching annotation for cref:​[abc]")
-      expect(File.read("test.err.html"))
-        .not_to include("No matching annotation for cref:​[def]")
-    end
+    expect(validation_report)
+      .to include("No matching annotation for cref:[xyz]")
+      .and include("No matching annotation for cref:[abc]")
+    expect(validation_report)
+      .not_to include("No matching annotation for cref:[def]")
   end
 
   it "validates document against Metanorma XML schema" do
     pending "leptris diagnostic surface (leptris#1704 family): the type-attribute diagnostic is no longer emitted for this input"
+    clear_validation_report
     Asciidoctor.convert(<<~"INPUT", *OPTIONS)
       = A
       X
@@ -140,13 +154,13 @@ RSpec.describe Metanorma::Ietf do
     # for this invalid document; the keep-with-next attribute diagnostic
     # itself is suppressed behind the errors the bad value triggers
     # (leptris#1704), so assert on the diagnostic the engine does emit.
-    expect(File.read("test.err.html"))
+    expect(validation_report)
       .to include('value of attribute "type" is invalid; must be equal to "alt" or "main"')
   end
 
   context "when xref_error.adoc compilation" do
     around do |example|
-      FileUtils.rm_f "spec/assets/xref_error.err.html"
+      clear_validation_report("spec/assets/xref_error")
       example.run
       Dir["spec/assets/xref_error*"].each do |file|
         next if file.match?(/adoc$/)

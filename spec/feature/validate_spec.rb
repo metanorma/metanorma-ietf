@@ -606,6 +606,15 @@ RSpec.describe "IETF RFC XML validation (WS3)" do
     section
   end
 
+  # the messages of the report RfcValidate#write returns:
+  # <basename>.diagnostics.json, or <basename>.err.html on metanorma
+  # releases without Log#write_diagnostics
+  def report_messages(report)
+    text = File.read(report)
+    report.end_with?(".json") or return text.gsub(/<[^>]+>/, " ")
+    JSON.parse(text)["diagnostics"].map { |d| d["message"] }.join("\n")
+  end
+
   describe "stream validation (model)" do
     let(:validator) { Metanorma::Ietf::RfcValidate.new }
 
@@ -750,7 +759,7 @@ RSpec.describe "IETF RFC XML validation (WS3)" do
       # Dir.tmpdir, not a literal /tmp: the report write runs on
       # Windows runners too, where /tmp does not exist
       report = validator.write(File.join(Dir.tmpdir, "should-not-write-here"))
-      expect(File.read(report))
+      expect(report_messages(report))
         .to include("has lines wider than the 72 columns")
         .and include("contains tab characters")
         .and include("is listed in the References section")
@@ -766,7 +775,7 @@ RSpec.describe "IETF RFC XML validation (WS3)" do
       validator.record_filename_hint(rfc.doc_name)
       expect(validator.entries?).to be true
       report = validator.write(File.join(Dir.tmpdir, "should-not-write-here"))
-      expect(File.read(report))
+      expect(report_messages(report))
         .to include("expects the submitted file to be named " \
                     "draft-intesigroup-dlts-14.xml")
       FileUtils.rm_f(report)
