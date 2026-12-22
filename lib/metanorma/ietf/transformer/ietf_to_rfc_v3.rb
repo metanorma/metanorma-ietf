@@ -389,7 +389,7 @@ module Metanorma
 
           if surname
             author.surname = surname
-            ascii_surname = Sterile.transliterate(surname)
+            ascii_surname = Transliteration.transliterate(surname)
             author.ascii_surname = ascii_surname unless ascii_surname == surname
 
             forenames = person_name.forename
@@ -405,11 +405,11 @@ module Metanorma
                                   else
                                     parts.map { |p| "#{p.chars.first}." }.join(" ")
                                   end
-                ascii_init = Sterile.transliterate(author.initials)
+                ascii_init = Transliteration.transliterate(author.initials)
                 author.ascii_initials = ascii_init unless ascii_init == author.initials
                 first_name = parts.first
                 author.fullname = complete || "#{first_name} #{surname}"
-                ascii_full = "#{Sterile.transliterate(first_name)} #{ascii_surname}"
+                ascii_full = "#{Transliteration.transliterate(first_name)} #{ascii_surname}"
                 author.ascii_fullname = ascii_full unless ascii_full == author.fullname
               end
             else
@@ -429,18 +429,18 @@ module Metanorma
               end
               if initials_raw.any?
                 author.initials = initials_raw.join(" ")
-                ascii_init = Sterile.transliterate(author.initials)
+                ascii_init = Transliteration.transliterate(author.initials)
                 author.ascii_initials = ascii_init unless ascii_init == author.initials
               end
               if complete && !complete.empty?
                 author.fullname = complete
-                ascii_full = Sterile.transliterate(complete)
+                ascii_full = Transliteration.transliterate(complete)
                 author.ascii_fullname = ascii_full unless ascii_full == complete
               end
             end
           elsif complete
             author.fullname = complete
-            ascii = Sterile.transliterate(complete)
+            ascii = Transliteration.transliterate(complete)
             author.ascii_fullname = ascii unless ascii == complete
           end
         end

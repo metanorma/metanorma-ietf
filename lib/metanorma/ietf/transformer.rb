@@ -4,13 +4,13 @@ require "metanorma/document"
 require "metanorma-standoc"
 
 require "rfcxml"
-require "sterile"
 require "htmlentities"
 
 module Metanorma
   module Ietf
     module Transformer
       autoload :Base, "metanorma/ietf/transformer/base"
+      autoload :Transliteration, "metanorma/ietf/transformer/transliteration"
       autoload :NullObjects, "metanorma/ietf/transformer/null_objects"
       autoload :OrderTracker, "metanorma/ietf/transformer/order_tracker"
       autoload :IetfToRfcV3, "metanorma/ietf/transformer/ietf_to_rfc_v3"

@@ -33,7 +33,7 @@ module Metanorma
           if ascii_title
             title.ascii = ascii_title
           else
-            ascii = Sterile.transliterate(mt)
+            ascii = Transliteration.transliterate(mt)
             title.ascii = ascii unless ascii == mt
           end
           title
@@ -49,7 +49,7 @@ module Metanorma
             si = Rfcxml::V3::SeriesInfo.new
             si.name = "RFC"
             si.value = docnumber.to_s
-            ascii_val = Sterile.transliterate(si.value)
+            ascii_val = Transliteration.transliterate(si.value)
             si.ascii_value = ascii_val unless ascii_val == si.value
             si.ascii_name = "RFC"
             infos << si
@@ -278,7 +278,7 @@ module Metanorma
             next if line.to_s.strip.empty?
             pl = Rfcxml::V3::PostalLine.new
             pl.content = [line.to_s.strip]
-            ascii_val = Sterile.transliterate(line.to_s.strip)
+            ascii_val = Transliteration.transliterate(line.to_s.strip)
             pl.ascii = ascii_val unless ascii_val == line.to_s.strip
             safe_append(postal, :postal_line, pl)
             found = true

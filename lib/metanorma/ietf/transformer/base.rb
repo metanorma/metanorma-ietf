@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "sterile"
 require "htmlentities"
 
 module Metanorma
@@ -163,13 +162,13 @@ module Metanorma
             abbrev_text = abbrev.to_s.strip
             if abbrev_text && !abbrev_text.empty?
               org.abbrev = abbrev_text
-              ascii_ab = Sterile.transliterate(abbrev_text)
+              ascii_ab = Transliteration.transliterate(abbrev_text)
               org.ascii_abbrev = ascii_ab unless ascii_ab == abbrev_text
             end
           end
 
           if name_text && !name_text.empty?
-            ascii = Sterile.transliterate(name_text)
+            ascii = Transliteration.transliterate(name_text)
             org.ascii = ascii unless ascii == name_text
           end
 
