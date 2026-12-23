@@ -1,0 +1,3 @@
+# Per-repo grandfathering for RuboCop offenses, inherited last by
+# .rubocop.yml (Cimas-generated). Empty for now: no offenses are excluded.
+# Regenerate with `rubocop --auto-gen-config` if grandfathering is wanted.
