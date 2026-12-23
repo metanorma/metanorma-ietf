@@ -23,7 +23,8 @@ module Metanorma
             # #299: the released path carried EVERY preface child bar
             # abstract/foreword into <middle> — generic [.preface]
             # clauses and the executive summary included
-            if preface.respond_to?(:executivesummary) && preface.executivesummary
+            if preface.respond_to?(:executivesummary) &&
+                preface.executivesummary
               sec = transform_clause(preface.executivesummary)
               safe_append(middle, :section, sec) if sec
             end
@@ -119,7 +120,8 @@ module Metanorma
         def front_note_only_clause?(clause)
           return false if to_array(model_attr(clause, :notes)).empty?
 
-          order = clause.respond_to?(:element_order) ? clause.element_order : nil
+          order =
+            clause.respond_to?(:element_order) ? clause.element_order : nil
           return true unless order&.any?
 
           order.all? do |e|
@@ -129,7 +131,9 @@ module Metanorma
 
         def transform_loose_bibitem(sections_node)
           bibitems = to_array(sections_node.bibitem)
-          return transform_recovered_loose_bibitem(sections_node) if bibitems.empty?
+          if bibitems.empty?
+            return transform_recovered_loose_bibitem(sections_node)
+          end
 
           bib = bibitems.first
           bib_id = bib.id
@@ -144,7 +148,8 @@ module Metanorma
           name.content = [title_text]
           section.name = name
 
-          paragraphs = bib.class.method_defined?(:paragraphs) ? get_paragraphs(bib) : []
+          paragraphs =
+            bib.class.method_defined?(:paragraphs) ? get_paragraphs(bib) : []
           paragraphs.each do |p|
             text = extract_paragraph_text(p)
             next if text.nil? || text.strip.empty?
@@ -158,18 +163,26 @@ module Metanorma
           # paragraphs. When the model captured no content, fall back to
           # the recovered raw bibitem XML for the contributor names.
           if paragraphs.empty?
-            srcs = doc.respond_to?(:recovered_loose_bibitems) ? doc.recovered_loose_bibitems : {}
+            srcs = if doc.respond_to?(:recovered_loose_bibitems)
+                     doc.recovered_loose_bibitems
+                   else
+                     {}
+                   end
             raw = srcs[to_ncname(bib_id)] || srcs[to_ncname(section.anchor)]
             if raw
               node = Nokogiri::XML(raw)&.root
-              people = node ? node.xpath("./*[local-name()=\"contributor\"]").filter_map do |c|
-                pn = c.at_xpath("./*[local-name()=\"person\"]/*[local-name()=\"name\"]")
+              contributors = node&.xpath("./*[local-name()=\"contributor\"]")
+              people = node ? contributors.filter_map do |c|
+                pn = c.at_xpath(
+                  "./*[local-name()=\"person\"]/*[local-name()=\"name\"]",
+                )
                 next unless pn
 
                 if (cn = pn.at_xpath("./*[local-name()=\"completename\"]"))
                   cn.text.strip
                 else
-                  [pn.at_xpath("./*[local-name()=\"initials\"]")&.text, pn.at_xpath("./*[local-name()=\"surname\"]")&.text]
+                  [pn.at_xpath("./*[local-name()=\"initials\"]")&.text,
+                   pn.at_xpath("./*[local-name()=\"surname\"]")&.text]
                     .compact.map(&:strip).reject(&:empty?).join(" ")
                 end
               end.reject(&:empty?) : []
@@ -198,7 +211,8 @@ module Metanorma
           if bib
             # walk the bibliography in source order: bare <references>
             # render flat; clause-wrapped ones render as nested groups
-            src_order = bib.respond_to?(:element_order) ? bib.element_order : nil
+            src_order =
+              bib.respond_to?(:element_order) ? bib.element_order : nil
             refs_sections = to_array(bib.references)
             bib_clauses = to_array(model_attr(bib, :clause))
             if src_order && src_order.any?
@@ -281,7 +295,9 @@ module Metanorma
         # @removeInRFC are model ghosts; Transformer.recover_rfc_attributes
         # collects them per element id, and they re-attach here by anchor
         def apply_recovered_section_attrs(section)
-          return unless section.anchor && doc.respond_to?(:recovered_section_attrs)
+          unless section.anchor && doc.respond_to?(:recovered_section_attrs)
+            return
+          end
 
           attrs = doc.recovered_section_attrs[section.anchor] or return
           if (num = attrs["numbered"]) && !num.empty?
@@ -299,7 +315,9 @@ module Metanorma
 
           # boolean OR "true" (#299: the string-only compare was dead
           # against the model's :boolean mapping)
-          unnumbered = clause.unnumbered if clause.class.method_defined?(:unnumbered)
+          if clause.class.method_defined?(:unnumbered)
+            unnumbered = clause.unnumbered
+          end
           if unnumbered == "true" || unnumbered == true
             section.numbered = "false"
           end
@@ -475,7 +493,9 @@ module Metanorma
         end
 
         def parse_ordered_subclause(clause, section, idx)
-          sub_clauses = to_array(model_attr(clause, :clause) || model_attr(clause, :subsection))
+          sub_clauses = to_array(
+            model_attr(clause, :clause) || model_attr(clause, :subsection),
+          )
           return unless sub_clauses[idx]
 
           sec = transform_clause(sub_clauses[idx])

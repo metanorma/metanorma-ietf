@@ -176,7 +176,8 @@ RSpec.describe Metanorma::Ietf do
       .to be_xml_equivalent_to output
   end
 
-  it "processes term notes as plain notes in definitions subclauses of terms & definitions" do
+  it "processes term notes as plain notes in definitions subclauses " \
+     "of terms & definitions" do
     input = <<~INPUT
       #{ASCIIDOC_BLANK_HDR}
       == Terms and Definitions
@@ -397,7 +398,8 @@ RSpec.describe Metanorma::Ietf do
       .to be_xml_equivalent_to output
   end
 
-  it "processes term examples as plain examples in definitions subclauses of terms & definitions" do
+  it "processes term examples as plain examples in definitions " \
+     "subclauses of terms & definitions" do
     input = <<~INPUT
       #{ASCIIDOC_BLANK_HDR}
       == Terms and Definitions

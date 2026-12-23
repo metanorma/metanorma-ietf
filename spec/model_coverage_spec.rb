@@ -24,7 +24,8 @@ require "yaml"
 
 RSpec.describe "transformer model coverage" do
   TRANSFORMER_SOURCES = (
-    Dir[File.expand_path("../lib/metanorma/ietf/transformer/**/*.rb", __dir__)] +
+    Dir[File.expand_path("../lib/metanorma/ietf/transformer/**/*.rb",
+                         __dir__)] +
     [File.expand_path("../lib/metanorma/ietf/transformer.rb", __dir__)]
   ).freeze
 
@@ -68,13 +69,22 @@ RSpec.describe "transformer model coverage" do
         line.lstrip.start_with?("#") ? "" : line.split(" # ", 2).first.to_s
       end
       lines.each do |code|
-        code.scan(/[\w)\]?!&]\s*(?:&\.|\.)\s*([a-z_][a-zA-Z0-9_]*[?!]?)/) { calls << $1 }
+        code.scan(/[\w)\]?!&]\s*(?:&\.|\.)\s*([a-z_][a-zA-Z0-9_]*[?!]?)/) do
+          calls << $1
+        end
         code.scan(/:([a-z_][a-zA-Z0-9_]*[?!]?)/) { syms << $1 }
-        code.scan(/(?:send|public_send|respond_to\?|method_defined\?)\s*\(?\s*["']([a-z_][a-zA-Z0-9_]*)["']/) { syms << $1 }
+        code.scan(/
+          (?:send|public_send|respond_to\?|method_defined\?)
+          \s*\(?\s*["']([a-z_][a-zA-Z0-9_]*)["']
+        /x) do
+          syms << $1
+        end
       end
       # %i/%w lists span lines (e.g. PI_ORDER): scan the joined source
       lines.join("\n").scan(/%[iw]\[([^\]]*)\]/m) do |(body)|
-        body.split.each { |t| syms << t if t.match?(/\A[a-z_][a-zA-Z0-9_]*[?!]?\z/) }
+        body.split.each do |t|
+          syms << t if t.match?(/\A[a-z_][a-zA-Z0-9_]*[?!]?\z/)
+        end
       end
     end
     calls + syms
@@ -85,10 +95,13 @@ RSpec.describe "transformer model coverage" do
   # carries the reason it is legitimate to drop — keep the reasons honest;
   # they are the audit trail.
   IGNORED_EVERYWHERE = {
-    "contrib_metadata" => "authoring provenance; no RFC v3 home (parity with released leg)",
-    "semx_id" => "presentation carrier; consumed via the id/semx_id anchor fallback only where mapped",
+    "contrib_metadata" => "authoring provenance; no RFC v3 home " \
+                          "(parity with released leg)",
+    "semx_id" => "presentation carrier; consumed via the id/semx_id " \
+                 "anchor fallback only where mapped",
     "original_id" => "presentation duplicate of id",
-    "displayorder" => "presentation ordering hint; transformer emits source order",
+    "displayorder" => "presentation ordering hint; transformer emits " \
+                      "source order",
     "schema_version" => "serialisation metadata",
     "json_type" => "JSON serialisation discriminator",
     "json_content" => "JSON serialisation carrier",
@@ -96,18 +109,21 @@ RSpec.describe "transformer model coverage" do
     "multilingual_rendering" => "rendering directive; no RFC v3 home",
     "keep_lines_together" => "layout hint; no RFC v3 home",
     "columns" => "layout hint; no RFC v3 home",
-    "output_extensions" => "metanorma output-configuration hint; no RFC v3 home",
+    "output_extensions" => "metanorma output-configuration hint; " \
+                           "no RFC v3 home",
   }.freeze
 
   IGNORED_PREFIXES = {
-    "fmt_" => "presentation-layer rendered duplicate; transformer reads semantic side " \
-              "(EXCEPTIONS must be hand-listed as reads where fmt_* is the only carrier, " \
-              "e.g. footnote/cref pipelines — see #291/#293)",
+    "fmt_" => "presentation-layer rendered duplicate; transformer reads " \
+              "semantic side (EXCEPTIONS must be hand-listed as reads " \
+              "where fmt_* is the only carrier, e.g. footnote/cref " \
+              "pipelines — see #291/#293)",
   }.freeze
 
   IGNORED_CLASS_FAMILIES = {
-    /\AMml::/ => "MathML subtree is delegated wholesale to plurimath re-serialisation " \
-                 "(build_stem_text); attributes are not hand-walked",
+    /\AMml::/ => "MathML subtree is delegated wholesale to plurimath " \
+                 "re-serialisation (build_stem_text); attributes are not " \
+                 "hand-walked",
   }.freeze
 
   # Per-class adjudications live in the YAML ledger next to this spec:
@@ -122,7 +138,9 @@ RSpec.describe "transformer model coverage" do
     name = attr_name.to_s
     return true if IGNORED_EVERYWHERE.key?(name)
     return true if IGNORED_PREFIXES.keys.any? { |p| name.start_with?(p) }
-    return true if IGNORED_CLASS_FAMILIES.keys.any? { |re| klass.name&.match?(re) }
+    return true if IGNORED_CLASS_FAMILIES.keys.any? do |re|
+      klass.name&.match?(re)
+    end
 
     IGNORED_PER_CLASS.fetch(klass.name, {}).key?(name)
   end
@@ -179,8 +197,18 @@ RSpec.describe "transformer model coverage" do
     TRANSFORMER_SOURCES.each do |path|
       File.foreach(path) do |line|
         code = line.lstrip.start_with?("#") ? "" : line.split("#", 1).first.to_s
-        code.scan(/(?:respond_to\?|method_defined\?)\s*\(?\s*:([a-z_][a-zA-Z0-9_]*[?!]?)/) { probed << $1 }
-        code.scan(/(?:respond_to\?|method_defined\?)\s*\(?\s*["']([a-z_][a-zA-Z0-9_]*[?!]?)["']/) { probed << $1 }
+        code.scan(/
+          (?:respond_to\?|method_defined\?)
+          \s*\(?\s*:([a-z_][a-zA-Z0-9_]*[?!]?)
+        /x) do
+          probed << $1
+        end
+        code.scan(/
+          (?:respond_to\?|method_defined\?)
+          \s*\(?\s*["']([a-z_][a-zA-Z0-9_]*[?!]?)["']
+        /x) do
+          probed << $1
+        end
       end
     end
     known = Set.new

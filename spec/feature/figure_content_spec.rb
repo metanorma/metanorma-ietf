@@ -4,7 +4,9 @@ require "spec_helper"
 # (image sizing). 0.2.9 parse ghosts are documented as pending specs
 # (metanorma-document#46 family).
 RSpec.describe "IETF figure and image content (#296, #305)" do
-  PNG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==".freeze
+  PNG = "data:image/png;base64," \
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQD" \
+        "wAEhQGAhKmMIQAAAABJRU5ErkJggg==".freeze
 
   it "folds subfigure content into the parent figure" do
     # was pending: subfigure fold inputs were parse-ghosted (#296/#303);
@@ -20,7 +22,10 @@ RSpec.describe "IETF figure and image content (#296, #305)" do
       </metanorma>
     INPUT
     out = strip_guid(feature_convert(input))
-    expect(out).to match(/<artwork[^>]* anchor="i1"[^>]* name="First sub"|<artwork[^>]* name="First sub"[^>]* anchor="i1"/)
+    expect(out).to match(
+      /#{'<artwork[^>]* anchor="i1"[^>]* name="First sub"|' \
+        '<artwork[^>]* name="First sub"[^>]* anchor="i1"'}/,
+    )
     expect(out).to match(/name="Second sub"/)
     expect(out).to match(/<name>Parent<\/name>/)
   end
@@ -52,7 +57,9 @@ RSpec.describe "IETF figure and image content (#296, #305)" do
       </metanorma>
     INPUT
     out = strip_guid(feature_convert(input))
-    expect(out).to match(/<artwork[^>]*anchor="i1"[^>]*width="300"[^>]*height="200"/)
+    expect(out).to match(
+      /<artwork[^>]*anchor="i1"[^>]*width="300"[^>]*height="200"/,
+    )
     expect(out).not_to match(/<artwork[^>]*anchor="i2"[^>]*width=/)
   end
 

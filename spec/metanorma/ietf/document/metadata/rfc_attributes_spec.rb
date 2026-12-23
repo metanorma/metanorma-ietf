@@ -27,7 +27,9 @@ RSpec.describe Metanorma::Ietf::Document::Metadata::IetfBibDataExtensionType do
 
   it "maps the legacy pi toc channel under both spellings" do
     legacy = described_class.from_xml("<ext><pi><toc>no</toc></pi></ext>")
-    emitted = described_class.from_xml("<ext><pi><tocinclude>no</tocinclude></pi></ext>")
+    emitted = described_class.from_xml(
+      "<ext><pi><tocinclude>no</tocinclude></pi></ext>",
+    )
 
     expect(legacy.pi.toc).to eq("no")
     expect(emitted.pi.tocinclude).to eq("no")

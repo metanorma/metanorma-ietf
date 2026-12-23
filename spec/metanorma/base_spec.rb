@@ -646,9 +646,17 @@ RSpec.describe Metanorma::Ietf do
     doc = strip_guid(Asciidoctor.convert(input, *OPTIONS).gsub(
                        / schema-version="[^"]+"/, ""
                      ))
-    expect(doc).to include(%q{<eref type="inline" bibitemid="I-D.abarth-cake" citeas="Internet-Draft draft-abarth-cake-01"/>})
-    expect(doc).to include(%q{<bibitem id="_" type="standard" anchor="I-D.abarth-cake">})
-    expect(doc).to include(%q{<docidentifier type="Internet-Draft" primary="true">draft-abarth-cake-01</docidentifier>})
+    expect(doc).to include(
+      '<eref type="inline" bibitemid="I-D.abarth-cake" ' \
+      'citeas="Internet-Draft draft-abarth-cake-01"/>',
+    )
+    expect(doc).to include(
+      %q{<bibitem id="_" type="standard" anchor="I-D.abarth-cake">},
+    )
+    expect(doc).to include(
+      '<docidentifier type="Internet-Draft" primary="true">' \
+      "draft-abarth-cake-01</docidentifier>",
+    )
   end
 
   it "processes clause attributes" do

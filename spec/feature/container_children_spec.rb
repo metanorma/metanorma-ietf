@@ -21,7 +21,10 @@ RSpec.describe "IETF container children (#297)" do
     INPUT
     out = strip_guid(feature_convert(input))
     expect(out).to include("QUOTELISTITEM")
-    expect(out).to match(%r{<blockquote[^>]*>.*Lead.*<ul.*QUOTELISTITEM.*</ul>.*Tail.*</blockquote>}m)
+    expect(out).to match(
+      %r{#{'<blockquote[^>]*>.*Lead.*<ul.*QUOTELISTITEM.*</ul>.*Tail.*' \
+        '</blockquote>'}}m,
+    )
   end
 
   it "keeps formula and quote inside a note" do

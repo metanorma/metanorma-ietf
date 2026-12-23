@@ -141,7 +141,8 @@ module Metanorma
         x = node.attr("toc-include") and xml.tocInclude (x != "false")
         add_noko_elem(xml, "tocDepth", node.attr("toc-depth"))
         # x = node.attr("toc-depth") and xml.tocDepth x
-        x = node.attr("show-on-front-page") and xml.showOnFrontPage (x != "false")
+        x = node.attr("show-on-front-page") and
+          xml.showOnFrontPage (x != "false")
       end
 
       def set_pi(node, pi)

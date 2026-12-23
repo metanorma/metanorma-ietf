@@ -37,7 +37,8 @@ module Metanorma
           "may", "optional",
         ].freeze
 
-        INLINE_ATTRS = %i[em strong tt sub sup eref xref relref bcp14 iref cref br u].freeze
+        INLINE_ATTRS = %i[em strong tt sub sup eref xref relref bcp14 iref cref
+                          br u].freeze
 
         def cleanup(rfc)
           li_cleanup(rfc)
@@ -135,13 +136,20 @@ module Metanorma
         def merge_li_text_content(li, t_content)
           li_content = li.content
 
-          if li_content.is_a?(Array) && li_content.any? { |c| c.to_s.strip.empty? } && t_content && !t_content.strip.empty?
+          if li_content.is_a?(Array) && li_content.any? do |c|
+            c.to_s.strip.empty?
+          end && t_content && !t_content.strip.empty?
             li.content = [t_content]
-          elsif li_content.nil? || (li_content.is_a?(Array) && li_content.all? { |c| c.to_s.strip.empty? })
+          elsif li_content.nil? ||
+              (li_content.is_a?(Array) && li_content.all? do |c|
+                c.to_s.strip.empty?
+              end)
             li.content = [t_content]
           else
-            existing = li_content.is_a?(Array) ? li_content.join : li_content.to_s
-            new_content = existing.strip.empty? ? t_content : existing + t_content
+            existing =
+              li_content.is_a?(Array) ? li_content.join : li_content.to_s
+            new_content =
+              existing.strip.empty? ? t_content : existing + t_content
             li.content = [new_content]
           end
         end
@@ -268,7 +276,15 @@ module Metanorma
 
           walk_all_sections(rfc) do |section|
             section.t.each { |t| block.call(t) } if section.t.is_a?(Array)
-            section.blockquote.each { |bq| bq.t.each { |t| block.call(t) } if bq.t.is_a?(Array) } if section.blockquote.is_a?(Array)
+            if section.blockquote.is_a?(Array)
+              section.blockquote.each do |bq|
+                if bq.t.is_a?(Array)
+                  bq.t.each do |t|
+                    block.call(t)
+                  end
+                end
+              end
+            end
             walk_t_in_lists(section, &block)
           end
         end
@@ -277,7 +293,9 @@ module Metanorma
           %i[ul ol].each do |list_attr|
             next unless section.public_send(list_attr).is_a?(Array)
 
-            section.public_send(list_attr).each { |list| walk_t_in_li(list, &block) }
+            section.public_send(list_attr).each do |list|
+              walk_t_in_li(list, &block)
+            end
           end
         end
 
@@ -321,7 +339,11 @@ module Metanorma
 
         def extract_bcp14_text(strong_elem)
           content = strong_elem.content
-          return content.is_a?(Array) ? content.join.strip : content.to_s.strip if content
+          if content
+            return content.join.strip if content.is_a?(Array)
+
+            return content.to_s.strip
+          end
 
           ""
         end
@@ -367,7 +389,9 @@ module Metanorma
           content = title.content
           return unless content.is_a?(Array)
 
-          title.content = content.map { |c| c.is_a?(String) ? strip_xml_tags(c) : c }
+          title.content = content.map do |c|
+            c.is_a?(String) ? strip_xml_tags(c) : c
+          end
         end
 
         # ── Bibliography Cleanup ───────────────────────────────
@@ -530,7 +554,8 @@ module Metanorma
             # element order — the recovered figure was lost
             append_ordered(section, :figure, figure)
 
-            content[item[:index]] = content[item[:index]].gsub("[IMAGE #{item[:image][:number]}]", "")
+            content[item[:index]] =
+              content[item[:index]].gsub("[IMAGE #{item[:image][:number]}]", "")
             @queued_images.delete(item[:image])
           end
 

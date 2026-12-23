@@ -178,7 +178,9 @@ module Metanorma
           return [] if anchors.empty?
 
           used = walk(rfc)
-            .select { |n| n.is_a?(Rfcxml::V3::Xref) || n.is_a?(Rfcxml::V3::Relref) }
+            .select do |n|
+              n.is_a?(Rfcxml::V3::Xref) || n.is_a?(Rfcxml::V3::Relref)
+            end
             .map(&:target).compact
           anchors.uniq.reject { |a| used.include?(a) }
             .map { |a| ["IETF_15", [a]] }
@@ -239,7 +241,11 @@ module Metanorma
             next unless node.is_a?(Rfcxml::V3::Artwork) ||
                         node.is_a?(Rfcxml::V3::Sourcecode)
 
-            content = node.is_a?(Rfcxml::V3::Sourcecode) ? node.content.to_a.join("\n") : node.content.to_s
+            content = if node.is_a?(Rfcxml::V3::Sourcecode)
+                        node.content.to_a.join("\n")
+                      else
+                        node.content.to_s
+                      end
             content.include?("\t") and
               ret << ["IETF_20", [element_name_of(node)]]
           end

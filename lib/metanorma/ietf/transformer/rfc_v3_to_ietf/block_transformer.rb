@@ -12,7 +12,9 @@ module Metanorma
             return nil unless t_node
 
             p = Metanorma::Document::Components::Paragraphs::ParagraphBlock.new
-            p.id = resolve_id(t_node) if t_node.anchor && !t_node.anchor.to_s.empty?
+            if t_node.anchor && !t_node.anchor.to_s.empty?
+              p.id = resolve_id(t_node)
+            end
 
             # Build inline content from the t node's mixed content
             transform_inline_children(t_node, p)
@@ -28,8 +30,12 @@ module Metanorma
             )
 
             sc.lang = sc_node.type if sc_node.type && !sc_node.type.to_s.empty?
-            sc.filename = sc_node.name if sc_node.name && !sc_node.name.to_s.empty?
-            sc.markers = sc_node.markers if sc_node.markers && !sc_node.markers.to_s.empty?
+            if sc_node.name && !sc_node.name.to_s.empty?
+              sc.filename = sc_node.name
+            end
+            if sc_node.markers && !sc_node.markers.to_s.empty?
+              sc.markers = sc_node.markers
+            end
 
             code_text = extract_rfc_text(sc_node)
             sc.content = code_text if code_text && !code_text.empty?

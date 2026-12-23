@@ -39,7 +39,9 @@ RSpec.describe "IETF section and root attributes (#299)" do
   end
 
   it "carries tocDepth, indexInclude and iprExtract onto the rfc root" do
-    input = hdr_ext("<tocDepth>2</tocDepth>\n<indexInclude>false</indexInclude>\n<iprExtract>c1</iprExtract>") + <<~XML
+    ext = "<tocDepth>2</tocDepth>\n<indexInclude>false</indexInclude>\n" \
+          "<iprExtract>c1</iprExtract>"
+    input = hdr_ext(ext) + <<~XML
       <sections><clause id="c1"><title>Body</title><p id="p1">T.</p></clause></sections>
       </metanorma>
     XML

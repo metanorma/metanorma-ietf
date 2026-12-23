@@ -36,7 +36,9 @@ module Metanorma
               list.type = ol_type_to_mn(ol_node.type)
             end
 
-            list.start = ol_node.start if ol_node.start && !ol_node.start.to_s.empty?
+            if ol_node.start && !ol_node.start.to_s.empty?
+              list.start = ol_node.start
+            end
 
             to_array(ol_node.li).each do |li_node|
               item = transform_li(li_node)
@@ -130,7 +132,9 @@ module Metanorma
             return nil unless dt_node
 
             dt = Metanorma::Document::Components::Lists::DtElement.new
-            dt.id = resolve_id(dt_node) if dt_node.anchor && !dt_node.anchor.to_s.empty?
+            if dt_node.anchor && !dt_node.anchor.to_s.empty?
+              dt.id = resolve_id(dt_node)
+            end
 
             text = extract_rfc_mixed_text(dt_node)
             dt.content = [text] if text && !text.empty?
@@ -142,7 +146,9 @@ module Metanorma
             return nil unless dd_node
 
             dd = Metanorma::Document::Components::Lists::DdElement.new
-            dd.id = resolve_id(dd_node) if dd_node.anchor && !dd_node.anchor.to_s.empty?
+            if dd_node.anchor && !dd_node.anchor.to_s.empty?
+              dd.id = resolve_id(dd_node)
+            end
 
             src_order = dd_node.element_order
             if src_order && src_order.any?
@@ -212,7 +218,8 @@ module Metanorma
             DD_REVERSE_CHILD_MAP.each do |_tag, (src_attr, target_attr)|
               to_array(dd_node.public_send(src_attr)).each do |child|
                 result = dispatch_dd_child_transform(src_attr, child)
-                dd.public_send(:"#{target_attr}=", to_array(dd.public_send(target_attr)))
+                dd.public_send(:"#{target_attr}=",
+                               to_array(dd.public_send(target_attr)))
                 dd.public_send(target_attr) << result if result
               end
             end
@@ -229,7 +236,8 @@ module Metanorma
             return unless items[idx]
 
             result = dispatch_dd_child_transform(src_attr, items[idx])
-            dd.public_send(:"#{target_attr}=", to_array(dd.public_send(target_attr)))
+            dd.public_send(:"#{target_attr}=",
+                           to_array(dd.public_send(target_attr)))
             dd.public_send(target_attr) << result if result
           end
 
@@ -248,7 +256,8 @@ module Metanorma
           def wrap_dd_text_as_paragraph(text)
             return nil if text.nil? || text.strip.empty?
 
-            Metanorma::Document::Components::Paragraphs::ParagraphBlock.new(text: [text.strip])
+            Metanorma::Document::Components::Paragraphs::ParagraphBlock
+              .new(text: [text.strip])
           end
 
           # Canonical Metanorma ol types (the vocabulary standoc emits and

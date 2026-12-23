@@ -104,7 +104,9 @@ module Metanorma
           end
 
           # Render admitted designations
-          admitted = term_node.admitted if term_node.class.method_defined?(:admitted)
+          if term_node.class.method_defined?(:admitted)
+            admitted = term_node.admitted
+          end
           if admitted
             admitted = [admitted] unless admitted.is_a?(Array)
             admitted.each do |adm|
@@ -141,7 +143,8 @@ module Metanorma
               if domain
                 domain_text = domain.is_a?(String) ? domain : ls_text(domain)
                 if domain_text && !domain_text.empty?
-                  existing = t.content.is_a?(Array) ? t.content.join : t.content.to_s
+                  existing =
+                    t.content.is_a?(Array) ? t.content.join : t.content.to_s
                   t.content = ["<#{domain_text}> #{existing}"]
                 end
               end
@@ -176,7 +179,9 @@ module Metanorma
           end
 
           # Definition lists within term
-          term_dls = term_node.definition_lists if term_node.class.method_defined?(:definition_lists)
+          if term_node.class.method_defined?(:definition_lists)
+            term_dls = term_node.definition_lists
+          end
           if term_dls
             term_dls = [term_dls] unless term_dls.is_a?(Array)
             term_dls.each do |dl|
@@ -251,7 +256,8 @@ module Metanorma
         def extract_term_name(designation)
           return "" unless designation
 
-          if designation.class.method_defined?(:expression) && designation.expression
+          if designation.class.method_defined?(:expression) &&
+              designation.expression
             expr = designation.expression
             # descendant text survives markup in designations (#292)
             return flatten_inline_text(expr.name || expr)

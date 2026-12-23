@@ -119,7 +119,8 @@ RSpec.describe "IETF RFC XML validation (WS3)" do
     expect(errors)
       .to match(/Numbered section B under unnumbered section Clause/)
     expect(errors)
-      .to match(/Numbered section New Clause following unnumbered section Clause/)
+      .to match(/#{'Numbered section New Clause following ' \
+        'unnumbered section Clause'}/)
     expect(errors)
       .to match(/Numbered section C following unnumbered section Clause/)
   end
@@ -139,7 +140,8 @@ RSpec.describe "IETF RFC XML validation (WS3)" do
       </rfc>
     INPUT
     expect(content_errors(rfc))
-      .to match(/Section Subclause with toc=include is included in section Clause with toc=exclude/)
+      .to match(/#{'Section Subclause with toc=include is included in ' \
+        'section Clause with toc=exclude'}/)
   end
 
   it "reports error on references" do
@@ -191,13 +193,17 @@ RSpec.describe "IETF RFC XML validation (WS3)" do
     INPUT
     errors = content_errors(rfc)
     expect(errors)
-      .to match(/Cannot generate table of contents entry for B, as it has no title/)
+      .to match(/#{'Cannot generate table of contents entry for B, ' \
+        'as it has no title'}/)
     expect(errors)
-      .to match(/Cannot generate table of contents entry for _normative_references, as it has no title/)
+      .to match(/#{'Cannot generate table of contents entry for ' \
+        '_normative_references, as it has no title'}/)
     expect(errors)
-      .to match(/for reference RFC2119, the seriesInfo with name=RFC has been given no value/)
+      .to match(/#{'for reference RFC2119, the seriesInfo with name=RFC ' \
+        'has been given no value'}/)
     expect(errors)
-      .not_to match(/for reference RFC7991, the seriesInfo with name=RFC has been given no value/)
+      .not_to match(/#{'for reference RFC7991, the seriesInfo with name=RFC ' \
+        'has been given no value'}/)
   end
 
   it "reports error on xref and relref" do
@@ -310,57 +316,109 @@ RSpec.describe "IETF RFC XML validation (WS3)" do
     INPUT
     errors = content_errors(rfc)
     expect(errors)
-      .to match(/xref target _normative_references1 does not exist in the document/)
+      .to match(/#{'xref target _normative_references1 does not exist ' \
+        'in the document'}/)
     expect(errors)
-      .not_to match(/xref target _normative_references does not exist in the document/)
+      .not_to match(/#{'xref target _normative_references does not exist ' \
+        'in the document'}/)
     expect(errors)
       .to match(/relref target RFC21191 does not exist in the document/)
     expect(errors)
       .not_to match(/relref target RFC2119 does not exist in the document/)
     expect(errors)
-      .to match(/reference RFC2119 has been referenced by relref with format=title, but the reference has no title/)
+      .to match(/#{'reference RFC2119 has been referenced by relref with ' \
+        'format=title, but the reference has no title'}/)
     expect(errors)
-      .not_to match(/reference RFC7991 has been referenced by relref with format=title, but the reference has no title/)
+      .not_to match(/#{'reference RFC7991 has been referenced by relref ' \
+        'with format=title, but the reference has no title'}/)
     expect(errors)
-      .to match(%r{<xref format="counter" target="C1"/> with format=counter is only allowed for clauses, tables, figures, list entries, definition terms, paragraphs, bibliographies, and bibliographic entries})
+      .to match(%r{#{'<xref format="counter" target="C1"/> with ' \
+        'format=counter is only allowed for clauses, ' \
+        'tables, figures, list entries, definition terms, ' \
+        'paragraphs, bibliographies, and bibliographic ' \
+        'entries'}})
     expect(errors)
-      .not_to match(%r{<xref format="counter" target="C"/> with format=counter is only allowed for clauses, tables, figures, list entries, definition terms, paragraphs, bibliographies, and bibliographic entries})
+      .not_to match(%r{#{'<xref format="counter" target="C"/> with ' \
+        'format=counter is only allowed for clauses, ' \
+        'tables, figures, list entries, definition terms, ' \
+        'paragraphs, bibliographies, and bibliographic ' \
+        'entries'}})
     expect(errors)
-      .to match(%r{reference RFC2119 has been referenced by xref <relref format="counter" target="RFC2119"/> with format=counter, which requires a section attribute})
+      .to match(%r{#{'reference RFC2119 has been referenced by xref ' \
+        '<relref format="counter" target="RFC2119"/> with ' \
+        'format=counter, which requires a section attribute'}})
     expect(errors)
-      .not_to match(%r{reference RFC7991 has been referenced by xref <relref format="counter" target="RFC7991"/> with format=counter, which requires a section attribute})
+      .not_to match(%r{#{'reference RFC7991 has been referenced by xref ' \
+        '<relref format="counter" target="RFC7991"/> ' \
+        'with format=counter, which requires a ' \
+        'section attribute'}})
     expect(errors)
-      .to match(%r{<xref format="counter" target="C4"/> with format=counter refers to an unnumbered list entry})
+      .to match(%r{#{'<xref format="counter" target="C4"/> with ' \
+        'format=counter refers to an unnumbered list entry'}})
     expect(errors)
-      .not_to match(%r{<xref format="counter" target="C2"/> with format=counter refers to an unnumbered list entry})
+      .not_to match(%r{#{'<xref format="counter" target="C2"/> with ' \
+        'format=counter refers to an unnumbered list ' \
+        'entry'}})
     expect(errors)
-      .to match(%r{<xref format="title" target="AUTH"/> with format=title cannot reference a <author> element})
+      .to match(%r{#{'<xref format="title" target="AUTH"/> with ' \
+        'format=title cannot reference a <author> element'}})
     expect(errors)
-      .not_to match(%r{<relref format="title" target="RFC2119"/> with format=title cannot reference a <reference> element})
+      .not_to match(%r{#{'<relref format="title" target="RFC2119"/> with ' \
+        'format=title cannot reference a <reference> ' \
+        'element'}})
     expect(errors)
-      .to match(%r{<relref format="counter" target="RFC2119" relative="A"/> with relative attribute requires a section attribute})
+      .to match(%r{#{'<relref format="counter" target="RFC2119" ' \
+        'relative="A"/> with relative attribute requires a ' \
+        'section attribute'}})
     expect(errors)
-      .not_to match(%r{<relref format="counter" target="RFC7991" relative="A" section="3"/> with relative attribute requires a section attribute})
+      .not_to match(%r{#{'<relref format="counter" target="RFC7991" ' \
+        'relative="A" section="3"/> with relative ' \
+        'attribute requires a section attribute'}})
     expect(errors)
-      .to match(%r{<xref format="counter" target="C" relative="A"/> has a relative attribute, but C points to a section})
+      .to match(%r{#{'<xref format="counter" target="C" relative="A"/> ' \
+        'has a relative attribute, but C points to a ' \
+        'section'}})
     expect(errors)
-      .to match(%r{<xref format="counter" target="C" section="A"/> has a section attribute, but C points to a section})
+      .to match(%r{#{'<xref format="counter" target="C" section="A"/> ' \
+        'has a section attribute, but C points to a ' \
+        'section'}})
     expect(errors)
-      .not_to match(%r{<relref format="counter" target="RFC7991" relative="A" section="3"/> has a relative attribute, but C points to a reference})
+      .not_to match(%r{#{'<relref format="counter" target="RFC7991" ' \
+        'relative="A" section="3"/> has a relative ' \
+        'attribute, but C points to a reference'}})
     expect(errors)
-      .not_to match(%r{<relref format="counter" target="RFC7991" relative="A" section="3"/> has a section attribute, but C points to a reference})
+      .not_to match(%r{#{'<relref format="counter" target="RFC7991" ' \
+        'relative="A" section="3"/> has a section ' \
+        'attribute, but C points to a reference'}})
     expect(errors)
-      .to match(%r{<relref format="counter" target="ACVP" section="3"/> must use a relative attribute, since it does not point to a RFC or Internet-Draft reference})
+      .to match(%r{#{'<relref format="counter" target="ACVP" ' \
+        'section="3"/> must use a relative attribute, ' \
+        'since it does not point to a RFC or ' \
+        'Internet-Draft reference'}})
     expect(errors)
-      .not_to match(%r{<relref format="counter" target="ACVP" section="3" relative="B"/> must use a relative attribute, since it does not point to a RFC or Internet-Draft reference})
+      .not_to match(%r{#{'<relref format="counter" target="ACVP" ' \
+        'section="3" relative="B"/> must use a ' \
+        'relative attribute, since it does not point ' \
+        'to a RFC or Internet-Draft reference'}})
     expect(errors)
-      .not_to match(%r{<relref format="counter" target="RFC7991" section="3"/> must use a relative attribute, since it does not point to a RFC or Internet-Draft reference})
+      .not_to match(%r{#{'<relref format="counter" target="RFC7991" ' \
+        'section="3"/> must use a relative attribute, ' \
+        'since it does not point to a RFC or ' \
+        'Internet-Draft reference'}})
     expect(errors)
-      .to match(%r{need an explicit target= URL attribute in the reference pointed to by <relref format="counter" target="ACVP" relative="B"/>})
+      .to match(%r{#{'need an explicit target= URL attribute in the ' \
+        'reference pointed to by <relref format="counter" ' \
+        'target="ACVP" relative="B"/>'}})
     expect(errors)
-      .not_to match(%r{need an explicit target= URL attribute in the reference pointed to by <relref format="counter" target="ACVP1" relative="B"/>})
+      .not_to match(%r{#{'need an explicit target= URL attribute in the ' \
+        'reference pointed to by <relref ' \
+        'format="counter" target="ACVP1" ' \
+        'relative="B"/>'}})
     expect(errors)
-      .not_to match(%r{need an explicit target= URL attribute in the reference pointed to by <relref format="counter" target="RFC2119" relative="A"/>})
+      .not_to match(%r{#{'need an explicit target= URL attribute in the ' \
+        'reference pointed to by <relref ' \
+        'format="counter" target="RFC2119" ' \
+        'relative="A"/>'}})
   end
 
   it "reports error on metadata" do
@@ -397,11 +455,20 @@ RSpec.describe "IETF RFC XML validation (WS3)" do
     INPUT
     errors = content_errors(rfc)
     expect(errors)
-      .to match(%r{<link rel='convertedFrom'> \(:derived-from: document attribute\) must start with https://datatracker.ietf.org/doc/draft-})
+      .to match(%r{#{"<link rel='convertedFrom'> " \
+        '\\(:derived-from: document attribute\\) must start ' \
+        'with https://datatracker.ietf.org/doc/draft-'}})
     expect(errors)
-      .to match(%r{Mismatch between <rfc number='draft-camelot-holy-grenade-01'> \(:docnumber: NUMBER\) and <seriesInfo name='RFC' value='draft-camelot-holy-grenade-02'> \(:intended-series: TYPE NUMBER\)})
+      .to match(%r{#{'Mismatch between ' \
+        "<rfc number='draft-camelot-holy-grenade-01'> " \
+        '\\(:docnumber: NUMBER\\) and ' \
+        "<seriesInfo name='RFC' " \
+        "value='draft-camelot-holy-grenade-02'> " \
+        '\\(:intended-series: TYPE NUMBER\\)'}})
     expect(errors)
-      .to match(%r{RFC identifier <rfc number='draft-camelot-holy-grenade-01'> \(:docnumber: NUMBER\) must be a number})
+      .to match(%r{#{'RFC identifier ' \
+        "<rfc number='draft-camelot-holy-grenade-01'> " \
+        '\\(:docnumber: NUMBER\\) must be a number'}})
   end
 
   it "does not report non-error on metadata, 1" do
@@ -437,15 +504,22 @@ RSpec.describe "IETF RFC XML validation (WS3)" do
     INPUT
     errors = content_errors(rfc)
     expect(errors)
-      .not_to match(%r{<link rel='convertedFrom'> \(:derived-from: document attribute\) must start with https://datatracker.ietf.org/doc/draft-})
+      .not_to match(%r{#{"<link rel='convertedFrom'> " \
+        '\\(:derived-from: document attribute\\) must ' \
+        'start with https://datatracker.ietf.org/doc/draft-'}})
     expect(errors)
-      .not_to match(%r{Mismatch between <rfc number='draft-camelot-holy-grenade-01'> \(:docnumber: NUMBER\)})
+      .not_to match(%r{#{'Mismatch between ' \
+        "<rfc number='draft-camelot-holy-grenade-01'> " \
+        '\\(:docnumber: NUMBER\\)'}})
     expect(errors)
-      .not_to match(%r{RFC identifier <rfc number='draft-camelot-holy-grenade-01'> \(:docnumber: NUMBER\) must be a number})
+      .not_to match(%r{#{'RFC identifier ' \
+        "<rfc number='draft-camelot-holy-grenade-01'> " \
+        '\\(:docnumber: NUMBER\\) must be a number'}})
     expect(errors)
       .not_to match(%r{Missing ipr attribute on <rfc> element \(:ipr:\)})
     expect(errors)
-      .not_to match(%r{Unknown ipr attribute on <rfc> element \(:ipr:\): trust200902})
+      .not_to match(%r{#{'Unknown ipr attribute on <rfc> element ' \
+        '\(:ipr:\): trust200902'}})
   end
 
   it "does not report non-error on metadata, 2" do
@@ -482,11 +556,17 @@ RSpec.describe "IETF RFC XML validation (WS3)" do
     INPUT
     errors = content_errors(rfc)
     expect(errors)
-      .not_to match(%r{<link rel='convertedFrom'> \(:derived-from: document attribute\) must start with https://datatracker.ietf.org/doc/draft-})
+      .not_to match(%r{#{"<link rel='convertedFrom'> " \
+        '\\(:derived-from: document attribute\\) must ' \
+        'start with https://datatracker.ietf.org/doc/draft-'}})
     expect(errors)
-      .not_to match(%r{Mismatch between <rfc number='11'> \(:docnumber: NUMBER\) and <seriesInfo name='RFC' value='11'> \(:intended-series: TYPE NUMBER\)})
+      .not_to match(%r{#{"Mismatch between <rfc number='11'> " \
+        '\\(:docnumber: NUMBER\\) and ' \
+        "<seriesInfo name='RFC' value='11'> " \
+        '\\(:intended-series: TYPE NUMBER\\)'}})
     expect(errors)
-      .not_to match(%r{RFC identifier <rfc number='11'> \(:docnumber: NUMBER\) must be a number})
+      .not_to match(%r{#{"RFC identifier <rfc number='11'> " \
+        '\\(:docnumber: NUMBER\\) must be a number'}})
   end
 
   it "does not report non-error on metadata, 3" do
@@ -506,9 +586,13 @@ RSpec.describe "IETF RFC XML validation (WS3)" do
     INPUT
     errors = content_errors(rfc)
     expect(errors)
-      .not_to match(%r{Mismatch between <rfc number='draft-camelot-holy-grenade-01'> \(:docnumber: NUMBER\)})
+      .not_to match(%r{#{'Mismatch between ' \
+        "<rfc number='draft-camelot-holy-grenade-01'> " \
+        '\\(:docnumber: NUMBER\\)'}})
     expect(errors)
-      .not_to match(%r{RFC identifier <rfc number='draft-camelot-holy-grenade-01'> \(:docnumber: NUMBER\) must be a number})
+      .not_to match(%r{#{'RFC identifier ' \
+        "<rfc number='draft-camelot-holy-grenade-01'> " \
+        '\\(:docnumber: NUMBER\\) must be a number'}})
   end
 
   it "reports missing IPR" do
@@ -546,10 +630,12 @@ RSpec.describe "IETF RFC XML validation (WS3)" do
       </rfc>
     INPUT
     expect(content_errors(rfc))
-      .to match(%r{Unknown ipr attribute on <rfc> element \(:ipr:\): trust2009021})
+      .to match(%r{#{'Unknown ipr attribute on <rfc> element ' \
+        '\(:ipr:\): trust2009021'}})
   end
 
-  it "accepts every RFC 7991 ipr value (released-parity fix, metanorma-ietf#280)" do
+  it "accepts every RFC 7991 ipr value " \
+     "(released-parity fix, metanorma-ietf#280)" do
     # the transplanted /trust200902$/ test rejected every capital-T
     # variant and the 200811 family
     %w(pre5378Trust200902 noModificationTrust200902
@@ -648,20 +734,25 @@ RSpec.describe "IETF RFC XML validation (WS3)" do
                         ipr: "trust200902" },
                       front: model_front(stream: "editorial"))
       expect(validator.content_validate(rfc).join("\n"))
-        .to match(/is invalid for the editorial stream: must be one of info, but is exp/)
+        .to match(/#{'is invalid for the editorial stream: must be one of ' \
+          'info, but is exp'}/)
       rfc = model_rfc({ submission_type: "IAB", category: "std",
                         ipr: "trust200902" },
                       front: model_front(stream: "IAB"))
       expect(validator.content_validate(rfc).join("\n"))
-        .to match(/is invalid for the IAB stream: must be one of info, historic, but is std/)
+        .to match(/#{'is invalid for the IAB stream: must be one of info, ' \
+          'historic, but is std'}/)
     end
 
-    it "aborts a front seriesInfo stream inconsistent with the rfc stream (preptool 5.4.2.1)" do
+    it "aborts a front seriesInfo stream inconsistent with the rfc " \
+       "stream (preptool 5.4.2.1)" do
       rfc = model_rfc({ submission_type: "independent", category: "info",
                         ipr: "trust200902" },
                       front: model_front(stream: "IETF"))
       expect(validator.content_validate(rfc).join("\n"))
-        .to match(/The stream setting of <front> <seriesInfo> \(IETF\) is inconsistent with the submissionType of <rfc> \(independent\)/)
+        .to match(/#{'The stream setting of <front> <seriesInfo> ' \
+          '\(IETF\) is inconsistent with the submissionType ' \
+          'of <rfc> \(independent\)'}/)
     end
 
     it "aborts a consensus setting on the independent and editorial streams" do
@@ -679,7 +770,8 @@ RSpec.describe "IETF RFC XML validation (WS3)" do
                         ipr: "trust200902", consensus: "true" },
                       front: model_front(stream: "IRTF"))
       expect(validator.content_validate(rfc).join("\n"))
-        .to match(/Expected no consensus setting for the IRTF stream with no workgroup/)
+        .to match(/#{'Expected no consensus setting for the IRTF stream ' \
+          'with no workgroup'}/)
     end
 
     it "accepts a consensus setting on the IETF stream" do
@@ -732,7 +824,8 @@ RSpec.describe "IETF RFC XML validation (WS3)" do
       expect(fresh).to be_entries
     end
 
-    it "warns on wide artwork, tabs, uncited references and deprecated emission" do
+    it "warns on wide artwork, tabs, uncited references and " \
+       "deprecated emission" do
       wide = Rfcxml::V3::Artwork.new
       wide.content = "x" * 101
       tabbed = Rfcxml::V3::Sourcecode.new

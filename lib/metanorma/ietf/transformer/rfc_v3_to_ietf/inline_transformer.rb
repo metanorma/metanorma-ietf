@@ -4,7 +4,8 @@ module Metanorma
   module Ietf
     module Transformer
       module RfcV3ToIetf
-        # Transforms RFC XML v3 inline elements into Metanorma inline model objects.
+        # Transforms RFC XML v3 inline elements into Metanorma inline model
+        # objects.
         module InlineTransformer
 
           # Walk an rfcxml node's mixed-content children and populate
@@ -12,7 +13,8 @@ module Metanorma
           def transform_inline_children(source_node, target)
             return unless source_node
 
-            if source_node.element_order.is_a?(Array) && !source_node.element_order.empty?
+            order = source_node.element_order
+            if order.is_a?(Array) && !order.empty?
               transform_inline_by_order(source_node, target)
             else
               transform_inline_by_attributes(source_node, target)
@@ -32,28 +34,35 @@ module Metanorma
                 target.text << text
                 OrderTracker.track_text(target, text)
               else
-                attr_name = entry.name.to_sym
-                children = to_array(source_node.public_send(attr_name))
-                child = children[child_counts[attr_name]]
-                child_counts[attr_name] += 1
-                next unless child
-
-                inline = transform_inline_element(attr_name, child)
-                next unless inline
-
-                if inline.is_a?(Array)
-                  mn_attr, el = inline
-                else
-                  mn_attr = rfc_to_mn_inline_attr(attr_name)
-                  el = inline
-                  next unless mn_attr
-                end
-
-                target.public_send(:"#{mn_attr}=", []) unless target.public_send(mn_attr).is_a?(Array)
-                target.public_send(mn_attr) << el
-                OrderTracker.track_element(target, mn_attr)
+                transform_inline_entry(source_node, target, entry,
+                                       child_counts)
               end
             end
+          end
+
+          def transform_inline_entry(source_node, target, entry, child_counts)
+            attr_name = entry.name.to_sym
+            children = to_array(source_node.public_send(attr_name))
+            child = children[child_counts[attr_name]]
+            child_counts[attr_name] += 1
+            return unless child
+
+            inline = transform_inline_element(attr_name, child)
+            return unless inline
+
+            if inline.is_a?(Array)
+              mn_attr, el = inline
+            else
+              mn_attr = rfc_to_mn_inline_attr(attr_name)
+              el = inline
+              return unless mn_attr
+            end
+
+            unless target.public_send(mn_attr).is_a?(Array)
+              target.public_send(:"#{mn_attr}=", [])
+            end
+            target.public_send(mn_attr) << el
+            OrderTracker.track_element(target, mn_attr)
           end
 
           def transform_inline_by_attributes(source_node, target)
@@ -121,7 +130,10 @@ module Metanorma
               next unless result
 
               attr_name, el = result
-              target.public_send(:"#{attr_name}=", []) unless target.public_send(attr_name).is_a?(Array)
+              unless target.public_send(attr_name).is_a?(Array)
+                target.public_send(:"#{attr_name}=",
+                                   [])
+              end
               target.public_send(attr_name) << el
             end
 

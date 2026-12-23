@@ -37,16 +37,21 @@ module CompareOldNew
   # The spec suite's strip_guid convention, applied to both legs so
   # GUID churn never reads as a delta
   def normalize(xml)
+    guid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
     xml = xml.gsub(%r{ id="_[^"]+"}, ' id="_"')
       .gsub(%r{ from="_[^"]+"}, ' from="_"')
       .gsub(%r{ to="_[^"]+"}, ' to="_"')
       .gsub(%r{ target="_[^"]+"}, ' target="_"')
-      .gsub(%r( anchor="_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"), ' anchor="_"')
+      .gsub(%r( anchor="_#{guid}"), ' anchor="_"')
       .gsub(%r{<fetched>[^<]+</fetched>}, "<fetched/>")
       .gsub(%r{ schema-version="[^"]+"}, "")
     doc = Nokogiri::XML(xml, &:noblanks)
     # dates diverge run-to-run by construction; not a comparison surface
-    doc.xpath("//date[@year]").each { |d| %w[day month year].each { |a| d[a] = "_" } }
+    doc.xpath("//date[@year]").each do |d|
+      %w[day month year].each do |a|
+        d[a] = "_"
+      end
+    end
     doc.to_xml(indent: 2)
   end
 
@@ -134,7 +139,9 @@ end
 
 if $PROGRAM_NAME == __FILE__
   semantic, old_rfc, outdir = ARGV
-  abort "usage: compare_old_new.rb SEMANTIC.xml OLD.rfc.xml OUTDIR" unless outdir
+  unless outdir
+    abort "usage: compare_old_new.rb SEMANTIC.xml OLD.rfc.xml OUTDIR"
+  end
 
   res = CompareOldNew.run(semantic, old_rfc, outdir)
   CompareOldNew.report(File.basename(semantic, ".xml"), res)

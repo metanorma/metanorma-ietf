@@ -5,19 +5,30 @@ module Metanorma
     module Transformer
       # Forward transformer: Metanorma XML → RFC XML v3
       class IetfToRfcV3
-        autoload :MetadataTransformer, "metanorma/ietf/transformer/metadata_transformer"
-        autoload :FrontTransformer, "metanorma/ietf/transformer/front_transformer"
-        autoload :SectionTransformer, "metanorma/ietf/transformer/section_transformer"
-        autoload :BlockTransformer, "metanorma/ietf/transformer/block_transformer"
-        autoload :InlineTransformer, "metanorma/ietf/transformer/inline_transformer"
+        autoload :MetadataTransformer,
+                 "metanorma/ietf/transformer/metadata_transformer"
+        autoload :FrontTransformer,
+                 "metanorma/ietf/transformer/front_transformer"
+        autoload :SectionTransformer,
+                 "metanorma/ietf/transformer/section_transformer"
+        autoload :BlockTransformer,
+                 "metanorma/ietf/transformer/block_transformer"
+        autoload :InlineTransformer,
+                 "metanorma/ietf/transformer/inline_transformer"
         autoload :ListTransformer, "metanorma/ietf/transformer/list_transformer"
-        autoload :TableTransformer, "metanorma/ietf/transformer/table_transformer"
-        autoload :FigureTransformer, "metanorma/ietf/transformer/figure_transformer"
+        autoload :TableTransformer,
+                 "metanorma/ietf/transformer/table_transformer"
+        autoload :FigureTransformer,
+                 "metanorma/ietf/transformer/figure_transformer"
         autoload :TermTransformer, "metanorma/ietf/transformer/term_transformer"
-        autoload :ReferenceTransformer, "metanorma/ietf/transformer/reference_transformer"
-        autoload :AnnotationTransformer, "metanorma/ietf/transformer/annotation_transformer"
-        autoload :CleanupTransformer, "metanorma/ietf/transformer/cleanup_transformer"
-        autoload :ValidationTransformer, "metanorma/ietf/transformer/validation_transformer"
+        autoload :ReferenceTransformer,
+                 "metanorma/ietf/transformer/reference_transformer"
+        autoload :AnnotationTransformer,
+                 "metanorma/ietf/transformer/annotation_transformer"
+        autoload :CleanupTransformer,
+                 "metanorma/ietf/transformer/cleanup_transformer"
+        autoload :ValidationTransformer,
+                 "metanorma/ietf/transformer/validation_transformer"
 
         include Base
         include MetadataTransformer
@@ -405,7 +416,9 @@ module Metanorma
 
             forenames = person_name.forename
             if forenames.is_a?(Array) && !forenames.empty?
-              parts = forenames.map { |f| ls_text(f).to_s.strip }.reject(&:empty?)
+              parts = forenames.map do |f|
+                ls_text(f).to_s.strip
+              end.reject(&:empty?)
               if parts.any?
                 # authored initials win over forename-derived ("B. X."
                 # must not collapse to "B.", #298)
@@ -414,17 +427,26 @@ module Metanorma
                 author.initials = if authored.any?
                                     authored.join(" ")
                                   else
-                                    parts.map { |p| "#{p.chars.first}." }.join(" ")
+                                    parts.map do |p|
+                                      "#{p.chars.first}."
+                                    end.join(" ")
                                   end
                 ascii_init = Transliteration.transliterate(author.initials)
-                author.ascii_initials = ascii_init unless ascii_init == author.initials
+                unless ascii_init == author.initials
+                  author.ascii_initials = ascii_init
+                end
                 first_name = parts.first
                 author.fullname = complete || "#{first_name} #{surname}"
-                ascii_full = "#{Transliteration.transliterate(first_name)} #{ascii_surname}"
-                author.ascii_fullname = ascii_full unless ascii_full == author.fullname
+                ascii_first = Transliteration.transliterate(first_name)
+                ascii_full = "#{ascii_first} #{ascii_surname}"
+                unless ascii_full == author.fullname
+                  author.ascii_fullname = ascii_full
+                end
               end
             else
-              initials_raw = to_array(person_name.initials).map { |i| ls_text(i).to_s.strip }.reject(&:empty?)
+              initials_raw = to_array(person_name.initials).map do |i|
+                ls_text(i).to_s.strip
+              end.reject(&:empty?)
               # <formatted-initials> is a parse ghost on the pinned
               # model (fixed upstream in metanorma-document 0.5.1);
               # derive initials from the completename meanwhile —
@@ -432,7 +454,8 @@ module Metanorma
               # fullname and breaks particle surnames:
               # "D. van Gulik" -> "Gulik, D. V." (F10)
               if initials_raw.empty? && complete && !complete.empty?
-                given = complete.sub(/\s*#{Regexp.escape(surname)}\s*\z/, "").strip
+                given = complete.sub(/\s*#{Regexp.escape(surname)}\s*\z/,
+                                     "").strip
                 unless given.empty? || given == complete
                   initials_raw = given.split(/\s+/)
                     .map { |w| w.end_with?(".") ? w : "#{w.chars.first}." }
@@ -441,7 +464,9 @@ module Metanorma
               if initials_raw.any?
                 author.initials = initials_raw.join(" ")
                 ascii_init = Transliteration.transliterate(author.initials)
-                author.ascii_initials = ascii_init unless ascii_init == author.initials
+                unless ascii_init == author.initials
+                  author.ascii_initials = ascii_init
+                end
               end
               if complete && !complete.empty?
                 author.fullname = complete
@@ -480,7 +505,11 @@ module Metanorma
           return ps if ps.is_a?(Array) && !ps.empty?
 
           c = node.respond_to?(:content) ? node.content : nil
-          return c.select { |item| item.is_a?(Metanorma::Document::Components::Paragraphs::ParagraphBlock) } if c.is_a?(Array)
+          if c.is_a?(Array)
+            return c.select do |item|
+              item.is_a?(Metanorma::Document::Components::Paragraphs::ParagraphBlock)
+            end
+          end
 
           []
         end

@@ -46,9 +46,15 @@ module Metanorma
               image.type = mime if mime
             end
 
-            image.alt = art_node.alt if art_node.alt && !art_node.alt.to_s.empty?
-            image.height = art_node.height if art_node.height && !art_node.height.to_s.empty?
-            image.width = art_node.width if art_node.width && !art_node.width.to_s.empty?
+            if art_node.alt && !art_node.alt.to_s.empty?
+              image.alt = art_node.alt
+            end
+            if art_node.height && !art_node.height.to_s.empty?
+              image.height = art_node.height
+            end
+            if art_node.width && !art_node.width.to_s.empty?
+              image.width = art_node.width
+            end
 
             image
           end

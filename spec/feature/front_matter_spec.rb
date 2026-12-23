@@ -7,8 +7,10 @@ RSpec.describe "IETF front matter (#298)" do
     hdr = BLANK_HDR.dup
     hdr = hdr.sub("<doctype>internet-draft</doctype>",
                   "<doctype>#{doctype}</doctype>") if doctype
-    hdr = hdr.sub('<bibdata type="standard">',
-                  "<bibdata type=\"standard\">\n#{bibdata_insert}") if bibdata_insert
+    if bibdata_insert
+      hdr = hdr.sub('<bibdata type="standard">',
+                    "<bibdata type=\"standard\">\n#{bibdata_insert}")
+    end
     hdr = hdr.sub("<ipr>trust200902</ipr>",
                   "<ipr>trust200902</ipr>\n#{ext_insert}") if ext_insert
     hdr
@@ -42,7 +44,10 @@ RSpec.describe "IETF front matter (#298)" do
       </organization></contributor>
     B
     out = strip_guid(feature_convert(input))
-    expect(out).to match(%r{<author>\s*<organization[^>]*>IETF Tools Team</organization>\s*<address>}m)
+    expect(out).to match(
+      %r{#{'<author>\s*<organization[^>]*>IETF Tools Team</organization>' \
+        '\s*<address>'}}m,
+    )
     expect(out).to include("<postalLine>1 Main Street</postalLine>")
     expect(out).to include("<phone>555-0100</phone>")
     expect(out).to include("<email>tools@example.org</email>")
@@ -80,7 +85,8 @@ RSpec.describe "IETF front matter (#298)" do
   end
 
   it "strips the legacy rfc- prefix from docnumbers" do
-    input = hdr_with(doctype: "rfc", bibdata_insert: "<docnumber>rfc-8341</docnumber>") + BODY
+    input = hdr_with(doctype: "rfc",
+                     bibdata_insert: "<docnumber>rfc-8341</docnumber>") + BODY
     out = strip_guid(feature_convert(input))
     expect(out).to match(/<rfc[^>]* number="8341"/)
     expect(out).to include('<seriesInfo name="RFC" value="8341"')
@@ -102,11 +108,17 @@ RSpec.describe "IETF front matter (#298)" do
   end
 
   it "normalises datetime revdates and omits unparseable dates" do
-    input = hdr_with(bibdata_insert: '<date type="published"><on>2003-04-01T00:00:00Z</on></date>') + BODY
+    input = hdr_with(
+      bibdata_insert: '<date type="published">' \
+                      "<on>2003-04-01T00:00:00Z</on></date>",
+    ) + BODY
     out = strip_guid(feature_convert(input))
     expect(out).to match(/<date day="1" month="April" year="2003"\/>/)
 
-    input2 = hdr_with(bibdata_insert: '<date type="published"><on>circa 2000</on></date>') + BODY
+    input2 = hdr_with(
+      bibdata_insert: '<date type="published">' \
+                      "<on>circa 2000</on></date>",
+    ) + BODY
     out2 = strip_guid(feature_convert(input2))
     expect(out2).not_to match(/year="circ/)
   end

@@ -4,7 +4,8 @@ module Metanorma
   module Ietf
     module Transformer
       module RfcV3ToIetf
-        # Transforms RFC XML v3 <table> elements into Metanorma table model objects.
+        # Transforms RFC XML v3 <table> elements into Metanorma table model
+        # objects.
         module TableTransformer
 
           def transform_table(table_node)
@@ -16,7 +17,9 @@ module Metanorma
 
             # Table name/title
             title_text = extract_node_title(table_node)
-            table.name = build_name_element(title_text) if title_text && !title_text.empty?
+            if title_text && !title_text.empty?
+              table.name = build_name_element(title_text)
+            end
 
             # Thead
             if table_node.thead
@@ -31,7 +34,8 @@ module Metanorma
 
             # Tfoot
             if table_node.tfoot
-              table.tfoot = transform_table_body_section(table_node.tfoot, :tfoot)
+              table.tfoot = transform_table_body_section(table_node.tfoot,
+                                                         :tfoot)
             end
 
             table
@@ -41,19 +45,24 @@ module Metanorma
             return nil unless thead_node
 
             rows = to_array(thead_node.tr).map { |tr| transform_table_row(tr) }
-            Metanorma::Document::Components::Tables::TableHeadSection.new(tr: rows)
+            Metanorma::Document::Components::Tables::TableHeadSection
+              .new(tr: rows)
           end
 
           def transform_table_body_section(section_node, type)
             return nil unless section_node
 
-            rows = to_array(section_node.tr).map { |tr| transform_table_row(tr) }
+            rows = to_array(section_node.tr).map do |tr|
+              transform_table_row(tr)
+            end
 
             case type
             when :tbody
-              Metanorma::Document::Components::Tables::TableBodySection.new(tr: rows)
+              Metanorma::Document::Components::Tables::TableBodySection
+                .new(tr: rows)
             when :tfoot
-              Metanorma::Document::Components::Tables::TableFootSection.new(tr: rows)
+              Metanorma::Document::Components::Tables::TableFootSection
+                .new(tr: rows)
             end
           end
 
@@ -83,16 +92,21 @@ module Metanorma
             return nil unless td_node
 
             cell = Metanorma::Document::Components::Tables::TextTableCell.new
-            cell.id = resolve_id(td_node) if td_node.anchor && !td_node.anchor.to_s.empty?
+            if td_node.anchor && !td_node.anchor.to_s.empty?
+              cell.id = resolve_id(td_node)
+            end
             cell.colspan = td_node.colspan.to_i if td_node.colspan
             cell.rowspan = td_node.rowspan.to_i if td_node.rowspan
-            cell.align = td_node.align if td_node.align && !td_node.align.to_s.empty?
+            if td_node.align && !td_node.align.to_s.empty?
+              cell.align = td_node.align
+            end
 
             # Cell content — may have mixed inline content or block content
             text = extract_rfc_mixed_text(td_node)
             cell.text = [text] if text && !text.empty?
 
-            # If cell has block children (paragraphs, lists, etc.), transform those
+            # If cell has block children (paragraphs, lists, etc.),
+            # transform those
             to_array(td_node.t).each do |t_node|
               p = transform_t(t_node)
               cell.p = to_array(cell.p)

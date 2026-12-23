@@ -5,7 +5,8 @@ require "spec_helper"
 require "kaleidl"
 
 RSpec.describe "the IETF LADL label-style profile" do
-  it "numbers formulas and examples, and labels notes outside numbered sections" do
+  it "numbers formulas and examples, and labels notes outside " \
+     "numbered sections" do
     path = File.expand_path("../../lib/metanorma/ietf/label_style.lml", __dir__)
     note = { "id" => "n1", "type" => "note", "children" => [] }
     formula = { "id" => "f1", "type" => "formula", "children" => [] }

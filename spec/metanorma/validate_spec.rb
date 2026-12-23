@@ -136,7 +136,9 @@ RSpec.describe Metanorma::Ietf do
   end
 
   it "validates document against Metanorma XML schema" do
-    pending "leptris diagnostic surface (leptris#1704 family): the type-attribute diagnostic is no longer emitted for this input"
+    pending "leptris diagnostic surface (leptris#1704 family): " \
+            "the type-attribute diagnostic is no longer emitted for " \
+            "this input"
     clear_validation_report
     Asciidoctor.convert(<<~"INPUT", *OPTIONS)
       = A
@@ -155,7 +157,8 @@ RSpec.describe Metanorma::Ietf do
     # itself is suppressed behind the errors the bad value triggers
     # (leptris#1704), so assert on the diagnostic the engine does emit.
     expect(validation_report)
-      .to include('value of attribute "type" is invalid; must be equal to "alt" or "main"')
+      .to include('value of attribute "type" is invalid; ' \
+                  'must be equal to "alt" or "main"')
   end
 
   context "when xref_error.adoc compilation" do

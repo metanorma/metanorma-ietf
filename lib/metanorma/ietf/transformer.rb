@@ -32,7 +32,8 @@ module Metanorma
         when :reverse
           convert_reverse(xml_string, options)
         else
-          raise Error, "Unknown direction: #{direction}. Use :forward or :reverse"
+          raise Error,
+                "Unknown direction: #{direction}. Use :forward or :reverse"
         end
       end
 
@@ -172,12 +173,17 @@ module Metanorma
           next unless tid && !tid.empty?
 
           sections = {}
-          { "thead" => "thead", "tbody" => "tbody", "tfoot" => "tfoot" }.each do |key, tag|
+          { "thead" => "thead", "tbody" => "tbody",
+            "tfoot" => "tfoot" }.each do |key, tag|
             sec = table.element_children.find { |c| c.name == tag }
             next unless sec
 
             rows = sec.element_children.select { |c| c.name == "tr" }
-            seqs = rows.map { |tr| tr.element_children.map(&:name).select { |n| %w[th td].include?(n) } }
+            seqs = rows.map do |tr|
+              tr.element_children.map(&:name).select do |n|
+                %w[th td].include?(n)
+              end
+            end
             sections[key] = seqs if seqs.any?
           end
           index[tid] = sections if sections.any?
@@ -219,7 +225,10 @@ module Metanorma
         require "nokogiri"
         doc = Nokogiri::XML(semantic_xml) { |c| c.noblanks }
         loose = {}
-        doc.xpath('//*[local-name()="bibitem" and not(ancestor::*[local-name()="bibliography" or local-name()="references"])]').each do |bib|
+        loose_bibitem_xpath =
+          '//*[local-name()="bibitem" and not(ancestor::*' \
+          '[local-name()="bibliography" or local-name()="references"])]'
+        doc.xpath(loose_bibitem_xpath).each do |bib|
           next if bib.ancestors("bibitem").any?
 
           key = ncname_key(bib["anchor"] || bib["id"]) or next

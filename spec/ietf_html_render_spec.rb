@@ -31,7 +31,8 @@ type="presentation" flavor="ietf">
     page.css("header, nav, .header-actions, button, kbd").remove
 
     expect(page.css("p").size).to be >= 1,
-                                  "document body rendered no content (root dispatch missing)"
+                                  "document body rendered no content " \
+                                  "(root dispatch missing)"
     expect(page.at("body").text).to include("The scope.")
   end
 

@@ -4,18 +4,33 @@ module Metanorma
   module Ietf
     module Transformer
       module RfcV3ToIetf
-        autoload :MetadataTransformer, "metanorma/ietf/transformer/rfc_v3_to_ietf/metadata_transformer"
-        autoload :FrontTransformer, "metanorma/ietf/transformer/rfc_v3_to_ietf/front_transformer"
-        autoload :SectionTransformer, "metanorma/ietf/transformer/rfc_v3_to_ietf/section_transformer"
-        autoload :BlockTransformer, "metanorma/ietf/transformer/rfc_v3_to_ietf/block_transformer"
-        autoload :InlineTransformer, "metanorma/ietf/transformer/rfc_v3_to_ietf/inline_transformer"
-        autoload :TableTransformer, "metanorma/ietf/transformer/rfc_v3_to_ietf/table_transformer"
-        autoload :ListTransformer, "metanorma/ietf/transformer/rfc_v3_to_ietf/list_transformer"
-        autoload :FigureTransformer, "metanorma/ietf/transformer/rfc_v3_to_ietf/figure_transformer"
-        autoload :TermTransformer, "metanorma/ietf/transformer/rfc_v3_to_ietf/term_transformer"
-        autoload :ReferenceTransformer, "metanorma/ietf/transformer/rfc_v3_to_ietf/reference_transformer"
-        autoload :AnnotationTransformer, "metanorma/ietf/transformer/rfc_v3_to_ietf/annotation_transformer"
-        autoload :CleanupTransformer, "metanorma/ietf/transformer/rfc_v3_to_ietf/cleanup_transformer"
+        autoload :MetadataTransformer,
+                 "metanorma/ietf/transformer/rfc_v3_to_ietf/" \
+                 "metadata_transformer"
+        autoload :FrontTransformer,
+                 "metanorma/ietf/transformer/rfc_v3_to_ietf/front_transformer"
+        autoload :SectionTransformer,
+                 "metanorma/ietf/transformer/rfc_v3_to_ietf/section_transformer"
+        autoload :BlockTransformer,
+                 "metanorma/ietf/transformer/rfc_v3_to_ietf/block_transformer"
+        autoload :InlineTransformer,
+                 "metanorma/ietf/transformer/rfc_v3_to_ietf/inline_transformer"
+        autoload :TableTransformer,
+                 "metanorma/ietf/transformer/rfc_v3_to_ietf/table_transformer"
+        autoload :ListTransformer,
+                 "metanorma/ietf/transformer/rfc_v3_to_ietf/list_transformer"
+        autoload :FigureTransformer,
+                 "metanorma/ietf/transformer/rfc_v3_to_ietf/figure_transformer"
+        autoload :TermTransformer,
+                 "metanorma/ietf/transformer/rfc_v3_to_ietf/term_transformer"
+        autoload :ReferenceTransformer,
+                 "metanorma/ietf/transformer/rfc_v3_to_ietf/" \
+                 "reference_transformer"
+        autoload :AnnotationTransformer,
+                 "metanorma/ietf/transformer/rfc_v3_to_ietf/" \
+                 "annotation_transformer"
+        autoload :CleanupTransformer,
+                 "metanorma/ietf/transformer/rfc_v3_to_ietf/cleanup_transformer"
 
         # Reverse transformer: RFC XML v3 → Metanorma XML
         #
@@ -137,9 +152,9 @@ module Metanorma
               OrderTracker.append_ordered(preface, :content, note_clause)
             end
 
-            if preface.abstract || (preface.content.is_a?(Array) && !preface.content.empty?)
-              root.preface = preface
-            end
+            has_content = preface.content.is_a?(Array) &&
+              !preface.content.empty?
+            root.preface = preface if preface.abstract || has_content
           end
 
           def build_localized_string(text, language: "en")

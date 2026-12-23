@@ -74,7 +74,8 @@ module Metanorma
 
             return nil if text.empty?
 
-            note = Metanorma::Document::Components::Blocks::NoteBlock.new(id: id)
+            note = Metanorma::Document::Components::Blocks::NoteBlock
+              .new(id: id)
 
             if cref_node.source && !cref_node.source.to_s.empty?
               source_name = build_name_element("(#{cref_node.source})")

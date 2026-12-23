@@ -263,7 +263,8 @@ RSpec.describe "IETF block rendering (WS3)" do
   end
 
   it "processes figures" do
-    pending "MODEL GAP (metanorma-document 0.2.9): subfigure artworks are parse-ghosted (metanorma-ietf#296/#305)"
+    pending "MODEL GAP (metanorma-document 0.2.9): subfigure artworks " \
+            "are parse-ghosted (metanorma-ietf#296/#305)"
     input = <<~INPUT
           <metanorma xmlns="https://www.metanorma.org/ns/standoc">
           <sections><clause id="blockclause"><title>Blocks</title>
@@ -1003,7 +1004,13 @@ RSpec.describe "IETF block rendering (WS3)" do
   end
 
   it "processes permissions" do
-    pending "MODEL GAP (metanorma-document 0.2.9): RequirementModel maps only :description — fmt-provision/fmt-name (the presentation layer's rendered requirement, present in the presented XML) and the semantic identifier/title/subject/inherit are all parse-ghosted, so the transformer cannot render the labelled form; partial (description-only) rendering would be misleading. Re-test on 0.4.x — see qa-plan"
+    pending "MODEL GAP (metanorma-document 0.2.9): RequirementModel maps " \
+            "only :description — fmt-provision/fmt-name (the presentation " \
+            "layer's rendered requirement, present in the presented XML) " \
+            "and the semantic identifier/title/subject/inherit are all " \
+            "parse-ghosted, so the transformer cannot render the labelled " \
+            "form; partial (description-only) rendering would be " \
+            "misleading. Re-test on 0.4.x — see qa-plan"
     input = <<~INPUT
           <metanorma xmlns="https://www.metanorma.org/ns/standoc">
           <sections><clause id="blockclause"><title>Blocks</title>
@@ -1059,7 +1066,13 @@ RSpec.describe "IETF block rendering (WS3)" do
   end
 
   it "processes requirements" do
-    pending "MODEL GAP (metanorma-document 0.2.9): RequirementModel maps only :description — fmt-provision/fmt-name (the presentation layer's rendered requirement, present in the presented XML) and the semantic identifier/title/subject/inherit are all parse-ghosted, so the transformer cannot render the labelled form; partial (description-only) rendering would be misleading. Re-test on 0.4.x — see qa-plan"
+    pending "MODEL GAP (metanorma-document 0.2.9): RequirementModel maps " \
+            "only :description — fmt-provision/fmt-name (the presentation " \
+            "layer's rendered requirement, present in the presented XML) " \
+            "and the semantic identifier/title/subject/inherit are all " \
+            "parse-ghosted, so the transformer cannot render the labelled " \
+            "form; partial (description-only) rendering would be " \
+            "misleading. Re-test on 0.4.x — see qa-plan"
     input = <<~INPUT
           <metanorma xmlns="https://www.metanorma.org/ns/standoc">
           <sections><clause id="blockclause"><title>Blocks</title>
@@ -1115,7 +1128,13 @@ RSpec.describe "IETF block rendering (WS3)" do
   end
 
   it "processes recommendation" do
-    pending "MODEL GAP (metanorma-document 0.2.9): RequirementModel maps only :description — fmt-provision/fmt-name (the presentation layer's rendered requirement, present in the presented XML) and the semantic identifier/title/subject/inherit are all parse-ghosted, so the transformer cannot render the labelled form; partial (description-only) rendering would be misleading. Re-test on 0.4.x — see qa-plan"
+    pending "MODEL GAP (metanorma-document 0.2.9): RequirementModel maps " \
+            "only :description — fmt-provision/fmt-name (the presentation " \
+            "layer's rendered requirement, present in the presented XML) " \
+            "and the semantic identifier/title/subject/inherit are all " \
+            "parse-ghosted, so the transformer cannot render the labelled " \
+            "form; partial (description-only) rendering would be " \
+            "misleading. Re-test on 0.4.x — see qa-plan"
     input = <<~INPUT
           <metanorma xmlns="https://www.metanorma.org/ns/standoc">
           <sections><clause id="blockclause"><title>Blocks</title>
