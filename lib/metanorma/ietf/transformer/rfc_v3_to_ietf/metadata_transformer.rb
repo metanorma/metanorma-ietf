@@ -71,7 +71,10 @@ module Metanorma
           def set_language(bibdata)
             lang = rfc.lang
             lang = "en" if lang.nil? || lang.to_s.empty?
-            bibdata.language = [Metanorma::Document::Components::DataTypes::Iso639Code.new(value: [lang])]
+            bibdata.language = [
+              Metanorma::Document::Components::DataTypes::Iso639Code
+                .new(value: [lang]),
+            ]
           end
 
           def set_dates(bibdata)
@@ -98,7 +101,8 @@ module Metanorma
             day = (date.day || "01").to_s.rjust(2, "0")
             month = month.rjust(2, "0")
 
-            Metanorma::Document::Relaton::DateTime.new(content: "#{year}-#{month}-#{day}")
+            Metanorma::Document::Relaton::DateTime
+              .new(content: "#{year}-#{month}-#{day}")
           end
 
           MONTHS = {
@@ -152,19 +156,28 @@ module Metanorma
 
             ext.doctype = determine_doctype
             ext.ipr = rfc.ipr if rfc.ipr && !rfc.ipr.to_s.empty?
-            ext.consensus = rfc.consensus if rfc.consensus && !rfc.consensus.to_s.empty?
+            if rfc.consensus && !rfc.consensus.to_s.empty?
+              ext.consensus = rfc.consensus
+            end
 
             submission_type = rfc.submission_type
-            ext.submission_type = submission_type if submission_type && !submission_type.to_s.empty?
+            if submission_type && !submission_type.to_s.empty?
+              ext.submission_type = submission_type
+            end
 
             front = rfc.front
             if front
-              areas = to_array(front.area).map { |a| extract_rfc_text(a) }.compact
+              areas = to_array(front.area).map do |a|
+                extract_rfc_text(a)
+              end.compact
               ext.area = areas unless areas.empty?
 
-              workgroups = to_array(front.workgroup).map { |w| extract_rfc_text(w) }.compact
+              workgroups = to_array(front.workgroup).map do |w|
+                extract_rfc_text(w)
+              end.compact
               unless workgroups.empty?
-                eg = Metanorma::IetfDocument::Metadata::IetfEditorialGroup.new(workgroup: workgroups)
+                eg = Metanorma::IetfDocument::Metadata::IetfEditorialGroup
+                  .new(workgroup: workgroups)
                 ext.editorial_group = eg
               end
             end
@@ -204,10 +217,22 @@ module Metanorma
 
           def build_pi_settings
             pairs = {}
-            pairs["toc"] = rfc.toc_include if rfc.toc_include && !rfc.toc_include.to_s.empty?
-            pairs["tocdepth"] = rfc.toc_depth if rfc.toc_depth && !rfc.toc_depth.to_s.empty?
-            pairs["symrefs"] = rfc.sym_refs if rfc.sym_refs && !rfc.sym_refs.to_s.empty?
-            pairs["sortrefs"] = rfc.sort_refs if rfc.sort_refs && !rfc.sort_refs.to_s.empty?
+            if rfc.toc_include && !rfc.toc_include.to_s.empty?
+              pairs["toc"] =
+                rfc.toc_include
+            end
+            if rfc.toc_depth && !rfc.toc_depth.to_s.empty?
+              pairs["tocdepth"] =
+                rfc.toc_depth
+            end
+            if rfc.sym_refs && !rfc.sym_refs.to_s.empty?
+              pairs["symrefs"] =
+                rfc.sym_refs
+            end
+            if rfc.sort_refs && !rfc.sort_refs.to_s.empty?
+              pairs["sortrefs"] =
+                rfc.sort_refs
+            end
 
             return nil if pairs.empty?
 

@@ -21,7 +21,8 @@ module Metanorma
             section.title = build_title_element(title_text) if title_text
 
             # References and reference groups in order
-            if refs_node.element_order.is_a?(Array) && !refs_node.element_order.empty?
+            order = refs_node.element_order
+            if order.is_a?(Array) && !order.empty?
               transform_refs_by_order(refs_node, section)
             else
               transform_refs_by_attributes(refs_node, section)
@@ -224,21 +225,25 @@ module Metanorma
 
           def build_bibitem_contributor(author_node)
             role_type = author_node.role == "editor" ? "editor" : "author"
-            role = Metanorma::Document::Relaton::ContributorRole.new(type: role_type)
+            role = Metanorma::Document::Relaton::ContributorRole
+              .new(type: role_type)
 
             person = build_person(author_node)
 
-            contributor = Metanorma::Document::Relaton::ContributionInfo.new(role: [role])
+            contributor = Metanorma::Document::Relaton::ContributionInfo
+              .new(role: [role])
             if person
               contributor.person = person
 
               if author_node.organization
                 org = build_mn_organization(author_node.organization)
-                affiliation = Metanorma::Document::Relaton::Affiliation.new(organization: org)
+                affiliation = Metanorma::Document::Relaton::Affiliation
+                  .new(organization: org)
                 person.affiliation = [affiliation]
               end
             elsif author_node.organization
-              contributor.organization = build_mn_organization(author_node.organization)
+              contributor.organization =
+                build_mn_organization(author_node.organization)
             end
 
             contributor
@@ -270,7 +275,9 @@ module Metanorma
             paragraphs = to_array(abstract_node.t)
             return nil if paragraphs.empty?
 
-            paragraphs.map { |t| extract_rfc_mixed_text(t) }.reject(&:empty?).join(" ")
+            paragraphs.map do |t|
+              extract_rfc_mixed_text(t)
+            end.reject(&:empty?).join(" ")
           end
         end
       end

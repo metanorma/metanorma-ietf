@@ -5,7 +5,8 @@ require "nokogiri"
 # Shared examples for XML round-trip specs.
 # Use in spec files via:
 #   it_behaves_like "xml round-trip", flavor_dir: "ogc", doc_class: nil
-RSpec.shared_examples "xml round-trip" do |flavor_dir:, doc_class: nil, full: true|
+RSpec.shared_examples "xml round-trip" do |flavor_dir:, doc_class: nil,
+                                           full: true|
   fixtures = RoundtripHelper.discover_fixtures(flavor_dir: flavor_dir)
 
   fixtures.each do |fixture|
@@ -28,60 +29,76 @@ RSpec.shared_examples "xml round-trip" do |flavor_dir:, doc_class: nil, full: tr
       it "round-trips root element and attributes" do
         expect(roundtrip_noko.root.name).to eq("metanorma")
         expect(roundtrip_noko.root["type"]).to eq(original_noko.root["type"])
-        expect(roundtrip_noko.root["flavor"]).to eq(original_noko.root["flavor"])
+        expect(roundtrip_noko.root["flavor"])
+          .to eq(original_noko.root["flavor"])
       end
 
       it "round-trips bibdata type" do
-        expect(RoundtripHelper.bibdata_type(roundtrip_noko)).to eq(RoundtripHelper.bibdata_type(original_noko))
+        expect(RoundtripHelper.bibdata_type(roundtrip_noko))
+          .to eq(RoundtripHelper.bibdata_type(original_noko))
       end
 
       it "round-trips titles" do
-        expect(RoundtripHelper.bibdata_titles(roundtrip_noko)).to eq(RoundtripHelper.bibdata_titles(original_noko))
+        expect(RoundtripHelper.bibdata_titles(roundtrip_noko))
+          .to eq(RoundtripHelper.bibdata_titles(original_noko))
       end
 
       it "round-trips status stage" do
-        expect(RoundtripHelper.status_stage(roundtrip_noko)).to eq(RoundtripHelper.status_stage(original_noko))
+        expect(RoundtripHelper.status_stage(roundtrip_noko))
+          .to eq(RoundtripHelper.status_stage(original_noko))
       end
 
       it "round-trips section clause IDs" do
-        expect(RoundtripHelper.section_clause_ids(roundtrip_noko)).to eq(RoundtripHelper.section_clause_ids(original_noko))
+        expect(RoundtripHelper.section_clause_ids(roundtrip_noko))
+          .to eq(RoundtripHelper.section_clause_ids(original_noko))
       end
 
       it "round-trips preface" do
-        expect(RoundtripHelper.has_preface?(roundtrip_noko)).to eq(RoundtripHelper.has_preface?(original_noko))
+        expect(RoundtripHelper.has_preface?(roundtrip_noko))
+          .to eq(RoundtripHelper.has_preface?(original_noko))
       end
 
       it "round-trips annex IDs" do
-        expect(RoundtripHelper.annex_ids(roundtrip_noko)).to eq(RoundtripHelper.annex_ids(original_noko))
+        expect(RoundtripHelper.annex_ids(roundtrip_noko))
+          .to eq(RoundtripHelper.annex_ids(original_noko))
       end
 
       it "round-trips bibliography references sections" do
-        expect(RoundtripHelper.bibliography_references_count(roundtrip_noko)).to eq(RoundtripHelper.bibliography_references_count(original_noko))
+        expect(RoundtripHelper.bibliography_references_count(roundtrip_noko))
+          .to eq(RoundtripHelper
+            .bibliography_references_count(original_noko))
       end
 
       it "round-trips bibliography normative attributes" do
-        expect(RoundtripHelper.bibliography_normative_attrs(roundtrip_noko)).to eq(RoundtripHelper.bibliography_normative_attrs(original_noko))
+        expect(RoundtripHelper.bibliography_normative_attrs(roundtrip_noko))
+          .to eq(RoundtripHelper
+            .bibliography_normative_attrs(original_noko))
       end
 
       if full
         it "round-trips term IDs" do
-          expect(RoundtripHelper.term_ids(roundtrip_noko)).to eq(RoundtripHelper.term_ids(original_noko))
+          expect(RoundtripHelper.term_ids(roundtrip_noko))
+            .to eq(RoundtripHelper.term_ids(original_noko))
         end
 
         it "round-trips table IDs" do
-          expect(RoundtripHelper.table_ids(roundtrip_noko)).to eq(RoundtripHelper.table_ids(original_noko))
+          expect(RoundtripHelper.table_ids(roundtrip_noko))
+            .to eq(RoundtripHelper.table_ids(original_noko))
         end
 
         it "round-trips figure IDs" do
-          expect(RoundtripHelper.figure_ids(roundtrip_noko)).to eq(RoundtripHelper.figure_ids(original_noko))
+          expect(RoundtripHelper.figure_ids(roundtrip_noko))
+            .to eq(RoundtripHelper.figure_ids(original_noko))
         end
 
         it "round-trips formula IDs" do
-          expect(RoundtripHelper.formula_ids(roundtrip_noko)).to eq(RoundtripHelper.formula_ids(original_noko))
+          expect(RoundtripHelper.formula_ids(roundtrip_noko))
+            .to eq(RoundtripHelper.formula_ids(original_noko))
         end
 
         it "round-trips nested clause structure" do
-          expect(RoundtripHelper.nested_clause_ids(roundtrip_noko)).to eq(RoundtripHelper.nested_clause_ids(original_noko))
+          expect(RoundtripHelper.nested_clause_ids(roundtrip_noko))
+            .to eq(RoundtripHelper.nested_clause_ids(original_noko))
         end
       end
 
@@ -92,7 +109,8 @@ RSpec.shared_examples "xml round-trip" do |flavor_dir:, doc_class: nil, full: tr
 
         if full
           it "round-trips inline-header attributes" do
-            expect(RoundtripHelper.inline_header_count(roundtrip_noko)).to eq(RoundtripHelper.inline_header_count(original_noko))
+            expect(RoundtripHelper.inline_header_count(roundtrip_noko))
+              .to eq(RoundtripHelper.inline_header_count(original_noko))
           end
         end
       end
@@ -146,9 +164,10 @@ RSpec.shared_examples "collection round-trip" do |flavor_dir:|
       end
 
       it "round-trips directive count" do
-        expect(RoundtripHelper.collection_directive_count(roundtrip_noko)).to eq(
-          RoundtripHelper.collection_directive_count(original_noko),
-        )
+        expect(RoundtripHelper.collection_directive_count(roundtrip_noko))
+          .to eq(
+            RoundtripHelper.collection_directive_count(original_noko),
+          )
       end
 
       it "round-trips entry count" do
@@ -170,7 +189,9 @@ RSpec.shared_examples "collection round-trip" do |flavor_dir:|
       end
 
       it "round-trips embedded document docidentifiers" do
-        expect(RoundtripHelper.doc_container_docidentifiers(roundtrip_noko)).to eq(
+        expect(
+          RoundtripHelper.doc_container_docidentifiers(roundtrip_noko),
+        ).to eq(
           RoundtripHelper.doc_container_docidentifiers(original_noko),
         )
       end

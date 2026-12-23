@@ -52,7 +52,9 @@ RSpec.describe "IETF inline content preservation (#292)" do
       </metanorma>
     INPUT
     out = strip_guid(feature_convert(input))
-    expect(out).to match(%r{<name>As <xref target="c1">Clause 1</xref> shows</name>})
+    expect(out).to match(
+      %r{<name>As <xref target="c1">Clause 1</xref> shows</name>},
+    )
   end
 
   it "interleaves mixed simple-inline content in source order" do

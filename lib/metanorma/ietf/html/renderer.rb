@@ -87,7 +87,8 @@ module Metanorma
           return [] unless contributors.respond_to?(:map)
 
           contributors.filter_map do |c|
-            if c.respond_to?(:person) && c.person&.name&.respond_to?(:completename)
+            if c.respond_to?(:person) &&
+                c.person&.name&.respond_to?(:completename)
               c.person.name.completename.to_s
             elsif c.respond_to?(:organization) && c.organization&.name
               c.organization.name.to_s

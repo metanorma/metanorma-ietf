@@ -17,12 +17,15 @@ module Metanorma
             # Title
             title_text = extract_node_title(section_node)
             if title_text && !title_text.empty?
-              OrderTracker.set_ordered(clause, :title, build_title_element(title_text))
+              OrderTracker.set_ordered(clause, :title,
+                                       build_title_element(title_text))
             end
 
             # Section attributes
             clause.unnumbered = "true" if section_node.numbered&.to_s == "false"
-            clause.toc = section_node.toc if section_node.toc && section_node.toc.to_s != "default"
+            if section_node.toc && section_node.toc.to_s != "default"
+              clause.toc = section_node.toc
+            end
 
             # Transform children in order
             transform_section_children(section_node, clause)
@@ -40,7 +43,8 @@ module Metanorma
 
             title_text = extract_node_title(section_node)
             if title_text && !title_text.empty?
-              OrderTracker.set_ordered(annex, :title, build_title_element(title_text))
+              OrderTracker.set_ordered(annex, :title,
+                                       build_title_element(title_text))
             end
 
             transform_section_children(section_node, annex)
@@ -50,7 +54,8 @@ module Metanorma
 
           def transform_section_children(section_node, target)
             # Walk element_order if available for proper interleaving
-            if section_node.element_order.is_a?(Array) && !section_node.element_order.empty?
+            order = section_node.element_order
+            if order.is_a?(Array) && !order.empty?
               transform_children_by_order(section_node, target)
             else
               transform_children_by_attributes(section_node, target)
@@ -86,7 +91,10 @@ module Metanorma
             # Lists
             to_array(section_node.ul).each do |ul|
               list = transform_ul(ul)
-              OrderTracker.append_ordered(target, :unordered_lists, list) if list
+              if list
+                OrderTracker.append_ordered(target, :unordered_lists,
+                                            list)
+              end
             end
 
             to_array(section_node.ol).each do |ol|
@@ -96,7 +104,10 @@ module Metanorma
 
             to_array(section_node.dl).each do |dl|
               list = transform_dl(dl)
-              OrderTracker.append_ordered(target, :definition_lists, list) if list
+              if list
+                OrderTracker.append_ordered(target, :definition_lists,
+                                            list)
+              end
             end
 
             # Figures
@@ -114,7 +125,10 @@ module Metanorma
             # Sourcecode
             to_array(section_node.sourcecode).each do |sc|
               sourcecode = transform_sourcecode(sc)
-              OrderTracker.append_ordered(target, :sourcecode_blocks, sourcecode) if sourcecode
+              if sourcecode
+                OrderTracker.append_ordered(target, :sourcecode_blocks,
+                                            sourcecode)
+              end
             end
 
             # Blockquotes
@@ -151,21 +165,30 @@ module Metanorma
               ul = children[idx]
               if ul
                 list = transform_ul(ul)
-                OrderTracker.append_ordered(target, :unordered_lists, list) if list
+                if list
+                  OrderTracker.append_ordered(target, :unordered_lists,
+                                              list)
+                end
               end
             when :ol
               children = to_array(section_node.ol)
               ol = children[idx]
               if ol
                 list = transform_ol(ol)
-                OrderTracker.append_ordered(target, :ordered_lists, list) if list
+                if list
+                  OrderTracker.append_ordered(target, :ordered_lists,
+                                              list)
+                end
               end
             when :dl
               children = to_array(section_node.dl)
               dl = children[idx]
               if dl
                 list = transform_dl(dl)
-                OrderTracker.append_ordered(target, :definition_lists, list) if list
+                if list
+                  OrderTracker.append_ordered(target, :definition_lists,
+                                              list)
+                end
               end
             when :figure
               children = to_array(section_node.figure)
@@ -186,14 +209,20 @@ module Metanorma
               sc = children[idx]
               if sc
                 sc_obj = transform_sourcecode(sc)
-                OrderTracker.append_ordered(target, :sourcecode_blocks, sc_obj) if sc_obj
+                if sc_obj
+                  OrderTracker.append_ordered(target, :sourcecode_blocks,
+                                              sc_obj)
+                end
               end
             when :blockquote
               children = to_array(section_node.blockquote)
               bq = children[idx]
               if bq
                 quote = transform_blockquote(bq)
-                OrderTracker.append_ordered(target, :quote_blocks, quote) if quote
+                if quote
+                  OrderTracker.append_ordered(target, :quote_blocks,
+                                              quote)
+                end
               end
             when :aside
               children = to_array(section_node.aside)

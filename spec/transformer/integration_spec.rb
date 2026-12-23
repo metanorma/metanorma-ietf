@@ -135,7 +135,8 @@ RSpec.describe "Full pipeline integration", type: :integration do
     end
 
     it "preserves document title" do
-      expect(semantic_xml).to include("A Standard for IP Datagrams on Avian Carriers")
+      expect(semantic_xml)
+        .to include("A Standard for IP Datagrams on Avian Carriers")
     end
 
     it "preserves author metadata" do
@@ -184,7 +185,8 @@ RSpec.describe "Full pipeline integration", type: :integration do
 
     it "preserves front matter" do
       expect(rfc_xml).to include("<title")
-      expect(rfc_xml).to include("A Standard for IP Datagrams on Avian Carriers")
+      expect(rfc_xml)
+        .to include("A Standard for IP Datagrams on Avian Carriers")
       expect(rfc_xml).to include("David Waitzman")
       expect(rfc_xml).to include("BBN STC")
       expect(rfc_xml).to include("dwaitzman@BBN.COM")
@@ -237,7 +239,8 @@ RSpec.describe "Full pipeline integration", type: :integration do
 
   # ── Step 4: xml2rfc validation ──
 
-  describe "RFC XML v3 → xml2rfc", if: ENV["CI"] || `which xml2rfc 2>/dev/null`.strip != "" do
+  describe "RFC XML v3 → xml2rfc",
+if: ENV["CI"] || `which xml2rfc 2>/dev/null`.strip != "" do
     let(:semantic_xml) { convert_adoc_to_semantic_xml(adoc_input) }
     let(:rfc_xml) { convert_semantic_xml_to_rfc_xml(semantic_xml) }
 
@@ -277,12 +280,14 @@ RSpec.describe "Full pipeline integration", type: :integration do
         expect(rfc_xml).to include("<middle>")
       end
 
-      it "is accepted by xml2rfc", if: ENV["CI"] || `which xml2rfc 2>/dev/null`.strip != "" do
+      it "is accepted by xml2rfc",
+if: ENV["CI"] || `which xml2rfc 2>/dev/null`.strip != "" do
         Timecop.return
         output, status = run_xml2rfc(rfc_xml)
         Timecop.freeze Time.at(946702800).utc
         expect(status.exitstatus).to eq(0),
-          "xml2rfc failed for #{fixture_path}:\n#{output}\n\nRFC XML:\n#{rfc_xml[0..2000]}"
+          "xml2rfc failed for #{fixture_path}:\n#{output}\n\n" \
+          "RFC XML:\n#{rfc_xml[0..2000]}"
       end
     end
 
@@ -300,9 +305,12 @@ RSpec.describe "Full pipeline integration", type: :integration do
       let(:semantic_xml) { File.read(fixture_path) }
       let(:forward_rfc_xml) { convert_semantic_xml_to_rfc_xml(semantic_xml) }
       let(:reverse_mn_xml) do
-        Metanorma::Ietf::Transformer.convert(forward_rfc_xml, direction: :reverse)
+        Metanorma::Ietf::Transformer.convert(forward_rfc_xml,
+direction: :reverse)
       end
-      let(:roundtrip_rfc_xml) { convert_semantic_xml_to_rfc_xml(reverse_mn_xml) }
+      let(:roundtrip_rfc_xml) do
+        convert_semantic_xml_to_rfc_xml(reverse_mn_xml)
+      end
 
       it "reverse transform produces valid metanorma XML" do
         expect(reverse_mn_xml).to include("<metanorma")
@@ -330,7 +338,8 @@ RSpec.describe "Full pipeline integration", type: :integration do
         section_count = forward_rfc_xml.scan(/<section\b/).size
         roundtrip_section_count = roundtrip_rfc_xml.scan(/<section\b/).size
         expect(roundtrip_section_count).to be >= section_count - 1,
-          "Lost sections in round-trip: had #{section_count}, got #{roundtrip_section_count}"
+          "Lost sections in round-trip: had #{section_count}, " \
+          "got #{roundtrip_section_count}"
       end
 
       it "round-tripped RFC XML is accepted by xml2rfc",
@@ -341,10 +350,12 @@ RSpec.describe "Full pipeline integration", type: :integration do
 
         errors = output.scan(/Error:/)
         expect(errors).to be_empty,
-          "xml2rfc errors after round-trip for #{fixture_path}:\n#{output}\n\nRFC XML:\n#{roundtrip_rfc_xml[0..3000]}"
+          "xml2rfc errors after round-trip for #{fixture_path}:\n" \
+          "#{output}\n\nRFC XML:\n#{roundtrip_rfc_xml[0..3000]}"
 
         expect(status.exitstatus).to eq(0),
-          "xml2rfc failed for round-tripped #{fixture_path}:\n#{output}\n\nRFC XML:\n#{roundtrip_rfc_xml[0..3000]}"
+          "xml2rfc failed for round-tripped #{fixture_path}:\n" \
+          "#{output}\n\nRFC XML:\n#{roundtrip_rfc_xml[0..3000]}"
       end
     end
 
@@ -366,7 +377,8 @@ RSpec.describe "Full pipeline integration", type: :integration do
     let(:roundtrip_rfc_xml) { convert_semantic_xml_to_rfc_xml(reverse_mn_xml) }
 
     it "preserves document title across full round-trip" do
-      expect(roundtrip_rfc_xml).to include("A Standard for IP Datagrams on Avian Carriers")
+      expect(roundtrip_rfc_xml)
+        .to include("A Standard for IP Datagrams on Avian Carriers")
     end
 
     it "preserves author across full round-trip" do
@@ -398,10 +410,12 @@ RSpec.describe "Full pipeline integration", type: :integration do
 
       errors = output.scan(/Error:/)
       expect(errors).to be_empty,
-        "xml2rfc errors after ADOC round-trip:\n#{output}\n\nRFC XML:\n#{roundtrip_rfc_xml[0..3000]}"
+        "xml2rfc errors after ADOC round-trip:\n#{output}\n\n" \
+        "RFC XML:\n#{roundtrip_rfc_xml[0..3000]}"
 
       expect(status.exitstatus).to eq(0),
-        "xml2rfc failed after ADOC round-trip:\n#{output}\n\nRFC XML:\n#{roundtrip_rfc_xml[0..3000]}"
+        "xml2rfc failed after ADOC round-trip:\n#{output}\n\n" \
+        "RFC XML:\n#{roundtrip_rfc_xml[0..3000]}"
     end
   end
 end

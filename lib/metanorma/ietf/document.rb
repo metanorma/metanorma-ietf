@@ -45,15 +45,19 @@ if defined?(Metanorma::Core::Flavors)
   Metanorma::Core::Flavors.register(Metanorma::Core::Flavor.new(
                                       name: :ietf,
                                       gem: "metanorma-ietf",
-                                      model_root: Metanorma::Ietf::Document::Root,
+                                      model_root:
+                                        Metanorma::Ietf::Document::Root,
                                       pubid_module: nil,
-                                      renderers: { html: lambda do |_document, **_options|
-                                        require "metanorma/ietf/html"
-                                        Metanorma::Ietf::Html::Renderer
-                                      end },
+                                      renderers: {
+                                        html: lambda do |_document, **_options|
+                                          require "metanorma/ietf/html"
+                                          Metanorma::Ietf::Html::Renderer
+                                        end,
+                                      },
                                       # The IETF pipeline is semantic-native:
-                                      # adoc -> semantic xml -> rfc.xml -> xml2rfc.
-                                      # No presentation XML exists anywhere in it.
+                                      # adoc -> semantic xml -> rfc.xml
+                                      # -> xml2rfc. No presentation XML exists
+                                      # anywhere in it.
                                       semantic_input: true,
                                     ))
 end

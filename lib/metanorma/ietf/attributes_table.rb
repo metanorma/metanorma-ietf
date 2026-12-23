@@ -32,10 +32,13 @@ module Metanorma
 
       # every guarded spelling => its canonical citation form
       CANONICAL_BY_SPELLING = CANONICAL.to_h do |s|
-        [s, (ALIASES.find { |_, spellings| spellings.include?(s) } || [s]).first]
+        [s, (ALIASES.find do |_, spellings|
+          spellings.include?(s)
+        end || [s]).first]
       end.freeze
 
-      AUTHOR_LINE_RE = /\A(author(?:initials)?|email|firstname|lastname|middlename)(_\d+)?\z/.freeze
+      AUTHOR_LINE_RE = /\A(author(?:initials)?|email|firstname|lastname|
+                          middlename)(_\d+)?\z/x.freeze
       # asciidoctor's own plural forms of the author-line attributes
       ASCIIDOCTOR_INTRINSICS = %w(authors).freeze
       PI_SETTINGS = %w[

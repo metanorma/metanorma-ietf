@@ -14,7 +14,8 @@ RSpec.describe "Metanorma::Ietf::Document namespace" do
     end
 
     it "Root is a lutaml Serializable" do
-      expect(Metanorma::Ietf::Document::Root < Lutaml::Model::Serializable).to be(true)
+      expect(Metanorma::Ietf::Document::Root < Lutaml::Model::Serializable)
+        .to be(true)
     end
   end
 

@@ -14,7 +14,9 @@ module Metanorma
           end
 
           figure = Rfcxml::V3::Figure.new
-          figure.anchor = to_ncname(anchor_for(figure_node)) if anchor_for(figure_node)
+          if anchor_for(figure_node)
+            figure.anchor = to_ncname(anchor_for(figure_node))
+          end
 
           # inline markup in captions is carried, not flattened (#292)
           name = build_inline_name(figure_node.name)
@@ -57,8 +59,10 @@ module Metanorma
                 # 0.5.12 maps figure sourcecode as :sourcecode;
                 # :sourcecode_blocks is the older vintage
                 scs = to_array(model_attr(figure_node, :sourcecode) || [])
-                scs = to_array(model_attr(figure_node,
-                                          :sourcecode_blocks) || []) if scs.empty?
+                if scs.empty?
+                  scs = to_array(model_attr(figure_node,
+                                            :sourcecode_blocks) || [])
+                end
                 if (sc = scs[idx])
                   src = transform_sourcecode(sc)
                   safe_append(figure, :sourcecode, src) if src
@@ -144,7 +148,8 @@ module Metanorma
               counters = Hash.new(0)
               to_array(src_t.element_order).each do |e|
                 if e.text?
-                  postamble.content = to_array(postamble.content) + [e.text_content]
+                  postamble.content =
+                    to_array(postamble.content) + [e.text_content]
                   track_text_order(postamble, e.text_content)
                 else
                   tag = e.element_tag
@@ -188,7 +193,8 @@ module Metanorma
         end
 
         def fill_figure_surrounding(holder, p_node)
-          order = p_node.respond_to?(:element_order) ? p_node.element_order : nil
+          order =
+            p_node.respond_to?(:element_order) ? p_node.element_order : nil
           if order && order.any?
             prev = to_array(holder.content)
             build_interleaved_content(holder, p_node, order)
@@ -385,8 +391,12 @@ module Metanorma
           artwork = Rfcxml::V3::Artwork.new
           artwork.type = "ascii-art"
 
-          artwork.anchor = to_ncname(anchor_for(pre_node)) if anchor_for(pre_node)
-          artwork.alt = pre_node.alt if pre_node.alt && !pre_node.alt.to_s.empty?
+          if anchor_for(pre_node)
+            artwork.anchor = to_ncname(anchor_for(pre_node))
+          end
+          if pre_node.alt && !pre_node.alt.to_s.empty?
+            artwork.alt = pre_node.alt
+          end
 
           align = pre_node.align
           artwork.align = align if align && !align.to_s.empty?
@@ -396,7 +406,11 @@ module Metanorma
             c = pre_node.content
             text = c.is_a?(Array) ? c.join : c.to_s
           elsif pre_node.text
-            text = pre_node.text.is_a?(Array) ? pre_node.text.join : pre_node.text.to_s
+            text = if pre_node.text.is_a?(Array)
+                     pre_node.text.join
+                   else
+                     pre_node.text.to_s
+                   end
           end
 
           text = text.gsub("\t", "    ")

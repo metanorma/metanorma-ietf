@@ -14,7 +14,11 @@ module RoundtripHelper
       next if collection_xml?(path)
 
       name = build_name(path)
-      xml_type = path.end_with?(".presentation.xml") ? "presentation" : "semantic"
+      xml_type = if path.end_with?(".presentation.xml")
+                   "presentation"
+                 else
+                   "semantic"
+                 end
 
       { name: name, path: path, flavor_dir: flavor_dir, xml_type: xml_type }
     end
@@ -26,7 +30,11 @@ module RoundtripHelper
     base = File.join(FIXTURES_DIR, flavor_dir)
     Dir[File.join(base, "collection", "collection*.xml")].map do |path|
       name = File.basename(path, ".xml")
-      xml_type = path.end_with?(".presentation.xml") ? "presentation" : "semantic"
+      xml_type = if path.end_with?(".presentation.xml")
+                   "presentation"
+                 else
+                   "semantic"
+                 end
 
       { name: name, path: path, xml_type: xml_type }
     end

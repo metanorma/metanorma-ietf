@@ -14,7 +14,9 @@ module Metanorma
         # the same relocation)
         def transform_references_group(clause_node)
           group = Rfcxml::V3::References.new
-          group.anchor = to_ncname(anchor_for(clause_node)) if anchor_for(clause_node)
+          if anchor_for(clause_node)
+            group.anchor = to_ncname(anchor_for(clause_node))
+          end
 
           title = model_attr(clause_node, :title)
           if title
@@ -29,7 +31,8 @@ module Metanorma
             safe_append(group, :references, child) if child
           end
 
-          sub = model_attr(clause_node, :clause) || model_attr(clause_node, :subsection)
+          sub = model_attr(clause_node, :clause) ||
+            model_attr(clause_node, :subsection)
           to_array(sub).each do |c|
             next unless clause_has_references?(c)
 
@@ -49,14 +52,18 @@ module Metanorma
 
         def transform_references_section(refs_node)
           references = Rfcxml::V3::References.new
-          references.anchor = to_ncname(anchor_for(refs_node)) if anchor_for(refs_node)
+          if anchor_for(refs_node)
+            references.anchor = to_ncname(anchor_for(refs_node))
+          end
 
           title = refs_node.title
           if title
             name = Rfcxml::V3::Name.new
             name_text = ls_text(title)
             name.content = [name_text] if name_text && !name_text.empty?
-            references.name = name unless name.content.nil? || name.content.empty?
+            unless name.content.nil? || name.content.empty?
+              references.name = name
+            end
           end
 
           src_order = refs_node.element_order
@@ -73,7 +80,9 @@ module Metanorma
               case e.element_tag
               when "passthrough"
                 pass_model = pass_queue.shift
-                raw_ref = extract_passthrough_reference(pass_model) if pass_model
+                if pass_model
+                  raw_ref = extract_passthrough_reference(pass_model)
+                end
                 safe_append(references, :reference, raw_ref) if raw_ref
               when "bibitem"
                 bib = bibitem_queue.shift
@@ -107,7 +116,11 @@ module Metanorma
         def append_reference(references, ref)
           return unless ref
 
-          attr = ref.is_a?(Rfcxml::V3::Referencegroup) ? :referencegroup : :reference
+          attr = if ref.is_a?(Rfcxml::V3::Referencegroup)
+                   :referencegroup
+                 else
+                   :reference
+                 end
           safe_append(references, attr, ref)
         end
 
@@ -120,7 +133,8 @@ module Metanorma
           if hidden.nil? && doc.respond_to?(:recovered_section_attrs)
             key = anchor_for(bibitem)
             key = key && to_ncname(key)
-            hidden = key && doc.recovered_section_attrs[key]&.fetch("hidden", nil)
+            hidden = key && doc.recovered_section_attrs[key]&.fetch("hidden",
+                                                                    nil)
           end
           hidden == "true" || hidden == true
         end
@@ -146,7 +160,9 @@ module Metanorma
 
           return transform_referencegroup(bibitem) if reference_group?(bibitem)
 
-          return transform_formattedref_bibitem(bibitem) if formattedref_bibitem?(bibitem)
+          if formattedref_bibitem?(bibitem)
+            return transform_formattedref_bibitem(bibitem)
+          end
 
           # the relaton-bib v3 exporter is the preferred reference
           # back-end (relaton-bib#125, adopted 2026-08-13); the

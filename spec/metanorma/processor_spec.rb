@@ -177,7 +177,8 @@ RSpec.describe Metanorma::Ietf::Processor, "preptool warnings" do
     v = Metanorma::Ietf::RfcValidate.new
     @processor.instance_variable_set(:@rfc_validator, v)
     @processor.record_preptool_warnings(
-      "probe.rfc.xml(20): Warning: Duplicate xsd:ID attribute anchor=\"dup\" found.\n" \
+      "probe.rfc.xml(20): Warning: Duplicate xsd:ID attribute " \
+      "anchor=\"dup\" found.\n" \
       "  WARNING:  legacy uppercase form\n", "probe.rfc.xml",
     )
     expect(v.entries?).to be true
@@ -200,7 +201,8 @@ RSpec.describe Metanorma::Ietf::Processor, "preptool warnings" do
 
   # the txt lane wires the validator through the xml2rfc run; a clean
   # document renders without raising through the capture path
-  it "renders the txt lane with the validator wired", :if => system("sh", "-c", "command -v xml2rfc >/dev/null") do
+  it "renders the txt lane with the validator wired",
+     :if => system("sh", "-c", "command -v xml2rfc >/dev/null") do
     sem = <<~INPUT
       <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="semantic">
       <bibdata type="standard">

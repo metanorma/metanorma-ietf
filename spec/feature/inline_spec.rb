@@ -587,7 +587,13 @@ RSpec.describe "IETF inline rendering (WS3)" do
   end
 
   it "processes eref content" do
-    pending "MODEL GAP (metanorma-document 0.2.9): direct <locality> children of eref are parse-ghosted (only localityStack maps and it is empty here), so the rich section labels (Table 1, Whole of text, ...) cannot be derived; the interim locality-label grammar serves stack-borne localities. The DRY-clean future is consuming fmt-eref. Re-test on 0.4.x — see qa-plan"
+    pending "MODEL GAP (metanorma-document 0.2.9): direct <locality> " \
+            "children of eref are parse-ghosted (only localityStack maps " \
+            "and it is empty here), so the rich section labels (Table 1, " \
+            "Whole of text, ...) cannot be derived; the interim " \
+            "locality-label grammar serves stack-borne localities. The " \
+            "DRY-clean future is consuming fmt-eref. Re-test on 0.4.x — " \
+            "see qa-plan"
     input = <<~INPUT
           <metanorma xmlns="https://www.metanorma.org/ns/standoc">
           <sections><clause id="inlineclause"><title>Inline</title>
@@ -634,7 +640,9 @@ RSpec.describe "IETF inline rendering (WS3)" do
   end
 
   it "processes passthrough content" do
-    pending "MODEL GAP (metanorma-document 0.2.9): <passthrough> is parse-ghosted; ungated passthrough content cannot reach the transformer. Re-test on 0.4.x — see qa-plan"
+    pending "MODEL GAP (metanorma-document 0.2.9): <passthrough> is " \
+            "parse-ghosted; ungated passthrough content cannot reach the " \
+            "transformer. Re-test on 0.4.x — see qa-plan"
     out = feature_convert(<<~"INPUT")
       #{BLANK_HDR}
       <sections><clause id="inlineclause"><title>Inline</title>
@@ -650,7 +658,11 @@ RSpec.describe "IETF inline rendering (WS3)" do
   end
 
   it "processes format-gated passthrough with comma-separated formats" do
-    pending "MODEL GAP (metanorma-document 0.2.9): <passthrough> is parse-ghosted (ghost order entry, no accessor); the presentation layer's format gating works (formats normalise to space-separated rfc html), but the content cannot reach the transformer. Re-test on 0.4.x — see qa-plan"
+    pending "MODEL GAP (metanorma-document 0.2.9): <passthrough> is " \
+            "parse-ghosted (ghost order entry, no accessor); the " \
+            "presentation layer's format gating works (formats normalise " \
+            "to space-separated rfc html), but the content cannot reach " \
+            "the transformer. Re-test on 0.4.x — see qa-plan"
     input = <<~INPUT
       #{BLANK_HDR}
       <sections><clause id="inlineclause"><title>Inline</title>

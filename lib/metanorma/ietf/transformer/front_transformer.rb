@@ -181,7 +181,11 @@ module Metanorma
             to_array(contact.phone).each do |ph|
               next if ph.respond_to?(:type) && ph.type.to_s == "fax"
 
-              val = ph.respond_to?(:content) ? ph.content.to_s.strip : ph.to_s.strip
+              val = if ph.respond_to?(:content)
+                      ph.content.to_s.strip
+                    else
+                      ph.to_s.strip
+                    end
               next if val.empty?
 
               phone = Rfcxml::V3::Phone.new
@@ -228,7 +232,9 @@ module Metanorma
           # the deprecated element and collects an xml2rfc warning;
           # this omission is the correction, not a defect.
           phones = to_array(person.phone)
-          voice = phones.find { |ph| !ph.respond_to?(:type) || ph.type.to_s != "fax" }
+          voice = phones.find do |ph|
+            !ph.respond_to?(:type) || ph.type.to_s != "fax"
+          end
           if voice && voice.content && !voice.content.strip.empty?
             phone = Rfcxml::V3::Phone.new
             phone.content = voice.content.strip
@@ -387,7 +393,8 @@ module Metanorma
         end
 
         def month_name(month_num)
-          %w[January February March April May June July August September October November December][month_num - 1]
+          %w[January February March April May June July August September
+             October November December][month_num - 1]
         end
 
         def extract_date_text(date_obj)
@@ -495,14 +502,19 @@ module Metanorma
           # content (tables, notes, sourcecode) has no representable
           # home here and is left out; see the qa-plan model-gap and
           # table_spec notes.
-          src_order = abstract_node.respond_to?(:element_order) ? abstract_node.element_order : nil
+          src_order = if abstract_node.respond_to?(:element_order)
+                        abstract_node.element_order
+                      end
           carriers = {
             "p" => [:paragraphs, method(:transform_paragraph), :t],
             "ul" => [:unordered_lists, method(:transform_unordered_list), :ul],
             "ol" => [:ordered_lists, method(:transform_ordered_list), :ol],
-            "dl" => [:definition_lists, method(:transform_definition_list), :dl],
+            "dl" => [:definition_lists, method(:transform_definition_list),
+                     :dl],
           }
-          if src_order && src_order.any? { |e| !e.text? && carriers.key?(e.element_tag) }
+          if src_order && src_order.any? do |e|
+            !e.text? && carriers.key?(e.element_tag)
+          end
             counters = Hash.new(0)
             example_counter = 0
             src_order.each do |e|
@@ -577,7 +589,9 @@ module Metanorma
           # Collect notes from abstract/foreword (vintages carry them
           # on the singular :note — prefer whichever is populated)
           [preface.abstract, preface.foreword].compact.each do |container|
-            container_notes = to_array(container.respond_to?(:notes) ? container.notes : nil)
+            container_notes = to_array(
+              container.respond_to?(:notes) ? container.notes : nil,
+            )
             if container_notes.empty? && container.respond_to?(:note)
               container_notes = to_array(container.note)
             end
@@ -587,7 +601,8 @@ module Metanorma
             end
           end
 
-          # Collect notes from preface content sections (e.g. reverse transformer puts them there)
+          # Collect notes from preface content sections (e.g. reverse
+          # transformer puts them there)
           to_array(preface.content).each do |clause_node|
             to_array(clause_node.notes).each do |note_node|
               note = build_front_note_from_clause(clause_node, note_node)
@@ -600,7 +615,9 @@ module Metanorma
 
         def build_front_note(note_node)
           note = Rfcxml::V3::Note.new
-          note.remove_in_rfc = note_node.remove_in_rfc.to_s unless note_node.remove_in_rfc.nil?
+          unless note_node.remove_in_rfc.nil?
+            note.remove_in_rfc = note_node.remove_in_rfc.to_s
+          end
 
           # inline markup in note names is carried, not flattened (#292)
           name = build_inline_name(to_array(note_node.name).first)
@@ -615,7 +632,9 @@ module Metanorma
 
         def build_front_note_from_clause(clause_node, note_node)
           note = Rfcxml::V3::Note.new
-          note.remove_in_rfc = note_node.remove_in_rfc.to_s unless note_node.remove_in_rfc.nil?
+          unless note_node.remove_in_rfc.nil?
+            note.remove_in_rfc = note_node.remove_in_rfc.to_s
+          end
 
           # inline markup in note names is carried, not flattened (#292)
           name = build_inline_name(clause_node.title)

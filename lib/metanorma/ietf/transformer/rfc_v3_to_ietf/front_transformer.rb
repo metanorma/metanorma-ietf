@@ -45,7 +45,9 @@ module Metanorma
               note.content << p if p
             end
 
-            clause.notes = [note] unless note.content.nil? || (note.content.is_a?(Array) && note.content.empty?)
+            empty_note = note.content.nil? ||
+              (note.content.is_a?(Array) && note.content.empty?)
+            clause.notes = [note] unless empty_note
 
             clause
           end
@@ -64,7 +66,8 @@ module Metanorma
 
           def build_author_contributor(author_node)
             role_type = author_node.role == "editor" ? "editor" : "author"
-            role = Metanorma::Document::Relaton::ContributorRole.new(type: role_type)
+            role = Metanorma::Document::Relaton::ContributorRole
+              .new(type: role_type)
 
             person = build_person(author_node)
             org = nil
@@ -76,7 +79,9 @@ module Metanorma
             # Add postal address
             if author_node.address && author_node.address.postal
               postal_lines = to_array(author_node.address.postal.postal_line)
-              formatted = postal_lines.map { |pl| extract_rfc_text(pl) }.select { |t| !t.empty? }
+              formatted = postal_lines.map do |pl|
+                extract_rfc_text(pl)
+              end.select { |t| !t.empty? }
               if formatted.any?
                 org ||= Metanorma::Document::Relaton::Organization.new
                 fa = build_formatted_address(formatted)
@@ -87,11 +92,13 @@ module Metanorma
               end
             end
 
-            contributor = Metanorma::Document::Relaton::ContributionInfo.new(role: [role])
+            contributor = Metanorma::Document::Relaton::ContributionInfo
+              .new(role: [role])
             contributor.person = person if person
 
             if person && org
-              affiliation = Metanorma::Document::Relaton::Affiliation.new(organization: org)
+              affiliation = Metanorma::Document::Relaton::Affiliation
+                .new(organization: org)
               person.affiliation = [affiliation]
             elsif org && !person
               contributor.organization = org
@@ -136,7 +143,8 @@ module Metanorma
               if address.uri
                 text = extract_rfc_text(address.uri)
                 if text && !text.empty?
-                  person.uri = Metanorma::Document::Relaton::TypedUri.new(content: text)
+                  person.uri = Metanorma::Document::Relaton::TypedUri
+                    .new(content: text)
                 end
               end
             end

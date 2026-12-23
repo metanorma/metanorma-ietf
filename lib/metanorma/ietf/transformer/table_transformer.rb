@@ -7,7 +7,9 @@ module Metanorma
 
         def transform_table(table_node)
           table = Rfcxml::V3::Table.new
-          table.anchor = to_ncname(anchor_for(table_node)) if anchor_for(table_node)
+          if anchor_for(table_node)
+            table.anchor = to_ncname(anchor_for(table_node))
+          end
 
           # Handle unnumbered tables (boolean OR "true" — the
           # string-only compare is dead against a :boolean mapping,
@@ -59,7 +61,9 @@ module Metanorma
           return nil unless section_node
 
           rows = to_array(section_node.tr)
-          tid = table_node.respond_to?(:id) && table_node.id ? table_node.id.to_s : nil
+          tid = if table_node.respond_to?(:id) && table_node.id
+                  table_node.id.to_s
+                end
           sec_key = { header: "thead", body: "tbody", footer: "tfoot" }[role]
           sec_orders = ((@options[:row_orders] || {})[tid] || {})[sec_key] || []
 
@@ -83,7 +87,8 @@ module Metanorma
           # body rows; #295 extended it to header rows, which used to
           # drop td cells whenever th cells were present). A td-only
           # header row still promotes its cells to th.
-          src_order = tr_node.respond_to?(:element_order) ? tr_node.element_order : nil
+          src_order =
+            tr_node.respond_to?(:element_order) ? tr_node.element_order : nil
           ths = to_array(tr_node.th)
           tds = to_array(tr_node.td)
 
@@ -156,8 +161,12 @@ module Metanorma
             safe_append(tc, :t, t) if t
           end
 
-          cell_order = cell_node.respond_to?(:element_order) ? cell_node.element_order : nil
-          if cell_order && cell_order.any? { |e| !e.text? && CELL_BLOCK_MAP.key?(e.element_tag) }
+          cell_order = if cell_node.respond_to?(:element_order)
+                         cell_node.element_order
+                       end
+          if cell_order && cell_order.any? do |e|
+            !e.text? && CELL_BLOCK_MAP.key?(e.element_tag)
+          end
             # #295: block content in cells (an AsciiDoc a| cell) used
             # to serialise as an EMPTY cell — the interleave path only
             # knew inline tags. Blocks walk in source order; block

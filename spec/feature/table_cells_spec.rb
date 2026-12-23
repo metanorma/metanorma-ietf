@@ -17,7 +17,9 @@ RSpec.describe "IETF table cells (#295)" do
     INPUT
     out = strip_guid(feature_convert(input))
     expect(out).to include("CELLLEAD")
-    expect(out).to match(%r{<td[^>]*>.*CELLLEAD.*<ul.*CELLLISTITEM.*</ul>.*</td>}m)
+    expect(out).to match(
+      %r{<td[^>]*>.*CELLLEAD.*<ul.*CELLLISTITEM.*</ul>.*</td>}m,
+    )
   end
 
   it "carries table-level align" do

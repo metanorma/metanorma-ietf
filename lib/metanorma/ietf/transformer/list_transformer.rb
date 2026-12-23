@@ -79,9 +79,17 @@ module Metanorma
           li.anchor = to_ncname(anchor_for(item)) if anchor_for(item)
 
           text = item.text
-          text = item.content_text if text.nil? || (text.is_a?(Array) && text.empty?)
+          if text.nil? || (text.is_a?(Array) && text.empty?)
+            text = item.content_text
+          end
           if text
-            text_val = text.is_a?(Array) ? text.map { |t| ls_text(t) }.compact.join : ls_text(text)
+            text_val = if text.is_a?(Array)
+  text.map do |t|
+ ls_text(t)
+  end.compact.join
+else
+  ls_text(text)
+end
             li.content = [text_val] unless text_val.nil? || text_val.empty?
           end
 
@@ -108,7 +116,10 @@ module Metanorma
 
           li_t = li.t
           li_content = li.content
-          if li_t.is_a?(Array) && !li_t.empty? && li_content.is_a?(Array) && li_content.all? { |c| c.to_s.strip.empty? }
+          if li_t.is_a?(Array) && !li_t.empty? && li_content.is_a?(Array) &&
+              li_content.all? do |c|
+                c.to_s.strip.empty?
+              end
             li.content = []
           end
 
@@ -138,7 +149,9 @@ module Metanorma
           aside = transform_note(note_node, nil)
           return [] unless aside
 
-          %i[t ul ol dl blockquote].flat_map { |a| to_array(aside.public_send(a)) }
+          %i[t ul ol dl blockquote].flat_map do |a|
+ to_array(aside.public_send(a))
+          end
         end
 
         def append_li_results(li, results)
@@ -340,7 +353,10 @@ module Metanorma
               build_dd_figure_at(dd_elem, dd, idx, ordered: true)
             else
               mapping = DD_CHILD_MAP[tag]
-              build_dd_child(dd_elem, dd, idx, *mapping, ordered: true) if mapping
+              if mapping
+                build_dd_child(dd_elem, dd, idx, *mapping,
+                               ordered: true)
+              end
             end
           end
         end
@@ -362,12 +378,18 @@ module Metanorma
           DD_CHILD_MAP.each do |_tag, (src_attr, target_attr)|
             to_array(dd.public_send(src_attr)).each do |child|
               cid = child_semx_id(child)
-              candidates[cid] = [src_attr, target_attr, child] if cid && !candidates.key?(cid)
+              if cid && !candidates.key?(cid)
+                candidates[cid] =
+                  [src_attr, target_attr, child]
+              end
             end
           end
           to_array(dd.figure).each do |fig|
             cid = child_semx_id(fig)
-            candidates[cid] = [:figure, :figure, fig] if cid && !candidates.key?(cid)
+            if cid && !candidates.key?(cid)
+              candidates[cid] =
+                [:figure, :figure, fig]
+            end
           end
 
           ids.each do |cid|
@@ -396,7 +418,9 @@ module Metanorma
         end
 
         def child_semx_id(child)
-          return child.semx_id.to_s if child.respond_to?(:semx_id) && child.semx_id
+          if child.respond_to?(:semx_id) && child.semx_id
+            return child.semx_id.to_s
+          end
           return child.id.to_s if child.respond_to?(:id) && child.id
 
           nil

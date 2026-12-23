@@ -47,7 +47,9 @@ RSpec.describe "IETF list-item children (#294)" do
       </metanorma>
     INPUT
     out = strip_guid(feature_convert(input))
-    expect(out).to match(%r{<li[^>]*>.*<blockquote[^>]*>.*LIQUOTE.*</blockquote>.*</li>}m)
+    expect(out).to match(
+      %r{<li[^>]*>.*<blockquote[^>]*>.*LIQUOTE.*</blockquote>.*</li>}m,
+    )
     expect(out).to match(%r{<li[^>]*>.*LITABLECELL.*</li>}m)
   end
 
@@ -64,6 +66,9 @@ RSpec.describe "IETF list-item children (#294)" do
       </metanorma>
     INPUT
     out = strip_guid(feature_convert(input))
-    expect(out).to match(%r{leading paragraph.*<ul.*nested item.*</ul>.*trailing paragraph after sublist}m)
+    expect(out).to match(
+      %r{#{'leading paragraph.*<ul.*nested item.*</ul>.*' \
+        'trailing paragraph after sublist'}}m,
+    )
   end
 end

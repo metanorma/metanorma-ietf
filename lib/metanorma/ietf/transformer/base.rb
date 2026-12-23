@@ -53,7 +53,8 @@ module Metanorma
                      frag
                    elsif frag.respond_to?(:target) &&
                        !frag.target.to_s.strip.empty? &&
-                       ls_text(frag.respond_to?(:value) ? frag.value : nil).to_s.strip.empty?
+                       ls_text(frag.respond_to?(:value) ? frag.value : nil)
+                           .to_s.strip.empty?
                      # bare link: render the target URL (N4 — the URL
                      # was silently deleted); the fragment class moved
                      # across model vintages, so match by shape
@@ -72,8 +73,9 @@ module Metanorma
           return obj if obj.is_a?(String)
           return obj.map { |o| ls_text(o) }.compact.join if obj.is_a?(Array)
 
-          if obj.is_a?(Metanorma::Document::Components::DataTypes::LocalizedString) ||
-             obj.is_a?(Metanorma::Document::Components::DataTypes::FormattedString)
+          data_types = Metanorma::Document::Components::DataTypes
+          if obj.is_a?(data_types::LocalizedString) ||
+              obj.is_a?(data_types::FormattedString)
             val = obj.value
             return val.is_a?(Array) ? val.join : val.to_s
           end
@@ -155,7 +157,8 @@ module Metanorma
           val.is_a?(Array) ? val : [val]
         end
 
-        # Build an Rfcxml::V3::Organization from a metanorma-document organization node.
+        # Build an Rfcxml::V3::Organization from a metanorma-document
+        # organization node.
         def build_rfc_organization(org_node)
           org = Rfcxml::V3::Organization.new
           name_text = extract_text(to_array(org_node.name).first)
@@ -179,7 +182,8 @@ module Metanorma
           org
         end
 
-        # Build a Metanorma::Document::Relaton::Organization from an rfcxml Organization.
+        # Build a Metanorma::Document::Relaton::Organization from an rfcxml
+        # Organization.
         def build_mn_organization(rfc_org)
           org = Metanorma::Document::Relaton::Organization.new
           name_text = extract_rfc_text(rfc_org)
@@ -189,11 +193,14 @@ module Metanorma
             )
             org.name = [ls]
           end
-          org.abbreviation = rfc_org.abbrev if rfc_org.abbrev && !rfc_org.abbrev.to_s.empty?
+          if rfc_org.abbrev && !rfc_org.abbrev.to_s.empty?
+            org.abbreviation = rfc_org.abbrev
+          end
           org
         end
 
-        # Strip CDATA wrappers that the rfcxml parser preserves in artwork content.
+        # Strip CDATA wrappers that the rfcxml parser preserves in artwork
+        # content.
         def strip_cdata(text)
           return text unless text.is_a?(String)
 
@@ -208,12 +215,16 @@ module Metanorma
 
           content = node.content
           if content
-            return content.is_a?(Array) ? content.map(&:to_s).join.strip : content.to_s.strip
+            return content.map(&:to_s).join.strip if content.is_a?(Array)
+
+            return content.to_s.strip
           end
 
           text = node.text
           if text
-            return text.is_a?(Array) ? text.map(&:to_s).join.strip : text.to_s.strip
+            return text.map(&:to_s).join.strip if text.is_a?(Array)
+
+            return text.to_s.strip
           end
 
           node.to_s.strip
@@ -224,7 +235,11 @@ module Metanorma
         def extract_rfc_mixed_text(node)
           return "" unless node
           return node.to_s if node.is_a?(String)
-          return node.map { |n| extract_rfc_mixed_text(n) }.join if node.is_a?(Array)
+          if node.is_a?(Array)
+            return node.map do |n|
+              extract_rfc_mixed_text(n)
+            end.join
+          end
 
           # For nodes with element_order (mixed content), walk the order
           if node.element_order.is_a?(Array) && !node.element_order.empty?

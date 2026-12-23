@@ -10,7 +10,8 @@ Gem::Specification.new do |spec|
   spec.authors       = ["Ribose Inc."]
   spec.email         = ["open.source@ribose.com"]
 
-  spec.summary       = "metanorma-ietf lets you write IETF documents, such as Internet-Drafts and RFCs, in AsciiDoc."
+  spec.summary       = "metanorma-ietf lets you write IETF documents, " \
+                       "such as Internet-Drafts and RFCs, in AsciiDoc."
   spec.description   = <<~DESCRIPTION
     metanorma-ietf lets you write IETF documents, such as Internet-Drafts and RFCs,
     in native AsciiDoc syntax. This is part of the Metanorma publishing framework.

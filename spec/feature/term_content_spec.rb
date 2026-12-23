@@ -67,7 +67,9 @@ RSpec.describe "IETF term content (#300)" do
       <source status="identical"><origin bibitemid="RFC2397" type="inline" citeas="RFC 2397"/></source>
       </term>
     T
-    expect(out).to match(%r{\[SOURCE: <xref target="RFC2119"/>; <xref target="RFC2397"/>\]})
+    expect(out).to match(
+      %r{\[SOURCE: <xref target="RFC2119"/>; <xref target="RFC2397"/>\]},
+    )
     expect(out.scan(/\[SOURCE:/).size).to eq 1
   end
 

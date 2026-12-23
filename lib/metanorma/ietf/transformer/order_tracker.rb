@@ -20,7 +20,8 @@ module Metanorma
           target.element_order ||= []
           element_name = resolve_element_name(target, attr_name)
           target.element_order <<
-            Lutaml::Xml::Element.new("Element", element_name, node_type: :element)
+            Lutaml::Xml::Element.new("Element", element_name,
+                                     node_type: :element)
         end
 
         # Record a text content entry for mixed-content models.

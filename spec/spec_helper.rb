@@ -43,8 +43,10 @@ end
 OPTIONS = [{ backend: :ietf, header_footer: true }].freeze
 
 def htmlencode(xml)
-  HTMLEntities.new.encode(xml, :hexadecimal).gsub("&#x3e;", ">").gsub("&#xa;", "\n")
-    .gsub("&#x22;", '"').gsub("&#x3c;", "<").gsub("&#x26;", "&").gsub("&#x27;", "'")
+  HTMLEntities.new.encode(xml, :hexadecimal)
+    .gsub("&#x3e;", ">").gsub("&#xa;", "\n")
+    .gsub("&#x22;", '"').gsub("&#x3c;", "<").gsub("&#x26;", "&")
+    .gsub("&#x27;", "'")
     .gsub(/\\u(....)/) do |_s|
     "&#x#{$1.downcase};"
   end
@@ -59,12 +61,13 @@ def feature_convert(input)
 end
 
 def strip_guid(xml)
+  guid = "[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"
   xml.gsub(%r{ id="_[^"]+"}, ' id="_"')
     .gsub(%r{ from="_[^"]+"}, ' from="_"')
     .gsub(%r{ to="_[^"]+"}, ' to="_"')
     .gsub(%r{ target="_[^"]+"}, ' target="_"')
-    .gsub(%r( anchor="_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"), ' anchor="_"')
-    .gsub(%r( bibitemid="_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"), ' bibitemid="_"')
+    .gsub(%r( anchor="_#{guid}"), ' anchor="_"')
+    .gsub(%r( bibitemid="_#{guid}"), ' bibitemid="_"')
     .gsub(%r{<fetched>[^<]+</fetched>}, "<fetched/>")
     .gsub(%r{ schema-version="[^"]+"}, "")
 end

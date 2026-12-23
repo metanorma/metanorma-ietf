@@ -121,7 +121,8 @@ module Metanorma
             track_text_order(text_elem, inline_obj)
             true
           else
-            actual_tag = if inline_obj.is_a?(Rfcxml::V3::Xref) && rfc_tag == "relref"
+            actual_tag = if inline_obj.is_a?(Rfcxml::V3::Xref) &&
+                            rfc_tag == "relref"
                            "xref"
                          else
                            rfc_tag
@@ -146,8 +147,12 @@ module Metanorma
 
           parts = [build_eref_xref(refs.first)]
           refs[1..].each do |e|
-            conn = e.respond_to?(:custom_connective) &&
-                   !e.custom_connective.to_s.empty? ? e.custom_connective : e.connective
+            conn = if e.respond_to?(:custom_connective) &&
+                      !e.custom_connective.to_s.empty?
+                     e.custom_connective
+                   else
+                     e.connective
+                   end
             parts << (conn.nil? || conn.to_s.empty? ? ", " : " #{conn} ")
             parts << build_eref_xref(e)
           end
@@ -292,7 +297,9 @@ module Metanorma
         # all flavours; this flavour simply does not render it for notes.
         def transform_note(note_node, container)
           aside = Rfcxml::V3::Aside.new
-          aside.anchor = to_ncname(anchor_for(note_node)) if anchor_for(note_node)
+          if anchor_for(note_node)
+            aside.anchor = to_ncname(anchor_for(note_node))
+          end
 
           first = true
           get_paragraphs(note_node).each do |p|
@@ -402,12 +409,16 @@ module Metanorma
           results = []
 
           label = Rfcxml::V3::Text.new
-          label.anchor = to_ncname(anchor_for(example_node)) if anchor_for(example_node)
+          if anchor_for(example_node)
+            label.anchor = to_ncname(anchor_for(example_node))
+          end
           label.keep_with_next = "true"
           label_text = counter ? "EXAMPLE #{counter}" : "EXAMPLE"
           name_node = model_attr(example_node, :name)
           name_text = name_node && flatten_inline_text(name_node)
-          label_text += ": #{name_text.strip}" if name_text && !name_text.strip.empty?
+          if name_text && !name_text.strip.empty?
+            label_text += ": #{name_text.strip}"
+          end
           label.content = [label_text]
           results << label
 
@@ -503,7 +514,9 @@ module Metanorma
 
         def transform_sourcecode(sc_node)
           sourcecode = Rfcxml::V3::Sourcecode.new
-          sourcecode.anchor = to_ncname(anchor_for(sc_node)) if anchor_for(sc_node)
+          if anchor_for(sc_node)
+            sourcecode.anchor = to_ncname(anchor_for(sc_node))
+          end
 
           apply_sourcecode_attributes(sourcecode, sc_node)
           content = sourcecode_content(sc_node)
@@ -579,7 +592,9 @@ module Metanorma
           author = quote_node.author
           if author
             author_text = author.text
-            blockquote.quoted_from = author_text.to_s if author_text && !author_text.to_s.strip.empty?
+            if author_text && !author_text.to_s.strip.empty?
+              blockquote.quoted_from = author_text.to_s
+            end
           end
 
           # v3 blockquote carries cite (URI) and quotedFrom only; the
@@ -588,7 +603,8 @@ module Metanorma
           source = quote_node.source
           if source && !source.to_s.strip.empty?
             citation = model_attr(source, :citeas)
-            if citation && !citation.to_s.strip.empty? && blockquote.quoted_from.nil?
+            if citation && !citation.to_s.strip.empty? &&
+                blockquote.quoted_from.nil?
               blockquote.quoted_from = citation.to_s
             end
             cite_uri = model_attr(source, :uri)
@@ -644,7 +660,9 @@ module Metanorma
 
         def transform_admonition(admon_node)
           aside = Rfcxml::V3::Aside.new
-          aside.anchor = to_ncname(anchor_for(admon_node)) if anchor_for(admon_node)
+          if anchor_for(admon_node)
+            aside.anchor = to_ncname(anchor_for(admon_node))
+          end
 
           # an authored <name> takes precedence over the type label,
           # as the released path renders it (WS3, blocks_spec)
@@ -656,7 +674,8 @@ module Metanorma
           else
             admon_type = admon_node.type
             if admon_type && !admon_type.to_s.empty?
-              type_text = ADMONITION_TYPES[admon_type.to_s.downcase] || admon_type.to_s.upcase
+              type_text = ADMONITION_TYPES[admon_type.to_s.downcase] ||
+                admon_type.to_s.upcase
             end
           end
 
@@ -692,7 +711,9 @@ module Metanorma
           results = []
 
           t = Rfcxml::V3::Text.new
-          t.anchor = to_ncname(anchor_for(formula_node)) if anchor_for(formula_node)
+          if anchor_for(formula_node)
+            t.anchor = to_ncname(anchor_for(formula_node))
+          end
 
           stem = formula_node.stem
           stem_text = nil
@@ -719,7 +740,8 @@ module Metanorma
 
           src_order = formula_node.element_order
           if src_order
-            text_parts = src_order.select(&:text?).map(&:text_content).map(&:strip).reject(&:empty?)
+            text_parts = src_order.select(&:text?).map(&:text_content)
+              .map(&:strip).reject(&:empty?)
             if text_parts.any? && label.nil?
               content = "#{content}    #{text_parts.first}"
             end
@@ -799,7 +821,9 @@ module Metanorma
 
         def build_inline_note_aside(note_node)
           aside = Rfcxml::V3::Aside.new
-          aside.anchor = to_ncname(anchor_for(note_node)) if anchor_for(note_node)
+          if anchor_for(note_node)
+            aside.anchor = to_ncname(anchor_for(note_node))
+          end
 
           get_paragraphs(note_node).each do |p|
             t = transform_paragraph(p)
@@ -807,7 +831,8 @@ module Metanorma
 
             t.anchor = nil
             if aside.t.nil? || !aside.t.is_a?(Array) || aside.t.empty?
-              existing_content = t.content.is_a?(Array) ? t.content.join : t.content.to_s
+              existing_content =
+                t.content.is_a?(Array) ? t.content.join : t.content.to_s
               t.content = ["NOTE: #{existing_content}"]
             end
             safe_append(aside, :t, t)
@@ -828,7 +853,9 @@ module Metanorma
           elem = coll[idx]
           iref = Rfcxml::V3::Iref.new
           iref.item = elem.primary if elem.primary && !elem.primary.to_s.empty?
-          iref.subitem = elem.secondary if elem.secondary && !elem.secondary.to_s.empty?
+          if elem.secondary && !elem.secondary.to_s.empty?
+            iref.subitem = elem.secondary
+          end
           iref
         end
 

@@ -90,7 +90,8 @@ module Metanorma
 
           # Strip trailing parenthesized domain from term designation text.
           # The rfcxml model does not separate the domain from the dt text,
-          # so "foo (bar)" must be split into designation="foo" and domain="bar".
+          # so "foo (bar)" must be split into designation="foo" and
+          # domain="bar".
           def build_term_designation(text)
             text = text.strip
             idx = text.rindex("(")

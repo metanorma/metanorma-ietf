@@ -133,7 +133,12 @@ module Metanorma
           return nil if num.empty?
 
           label = type.capitalize
-          %w[Section Clause].include?(label) ? "#{label} #{num}" : "#{label} #{num}"
+          if %w[Section
+                Clause].include?(label)
+            "#{label} #{num}"
+          else
+            "#{label} #{num}"
+          end
         end
 
         def extract_eref_text(elem)

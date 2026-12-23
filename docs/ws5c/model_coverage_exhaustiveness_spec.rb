@@ -23,7 +23,8 @@ require "set"
 
 RSpec.describe "transformer model coverage" do
   TRANSFORMER_SOURCES = (
-    Dir[File.expand_path("../lib/metanorma/ietf/transformer/**/*.rb", __dir__)] +
+    Dir[File.expand_path("../lib/metanorma/ietf/transformer/**/*.rb",
+                         __dir__)] +
     [File.expand_path("../lib/metanorma/ietf/transformer.rb", __dir__)]
   ).freeze
 
@@ -47,7 +48,9 @@ RSpec.describe "transformer model coverage" do
       end
     end
     # polymorphic use sites instantiate subclasses of reachable classes
-    ObjectSpace.each_object(Class).select { |c| model_class?(c) && c.name }.each do |c|
+    ObjectSpace.each_object(Class).select do |c|
+      model_class?(c) && c.name
+    end.each do |c|
       seen[c] = c.attributes if seen.key?(c.superclass) && !seen.key?(c)
     end
     seen
@@ -64,12 +67,21 @@ RSpec.describe "transformer model coverage" do
     TRANSFORMER_SOURCES.each do |path|
       File.foreach(path) do |line|
         code = line.lstrip.start_with?("#") ? "" : line.split("#", 1).first.to_s
-        code.scan(/[\w)\]?!&]\s*(?:&\.|\.)\s*([a-z_][a-zA-Z0-9_]*[?!]?)/) { calls << $1 }
+        code.scan(/[\w)\]?!&]\s*(?:&\.|\.)\s*([a-z_][a-zA-Z0-9_]*[?!]?)/) do
+          calls << $1
+        end
         code.scan(/:([a-z_][a-zA-Z0-9_]*[?!]?)/) { syms << $1 }
         code.scan(/%[iw]\[([^\]]*)\]/) do |(body)|
-          body.split.each { |t| syms << t if t.match?(/\A[a-z_][a-zA-Z0-9_]*[?!]?\z/) }
+          body.split.each do |t|
+            syms << t if t.match?(/\A[a-z_][a-zA-Z0-9_]*[?!]?\z/)
+          end
         end
-        code.scan(/(?:send|public_send|respond_to\?|method_defined\?)\s*\(?\s*["']([a-z_][a-zA-Z0-9_]*)["']/) { syms << $1 }
+        code.scan(/
+          (?:send|public_send|respond_to\?|method_defined\?)
+          \s*\(?\s*["']([a-z_][a-zA-Z0-9_]*)["']
+        /x) do
+          syms << $1
+        end
       end
     end
     calls + syms
@@ -80,10 +92,13 @@ RSpec.describe "transformer model coverage" do
   # carries the reason it is legitimate to drop — keep the reasons honest;
   # they are the audit trail.
   IGNORED_EVERYWHERE = {
-    "contrib_metadata" => "authoring provenance; no RFC v3 home (parity with released leg)",
-    "semx_id" => "presentation carrier; consumed via the id/semx_id anchor fallback only where mapped",
+    "contrib_metadata" => "authoring provenance; no RFC v3 home " \
+                          "(parity with released leg)",
+    "semx_id" => "presentation carrier; consumed via the id/semx_id " \
+                 "anchor fallback only where mapped",
     "original_id" => "presentation duplicate of id",
-    "displayorder" => "presentation ordering hint; transformer emits source order",
+    "displayorder" => "presentation ordering hint; transformer emits " \
+                      "source order",
     "schema_version" => "serialisation metadata",
     "json_type" => "JSON serialisation discriminator",
     "json_content" => "JSON serialisation carrier",
@@ -94,25 +109,31 @@ RSpec.describe "transformer model coverage" do
   }.freeze
 
   IGNORED_PREFIXES = {
-    "fmt_" => "presentation-layer rendered duplicate; transformer reads semantic side " \
-              "(EXCEPTIONS must be hand-listed as reads where fmt_* is the only carrier, " \
-              "e.g. footnote/cref pipelines — see #291/#293)",
+    "fmt_" => "presentation-layer rendered duplicate; transformer reads " \
+              "semantic side (EXCEPTIONS must be hand-listed as reads " \
+              "where fmt_* is the only carrier, e.g. footnote/cref " \
+              "pipelines — see #291/#293)",
   }.freeze
 
   IGNORED_CLASS_FAMILIES = {
-    /\AMml::/ => "MathML subtree is delegated wholesale to plurimath re-serialisation " \
-                 "(build_stem_text); attributes are not hand-walked",
+    /\AMml::/ => "MathML subtree is delegated wholesale to plurimath " \
+                 "re-serialisation (build_stem_text); attributes are not " \
+                 "hand-walked",
   }.freeze
 
   IGNORED_PER_CLASS = {
     "Metanorma::IetfDocument::Root" => {
       "flavor" => "register dispatch, not content",
-      "boilerplate" => "xml2rfc generates RFC boilerplate from ipr= (released leg: empty #boilerplate)",
+      "boilerplate" => "xml2rfc generates RFC boilerplate from ipr= " \
+                       "(released leg: empty #boilerplate)",
       "localized_strings" => "i18n scaffolding, render-time only",
       "colophon" => "no RFC v3 home; released leg did not render (parity)",
       "indexsect" => "xml2rfc generates the index from iref (parity)",
-      "term_sources" => "root-level termdocsource provenance; not rendered on either leg",
-      "metanorma_extension" => "presentation-metadata channel; cref render gate reads bibdata ext instead (see #291 cref deferral)",
+      "term_sources" => "root-level termdocsource provenance; not rendered " \
+                        "on either leg",
+      "metanorma_extension" => "presentation-metadata channel; cref render " \
+                               "gate reads bibdata ext instead (see #291 " \
+                               "cref deferral)",
     },
     # … extend per class as attributes are adjudicated. Every WS5b theme fix
     # that starts reading an attribute REMOVES its entry from this list.
@@ -122,7 +143,9 @@ RSpec.describe "transformer model coverage" do
     name = attr_name.to_s
     return true if IGNORED_EVERYWHERE.key?(name)
     return true if IGNORED_PREFIXES.keys.any? { |p| name.start_with?(p) }
-    return true if IGNORED_CLASS_FAMILIES.keys.any? { |re| klass.name&.match?(re) }
+    return true if IGNORED_CLASS_FAMILIES.keys.any? do |re|
+      klass.name&.match?(re)
+    end
 
     IGNORED_PER_CLASS.fetch(klass.name, {}).key?(name)
   end
@@ -153,8 +176,18 @@ RSpec.describe "transformer model coverage" do
     TRANSFORMER_SOURCES.each do |path|
       File.foreach(path) do |line|
         code = line.lstrip.start_with?("#") ? "" : line.split("#", 1).first.to_s
-        code.scan(/(?:respond_to\?|method_defined\?)\s*\(?\s*:([a-z_][a-zA-Z0-9_]*[?!]?)/) { probed << $1 }
-        code.scan(/(?:respond_to\?|method_defined\?)\s*\(?\s*["']([a-z_][a-zA-Z0-9_]*[?!]?)["']/) { probed << $1 }
+        code.scan(/
+          (?:respond_to\?|method_defined\?)
+          \s*\(?\s*:([a-z_][a-zA-Z0-9_]*[?!]?)
+        /x) do
+          probed << $1
+        end
+        code.scan(/
+          (?:respond_to\?|method_defined\?)
+          \s*\(?\s*["']([a-z_][a-zA-Z0-9_]*[?!]?)["']
+        /x) do
+          probed << $1
+        end
       end
     end
     known = Set.new

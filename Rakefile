@@ -15,7 +15,10 @@ namespace :compare do
     # remote-SVG elided); the new leg gets the identical elision
     svg_elide = lambda do |xml|
       xml.gsub(
-        %r{<artwork[^>]*upload\.wikimedia[^>]*/>|<artwork[^>]*upload\.wikimedia[^>]*></artwork>},
+        %r{
+          <artwork[^>]*upload\.wikimedia[^>]*/>
+          |<artwork[^>]*upload\.wikimedia[^>]*></artwork>
+        }x,
         "<artwork type=\"ascii-art\"><![CDATA[[artwork elided: " \
         "non-RFC-7996-profile SVG passthrough]]]></artwork>",
       )
@@ -95,7 +98,9 @@ namespace :guards do
     dir = ENV["IDNITS3_DIR"]
     unless dir && File.exist?(File.join(dir, "cli.js"))
       dir = File.expand_path("tmp/idnits", Dir.pwd)
-      sh "git clone --depth 1 https://github.com/ietf-tools/idnits #{dir}" unless File.exist?(File.join(dir, ".git"))
+      unless File.exist?(File.join(dir, ".git"))
+        sh "git clone --depth 1 https://github.com/ietf-tools/idnits #{dir}"
+      end
       sh "npm ci --prefix #{dir}"
     end
     cli = File.join(dir, "cli.js")

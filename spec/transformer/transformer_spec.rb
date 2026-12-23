@@ -6,7 +6,9 @@ require "metanorma/ietf/transformer"
 RSpec.describe Metanorma::Ietf::Transformer do
   describe "example document (RFC)" do
     let(:input_xml) { File.read("spec/fixtures/transformer/input/example.xml") }
-    let(:expected_xml) { File.read("spec/fixtures/transformer/output/example.rfc.xml") }
+    let(:expected_xml) do
+      File.read("spec/fixtures/transformer/output/example.rfc.xml")
+    end
     let(:result) { described_class.convert(input_xml) }
 
     it "produces RFC XML matching the expected fixture" do
@@ -14,9 +16,13 @@ RSpec.describe Metanorma::Ietf::Transformer do
     end
 
     it "validates against RFC XML v3 RELAX NG schema" do
-      schema = Nokogiri::XML::RelaxNG(File.open("lib/metanorma/ietf/schema/v3.rng"))
+      schema = Nokogiri::XML::RelaxNG(
+        File.open("lib/metanorma/ietf/schema/v3.rng"),
+      )
       errors = schema.validate(Nokogiri::XML(result))
-      expect(errors).to be_empty, "Schema validation errors:\n#{errors.map(&:message).join("\n")}"
+      expect(errors).to be_empty,
+                        "Schema validation errors:\n" \
+                        "#{errors.map(&:message).join("\n")}"
     end
 
     it "sets RFC root attributes correctly" do
@@ -30,7 +36,10 @@ RSpec.describe Metanorma::Ietf::Transformer do
 
     it "builds the front title" do
       expect(result).to include("<title")
-      expect(result).to include("RFC XML v3 Example: A Standard for the Transmission of IP Datagrams on Avian Carriers")
+      expect(result).to include(
+        "RFC XML v3 Example: A Standard for the Transmission of " \
+        "IP Datagrams on Avian Carriers",
+      )
     end
 
     # No status/stream on the front seriesInfo: the idnits3
@@ -104,7 +113,9 @@ RSpec.describe Metanorma::Ietf::Transformer do
 
   describe "antioch document (Internet-Draft)" do
     let(:input_xml) { File.read("spec/fixtures/transformer/input/antioch.xml") }
-    let(:expected_xml) { File.read("spec/fixtures/transformer/output/antioch.rfc.xml") }
+    let(:expected_xml) do
+      File.read("spec/fixtures/transformer/output/antioch.rfc.xml")
+    end
     let(:result) { described_class.convert(input_xml) }
 
     it "produces RFC XML matching the expected fixture" do
@@ -112,9 +123,13 @@ RSpec.describe Metanorma::Ietf::Transformer do
     end
 
     it "validates against RFC XML v3 RELAX NG schema" do
-      schema = Nokogiri::XML::RelaxNG(File.open("lib/metanorma/ietf/schema/v3.rng"))
+      schema = Nokogiri::XML::RelaxNG(
+        File.open("lib/metanorma/ietf/schema/v3.rng"),
+      )
       errors = schema.validate(Nokogiri::XML(result))
-      expect(errors).to be_empty, "Schema validation errors:\n#{errors.map(&:message).join("\n")}"
+      expect(errors).to be_empty,
+                        "Schema validation errors:\n" \
+                        "#{errors.map(&:message).join("\n")}"
     end
 
     it "sets Internet-Draft root attributes" do
@@ -268,7 +283,8 @@ RSpec.describe Metanorma::Ietf::Transformer do
     end
 
     it "reads the workgroup from a contributor organization subdivision" do
-      expect(result).to include("<workgroup>Synthetic Working Group</workgroup>")
+      expect(result)
+        .to include("<workgroup>Synthetic Working Group</workgroup>")
     end
   end
 
@@ -285,7 +301,8 @@ RSpec.describe Metanorma::Ietf::Transformer do
 
     it "preserves the MathML namespace when stripping the Metanorma one" do
       expect(input_xml).to include('xmlns="http://www.w3.org/1998/Math/MathML"')
-      expect(result).not_to include('anchor="_59f339b5-dc37-4d63-847c-dfcb22c4e27b"/>')
+      expect(result)
+        .not_to include('anchor="_59f339b5-dc37-4d63-847c-dfcb22c4e27b"/>')
     end
   end
 

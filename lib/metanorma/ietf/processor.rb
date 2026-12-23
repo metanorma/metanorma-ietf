@@ -90,7 +90,8 @@ module Metanorma
         if options[:validate]
           rfc = transformer.rfc
           @rfc_validator = RfcValidate.new
-          @fatal_rfc_errors = @rfc_validator.content_validate(rfc, transformer.doc)
+          @fatal_rfc_errors = @rfc_validator.content_validate(rfc,
+                                                              transformer.doc)
           @rfc_validator.content_warnings(rfc)
           @rfc_validator.record_filename_hint(rfc.doc_name)
           @rfc_content_errors = @fatal_rfc_errors +
@@ -111,7 +112,9 @@ module Metanorma
           if @rfc_content_errors&.any?
             @rfc_validator&.write(outname)
             FileUtils.mv(outname, "#{outname}.err", force: true)
-            warn "FATAL ERRORS:\n\n#{@fatal_rfc_errors.join("\n\n")}" if @fatal_rfc_errors.any?
+            if @fatal_rfc_errors.any?
+              warn "FATAL ERRORS:\n\n#{@fatal_rfc_errors.join("\n\n")}"
+            end
             warn "Cannot continue processing"
           else
             @rfc_validator&.entries? and @rfc_validator.write(outname)

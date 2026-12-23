@@ -190,7 +190,9 @@ RSpec.describe Metanorma::Ietf::Transformer, "reverse direction" do
   end
 
   describe "round-trip fixture test" do
-    let(:forward_input) { File.read("spec/fixtures/transformer/input/example.xml") }
+    let(:forward_input) do
+      File.read("spec/fixtures/transformer/input/example.xml")
+    end
 
     it "reverse-transforms RFC XML without crashing" do
       # First do a forward transform to get RFC XML
