@@ -34,6 +34,7 @@ module Metanorma
         surname = node.attr("lastname#{suffix}")
         full = node.attr("author#{suffix}")
         return unless full || forename || surname
+
         xml.contributor do |c|
           personal_role(node, c, suffix)
           c.person do |p|
@@ -96,6 +97,7 @@ module Metanorma
         @attribute_scan_done and return
         @attribute_scan_done = true
         return unless @log
+
         AttributesTable.scan(node).each do |declared, canonical|
           @log.add("IETF_22", nil, params: [declared, canonical])
         end

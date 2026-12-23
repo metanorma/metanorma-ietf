@@ -144,6 +144,7 @@ module Metanorma
 
           def build_localized_string(text, language: "en")
             return nil unless text
+
             Metanorma::Document::Components::DataTypes::LocalizedString.new(
               value: [text],
               language: language,
@@ -157,6 +158,7 @@ module Metanorma
 
           def build_title_element(text)
             return nil unless text && !text.empty?
+
             Metanorma::Document::Components::Inline::TitleWithAnnotationElement.new(
               text: [text],
             )
@@ -164,6 +166,7 @@ module Metanorma
 
           def build_name_element(text)
             return nil unless text && !text.empty?
+
             Metanorma::Document::Components::Inline::NameWithIdElement.new(
               text: [text],
             )

@@ -152,6 +152,7 @@ module Metanorma
         doc.xpath("//*[local-name() = 'dd']").each do |dd|
           did = dd["id"]
           next unless did && !did.empty?
+
           ids = dd.element_children.filter_map { |c| c["id"] }
           index[did] = ids if ids.any?
         end
@@ -169,10 +170,12 @@ module Metanorma
         doc.xpath("//*[local-name() = 'table']").each do |table|
           tid = table["id"]
           next unless tid && !tid.empty?
+
           sections = {}
           { "thead" => "thead", "tbody" => "tbody", "tfoot" => "tfoot" }.each do |key, tag|
             sec = table.element_children.find { |c| c.name == tag }
             next unless sec
+
             rows = sec.element_children.select { |c| c.name == "tr" }
             seqs = rows.map { |tr| tr.element_children.map(&:name).select { |n| %w[th td].include?(n) } }
             sections[key] = seqs if seqs.any?

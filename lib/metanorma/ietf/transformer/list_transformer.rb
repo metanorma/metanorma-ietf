@@ -48,8 +48,10 @@ module Metanorma
         def apply_list_attributes(target, source, attrs)
           attrs.each do |attr|
             next unless source.class.method_defined?(attr)
+
             val = source.public_send(attr)
             next if val.nil?
+
             target.public_send(:"#{attr}=", val.to_s) unless val.to_s.empty?
           end
         end
@@ -236,16 +238,19 @@ module Metanorma
           when "xref"
             coll = dt_node.xref
             return nil unless coll.is_a?(Array) && coll[idx]
+
             build_xref(coll[idx])
           when "eref"
             coll = dt_node.eref
             return nil unless coll.is_a?(Array) && coll[idx]
+
             build_eref_xref(coll[idx])
           # link/stem/br in a dt were omitted outright (#292); v3 dt
           # has no link home, so the link drops to its text/target
           when "link"
             coll = dt_node.respond_to?(:link) ? dt_node.link : nil
             return nil unless coll.is_a?(Array) && coll[idx]
+
             l = coll[idx]
             text = ls_text(l)
             if (text.nil? || text.empty?) && l.respond_to?(:target)
@@ -255,6 +260,7 @@ module Metanorma
           when "stem"
             coll = dt_node.respond_to?(:stem) ? dt_node.stem : nil
             return nil unless coll.is_a?(Array) && coll[idx]
+
             build_stem_text(coll[idx])
           when "br"
             "\n"
@@ -319,6 +325,7 @@ module Metanorma
             if e.text?
               text = e.text_content
               next if text.nil? || text.strip.empty?
+
               dd_elem.content = to_array(dd_elem.content)
               dd_elem.content << text
               track_text_order(dd_elem, text)
@@ -341,6 +348,7 @@ module Metanorma
         def dd_semx_order(dd)
           idx = @options[:child_order]
           return [] unless idx.is_a?(Hash)
+
           Array(idx[dd.id.to_s])
         end
 
@@ -365,6 +373,7 @@ module Metanorma
           ids.each do |cid|
             entry = candidates.delete(cid)
             next unless entry
+
             src_attr, target_attr, child = entry
             result = if src_attr == :figure
               transform_figure(child)
@@ -372,6 +381,7 @@ module Metanorma
               dispatch_dd_child_transform(src_attr, child)
             end
             next unless result
+
             append_ordered(dd_elem, target_attr, result)
           end
 
@@ -388,6 +398,7 @@ module Metanorma
         def child_semx_id(child)
           return child.semx_id.to_s if child.respond_to?(:semx_id) && child.semx_id
           return child.id.to_s if child.respond_to?(:id) && child.id
+
           nil
         end
 

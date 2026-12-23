@@ -62,6 +62,7 @@ module Metanorma
         node.attributes.keys.filter_map do |declared|
           key = declared.downcase
           next if known_spelling?(key)
+
           spelling = CANONICAL_BY_SPELLING.keys.find do |s|
             distance(key, s) <= NEAR_MISS_RADIUS
           end

@@ -91,6 +91,7 @@ module Metanorma
           if st == "IRTF" && rfc.front&.workgroup.to_a.empty?
             return [["IETF_9", [c]]]
           end
+
           []
         end
 
@@ -175,6 +176,7 @@ module Metanorma
           anchors = walk(rfc).select { |n| n.is_a?(Rfcxml::V3::Reference) }
             .map(&:anchor).compact.uniq
           return [] if anchors.empty?
+
           used = walk(rfc)
             .select { |n| n.is_a?(Rfcxml::V3::Xref) || n.is_a?(Rfcxml::V3::Relref) }
             .map(&:target).compact
@@ -207,8 +209,10 @@ module Metanorma
             dep = DEPRECATED_ATTRIBUTES[tag] or next
             node.class.mappings[:xml].attributes.each do |xml_name, rule|
               next unless dep.include?(xml_name)
+
               val = node.public_send(rule.to)
               next if val.nil? || val.to_s.empty?
+
               ret << ["IETF_16",
                       [xml_name, tag, xml_name, val.to_s]]
             end
@@ -234,6 +238,7 @@ module Metanorma
           walk(rfc).each_with_object([]) do |node, ret|
             next unless node.is_a?(Rfcxml::V3::Artwork) ||
                         node.is_a?(Rfcxml::V3::Sourcecode)
+
             content = node.is_a?(Rfcxml::V3::Sourcecode) ? node.content.to_a.join("\n") : node.content.to_s
             content.include?("\t") and
               ret << ["IETF_20", [element_name_of(node)]]
@@ -253,6 +258,7 @@ module Metanorma
           return to_enum(__method__, node) unless block
           return unless node.is_a?(Lutaml::Model::Serializable)
           return if seen.key?(node)
+
           seen[node] = true
           block.call(node)
           node.class.attributes.each_value do |attr|

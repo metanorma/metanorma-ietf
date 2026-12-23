@@ -51,35 +51,6 @@ Layout/ElseAlignment:
     - 'lib/metanorma/ietf/transformer/list_transformer.rb'
     - 'lib/metanorma/ietf/transformer/term_transformer.rb'
 
-# Offense count: 131
-# This cop supports safe autocorrection (--autocorrect).
-Layout/EmptyLineAfterGuardClause:
-  Exclude:
-    - 'lib/metanorma/ietf/attributes_table.rb'
-    - 'lib/metanorma/ietf/front.rb'
-    - 'lib/metanorma/ietf/processor.rb'
-    - 'lib/metanorma/ietf/transformer.rb'
-    - 'lib/metanorma/ietf/transformer/base.rb'
-    - 'lib/metanorma/ietf/transformer/block_transformer.rb'
-    - 'lib/metanorma/ietf/transformer/cleanup_transformer.rb'
-    - 'lib/metanorma/ietf/transformer/figure_transformer.rb'
-    - 'lib/metanorma/ietf/transformer/front_transformer.rb'
-    - 'lib/metanorma/ietf/transformer/ietf_to_rfc_v3.rb'
-    - 'lib/metanorma/ietf/transformer/inline_transformer.rb'
-    - 'lib/metanorma/ietf/transformer/list_transformer.rb'
-    - 'lib/metanorma/ietf/transformer/metadata_transformer.rb'
-    - 'lib/metanorma/ietf/transformer/model_validation.rb'
-    - 'lib/metanorma/ietf/transformer/reference_transformer.rb'
-    - 'lib/metanorma/ietf/transformer/rfc_v3_to_ietf.rb'
-    - 'lib/metanorma/ietf/transformer/rfc_v3_to_ietf/annotation_transformer.rb'
-    - 'lib/metanorma/ietf/transformer/rfc_v3_to_ietf/inline_transformer.rb'
-    - 'lib/metanorma/ietf/transformer/rfc_v3_to_ietf/list_transformer.rb'
-    - 'lib/metanorma/ietf/transformer/rfc_v3_to_ietf/metadata_transformer.rb'
-    - 'lib/metanorma/ietf/transformer/section_transformer.rb'
-    - 'lib/metanorma/ietf/transformer/table_transformer.rb'
-    - 'lib/metanorma/ietf/transformer/term_transformer.rb'
-    - 'tools/generate_attributes_table.rb'
-
 # Offense count: 4
 # This cop supports safe autocorrection (--autocorrect).
 # Configuration parameters: EmptyLineBetweenMethodDefs, EmptyLineBetweenClassDefs, EmptyLineBetweenModuleDefs, DefLikeMacros, AllowAdjacentOneLineDefs, NumberOfEmptyLines.

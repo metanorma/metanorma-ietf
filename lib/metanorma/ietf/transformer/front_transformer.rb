@@ -66,6 +66,7 @@ module Metanorma
             series_list = [series_list] unless series_list.is_a?(Array)
             series_list.each do |s|
               next unless s.type == "intended"
+
               # RFC 7991 s2.29: the subseries pointers carry a name and
               # number ("BCP 14" -> name="BCP" value="14", #298); the
               # informational/experimental/historic statuses have no
@@ -78,6 +79,7 @@ module Metanorma
               num = s.respond_to?(:number) ? ls_text(s.number) : nil
               num = num&.strip
               next unless name && num && !num.empty?
+
               si = Rfcxml::V3::SeriesInfo.new
               si.name = name
               si.value = num
@@ -93,6 +95,7 @@ module Metanorma
           author_idx = 0
           contributors = bibdata.contributor
           return authors unless contributors
+
           contributors = [contributors] unless contributors.is_a?(Array)
           contributors.each do |contrib|
             role_type = contrib.role.first&.type
@@ -177,8 +180,10 @@ module Metanorma
           to_array(model_attr(org_node, :contact)).each do |contact|
             to_array(contact.phone).each do |ph|
               next if ph.respond_to?(:type) && ph.type.to_s == "fax"
+
               val = ph.respond_to?(:content) ? ph.content.to_s.strip : ph.to_s.strip
               next if val.empty?
+
               phone = Rfcxml::V3::Phone.new
               phone.content = val
               address.phone = phone
@@ -233,6 +238,7 @@ module Metanorma
           to_array(person.email).each do |email_text|
             text = email_text.to_s.strip
             next if text.empty?
+
             email = Rfcxml::V3::Email.new
             email.content = text
             safe_append(address, :email, email)
@@ -276,6 +282,7 @@ module Metanorma
           found = false
           lines.each do |line|
             next if line.to_s.strip.empty?
+
             pl = Rfcxml::V3::PostalLine.new
             pl.content = [line.to_s.strip]
             ascii_val = Transliteration.transliterate(line.to_s.strip)
@@ -337,6 +344,7 @@ module Metanorma
             dates = [dates] unless dates.is_a?(Array)
             dates.each do |d|
               next unless %w[published circulated].include?(d.type)
+
               raw = d.on
               if raw
                 date_str = raw.is_a?(String) ? raw : extract_date_text(raw)
@@ -398,6 +406,7 @@ module Metanorma
           areas = []
           to_array(ietf_ext.area).compact.each do |text|
             next if text.to_s.empty?
+
             area = Rfcxml::V3::Area.new
             area.content = [text.to_s]
             areas << area
@@ -412,6 +421,7 @@ module Metanorma
           if eg
             to_array(eg.workgroup).compact.each do |wg_text|
               next if wg_text.nil? || wg_text.to_s.empty?
+
               wg = Rfcxml::V3::Workgroup.new
               wg.content = [wg_text.to_s]
               wgs << wg
@@ -497,6 +507,7 @@ module Metanorma
             example_counter = 0
             src_order.each do |e|
               next if e.text?
+
               if e.element_tag == "example"
                 exs = to_array(model_attr(abstract_node, :examples) ||
                                model_attr(abstract_node, :example))
@@ -509,6 +520,7 @@ module Metanorma
               idx = counters[e.element_tag]
               counters[e.element_tag] += 1
               next unless abstract_node.respond_to?(accessor)
+
               node = to_array(abstract_node.public_send(accessor))[idx] or next
               built = xform.call(node)
               safe_append(abstract, target, built) if built
@@ -524,6 +536,7 @@ module Metanorma
               dl_notes.each do |nt|
                 aside = transform_note(nt, nil)
                 next unless aside
+
                 to_array(aside.t).each { |t| safe_append(abstract, :t, t) }
               end
             end

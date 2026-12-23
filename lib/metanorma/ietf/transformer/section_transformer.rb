@@ -53,6 +53,7 @@ module Metanorma
 
             src_order.each do |e|
               next if e.text?
+
               tag = e.element_tag
               idx = counters[tag]
               counters[tag] += 1
@@ -147,6 +148,7 @@ module Metanorma
           paragraphs.each do |p|
             text = extract_paragraph_text(p)
             next if text.nil? || text.strip.empty?
+
             t = Rfcxml::V3::Text.new
             t.content = [text.strip]
             safe_append(section, :t, t)
@@ -163,6 +165,7 @@ module Metanorma
               people = node ? node.xpath("./*[local-name()=\"contributor\"]").filter_map do |c|
                 pn = c.at_xpath("./*[local-name()=\"person\"]/*[local-name()=\"name\"]")
                 next unless pn
+
                 if (cn = pn.at_xpath("./*[local-name()=\"completename\"]"))
                   cn.text.strip
                 else
@@ -202,6 +205,7 @@ module Metanorma
               counters = Hash.new(0)
               src_order.each do |e|
                 next if e.text?
+
                 tag = e.element_tag
                 idx = counters[tag]
                 counters[tag] += 1
@@ -377,8 +381,10 @@ module Metanorma
 
           src_order.each do |e|
             next if e.text?
+
             tag = e.element_tag
             next if tag == "title"
+
             idx = counters[tag]
             counters[tag] += 1
             walker = ORDERED_WALKERS[tag] or next

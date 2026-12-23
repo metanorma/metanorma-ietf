@@ -69,6 +69,7 @@ module Metanorma
           if src_order && src_order.any?
             src_order.each do |e|
               next if e.text?
+
               case e.element_tag
               when "passthrough"
                 pass_model = pass_queue.shift
@@ -92,6 +93,7 @@ module Metanorma
             bibitem_queue.each do |bibitem|
               next unless bibitem
               next if hidden_bibitem?(bibitem)
+
               append_reference(references, transform_bibitem(bibitem))
             end
           end
@@ -501,6 +503,7 @@ module Metanorma
           fallbacks = []
           to_array(bibitem.contributor).each do |contrib|
             next unless contrib.role
+
             roles = to_array(contrib.role)
             role_type = roles.first&.type
 
@@ -561,6 +564,7 @@ module Metanorma
 
         def date_value_to_str(val, _bibitem = nil)
           return val if val.is_a?(String)
+
           if val.content
             val.content.to_s
           elsif val.text
@@ -672,6 +676,7 @@ module Metanorma
 
           to_array(bibitem.docidentifier).each do |d|
             next unless d.type == "DOI"
+
             si = Rfcxml::V3::SeriesInfo.new
             si.name = "DOI"
             si.value = id_content(d)
@@ -705,6 +710,7 @@ module Metanorma
 
             m = id_content(d).to_s.match(/\A(RFC|BCP|STD|FYI)\s+(\S+)\z/i)
             next unless m
+
             name = m[1].upcase
             next if infos.any? { |si| si.name == name }
 
@@ -755,23 +761,28 @@ module Metanorma
 
         def extract_bibitem_annotation(bibitem)
           return nil unless bibitem
+
           notes = bibitem.note
           return nil unless notes
+
           notes = [notes] unless notes.is_a?(Array)
           texts = notes.map { |n| ls_text(n) }.compact.reject(&:empty?)
           return nil if texts.empty?
+
           texts.join(" ")
         end
 
         def u_content(typed_uri)
           return nil unless typed_uri
           return typed_uri.content if typed_uri.content
+
           ls_text(typed_uri)
         end
 
         def id_content(doc_id)
           return nil unless doc_id
           return doc_id.id if doc_id.id
+
           ls_text(doc_id)
         end
 

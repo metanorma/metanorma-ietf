@@ -110,6 +110,7 @@ module Metanorma
             counters = Hash.new(0)
             src_order.each do |e|
               next if e.text?
+
               tag = e.element_tag
               idx = counters[tag]
               counters[tag] += 1
@@ -231,6 +232,7 @@ module Metanorma
             key = [key] unless key.is_a?(Array)
             key.each do |dl_node|
               next unless dl_node
+
               # some vintages wrap the key dl in a KeyElement (WS3)
               if !dl_node.respond_to?(:dt) && dl_node.respond_to?(:dl)
                 to_array(dl_node.dl).each do |inner|
