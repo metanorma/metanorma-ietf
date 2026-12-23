@@ -553,10 +553,53 @@ module Metanorma
           c = sc_node.content
           content = c ? (c.is_a?(Array) ? c.join : c.to_s) : ""
           if content.strip.empty? && sc_node.respond_to?(:body) && sc_node.body
-            bc = sc_node.body.content
+            body = sc_node.body
+            return CGI.escapeHTML(sourcecode_body_text(body)) if body.respond_to?(:each_body_node)
+
+            bc = body.content
             content = bc.is_a?(Array) ? bc.join : bc.to_s
           end
           content
+        end
+
+        # The typed sourcecode body (metanorma >= 3.6.14) hands back the
+        # listing as text runs and inline models, not raw markup. The
+        # presentation layer leaves each inline element TWICE: the
+        # semantic original, then a semx carrying its rendering. Keep
+        # the rendering, drop the original it renders (WS3,
+        # cleanup_spec). The inline model classes are looked up here,
+        # not at load time: only a metanorma with the typed body (and so
+        # these classes) reaches this method.
+        def sourcecode_body_text(body)
+          inline = Metanorma::Document::Components::Inline
+          nodes = body.each_body_node.to_a
+          rendered = nodes.grep(inline::SemxElement)
+            .map { |s| s.source.to_s }.reject(&:empty?)
+          nodes.map do |node|
+            case node
+            when String then node
+            when body.class::Comment then "<!--#{node.text}-->"
+            when inline::BrElement then "\n"
+            when inline::SemxElement then semx_listing_text(body.class, node)
+            else
+              next "" if node.respond_to?(:id) && rendered.include?(node.id.to_s)
+
+              body.class.listing_part(node)
+            end
+          end.join
+        end
+
+        # A semx rendering's text; a bare rendered link (no link text)
+        # shows its target URL (N4).
+        def semx_listing_text(body_class, semx)
+          link = Metanorma::Document::Components::Inline::LinkElement
+          parts = []
+          semx.each_mixed_content do |child|
+            text = body_class.listing_part(child)
+            text = child.target.to_s if child.is_a?(link) && text.strip.empty?
+            parts << text
+          end
+          parts.join
         end
 
         # metanorma-ietf#307: the markup-normalisation phase of

@@ -11,9 +11,10 @@ require "spec_helper"
 #
 # MODEL GAPS (metanorma-document 0.2.9, upgrade ledger): caption
 # inline markup (<em>) is lost at parse (NameWithIdElement, ghost
-# order entries); AsciiMath stem text parses empty
-# (<stem type="AsciiMath"/>); table <source> is unmapped, so no
-# [SOURCE: …] line can be built. Re-test all three on 0.4.x.
+# order entries); table <source> is unmapped, so no [SOURCE: …]
+# line can be built. Re-test both on 0.4.x. (AsciiMath stem text,
+# once parsed empty, survives since metanorma 3.6.14 and renders
+# as "$$ … $$" like other inline stems.)
 #
 # Design note: table cell footnotes render as document endnotes
 # ([1] + back-matter Endnotes section), not table-local letters;
@@ -143,7 +144,7 @@ RSpec.describe "IETF table rendering (WS3)" do
               </tbody>
               <tfoot>
                 <tr>
-                  <td align="left">Reproducibility limit,  (= 2,83 )</td>
+                  <td align="left">Reproducibility limit, $$ R $$ (= 2,83 $$ s_R $$)</td>
                   <td align="center">2,89</td>
                   <td align="center">0,57</td>
                   <td align="center">2,26</td>
