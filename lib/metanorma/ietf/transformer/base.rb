@@ -109,6 +109,7 @@ module Metanorma
 
         def extract_text(node)
           return "" unless node
+
           result = ls_text(node)
           result.is_a?(String) ? result.strip : ""
         end
@@ -139,8 +140,10 @@ module Metanorma
         # Sanitize an id to be a valid NCName (for XML anchors)
         def to_ncname(id)
           return nil unless id
+
           id = id.to_s.strip
           return nil if id.empty?
+
           id = "_" + id unless id.match?(/\A[a-zA-Z_]/)
           id.gsub(/[^a-zA-Z0-9._\-]/, "_")
         end
@@ -148,6 +151,7 @@ module Metanorma
         # Coerce a value into an Array.
         def to_array(val)
           return [] if val.nil?
+
           val.is_a?(Array) ? val : [val]
         end
 
@@ -192,6 +196,7 @@ module Metanorma
         # Strip CDATA wrappers that the rfcxml parser preserves in artwork content.
         def strip_cdata(text)
           return text unless text.is_a?(String)
+
           text.gsub(/\A<!\[CDATA\[/, "").gsub(/\]\]>\z/, "")
         end
 

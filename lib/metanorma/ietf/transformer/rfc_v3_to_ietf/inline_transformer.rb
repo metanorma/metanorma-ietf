@@ -119,6 +119,7 @@ module Metanorma
             to_array(source_node.eref).each do |e|
               result = transform_eref(e)
               next unless result
+
               attr_name, el = result
               target.public_send(:"#{attr_name}=", []) unless target.public_send(attr_name).is_a?(Array)
               target.public_send(attr_name) << el

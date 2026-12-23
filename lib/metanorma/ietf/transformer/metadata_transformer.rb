@@ -80,6 +80,7 @@ module Metanorma
 
           PI_DEFAULTS.each do |key, default|
             next if settings.key?(key)
+
             settings[key] = default
           end
 
@@ -115,6 +116,7 @@ module Metanorma
             series_list = [series_list] unless series_list.is_a?(Array)
             series_list.each do |s|
               next unless s.type == "intended"
+
               title = ls_text(s.title)
               return SERIES2CATEGORY.fetch(title.downcase, "std") if title
             end
@@ -139,20 +141,24 @@ module Metanorma
           ids = []
           relations = bibdata.relation
           return nil unless relations
+
           relations = [relations] unless relations.is_a?(Array)
           relations.each do |rel|
             next unless rel.type == relation_type
             next unless rel.bibitem
+
             to_array(rel.bibitem.docidentifier).each do |di|
               # presentation adds scoped display forms (scope="biblio-tag");
               # the rendered attribute takes unscoped docids only, as the
               # released path does (docidentifier[not(@scope)])
               next if di.respond_to?(:scope) && di.scope
+
               text = ls_text(di)
               ids << text if text && !text.empty?
             end
           end
           return nil if ids.empty?
+
           ids.join(", ")
         end
 

@@ -247,6 +247,7 @@ module Metanorma
 
           def wrap_dd_text_as_paragraph(text)
             return nil if text.nil? || text.strip.empty?
+
             Metanorma::Document::Components::Paragraphs::ParagraphBlock.new(text: [text.strip])
           end
 

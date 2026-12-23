@@ -13,6 +13,7 @@ module Metanorma
         # model library does not provide plain-text extraction.
         def strip_xml_tags(str)
           return str unless str.is_a?(String)
+
           result = +""
           in_tag = false
           str.each_char do |ch|
@@ -53,6 +54,7 @@ module Metanorma
 
         def walk_sections(sections, &block)
           return unless sections
+
           sections = [sections] unless sections.is_a?(Array)
           sections.compact.each do |section|
             block.call(section)
@@ -77,6 +79,7 @@ module Metanorma
 
         def cleanup_list_items(lists)
           return unless lists.is_a?(Array)
+
           lists.each { |list| cleanup_single_li_items(list) }
         end
 
@@ -85,6 +88,7 @@ module Metanorma
           # term-definition ols keep <t anchor> in their items, as the
           # released path constructs them (WS3)
           return if @term_definition_ols&.include?(list.object_id)
+
           list.li.each do |li|
             unwrap_single_t_in_li(li)
             cleanup_list_items(li.ul)
@@ -168,8 +172,10 @@ module Metanorma
 
         def extract_text_content(text_elem)
           return "" unless text_elem
+
           content = text_elem.content
           return content.is_a?(Array) ? content.join : content.to_s if content
+
           ""
         end
 
@@ -177,6 +183,7 @@ module Metanorma
           INLINE_ATTRS.each do |attr|
             src_val = source.public_send(attr)
             next unless src_val.is_a?(Array) && !src_val.empty?
+
             tgt_val = target.public_send(attr)
             tgt_val = [] unless tgt_val.is_a?(Array)
             tgt_val.concat(src_val)
@@ -186,6 +193,7 @@ module Metanorma
 
         def walk_nested_list_items(section)
           return unless section.section.is_a?(Array)
+
           section.section.each do |sub|
             cleanup_list_items(sub.ul) if sub.ul.is_a?(Array)
             cleanup_list_items(sub.ol) if sub.ol.is_a?(Array)
@@ -203,17 +211,20 @@ module Metanorma
 
         def cleanup_definition_lists(dls)
           return unless dls.is_a?(Array)
+
           dls.each { |dl| cleanup_single_dl(dl) }
         end
 
         def cleanup_single_dl(dl)
           return unless dl && dl.dt.is_a?(Array)
+
           dl.dt.each { |dt| dt_cleanup_single(dt) }
           dl.dd.each { |dd| dd_cleanup_single(dd) } if dl.dd.is_a?(Array)
         end
 
         def dt_cleanup_single(dt)
           return unless dt
+
           if dt.xref.is_a?(Array)
             dt.xref.each do |xref|
               if xref.target && !xref.target.empty?
@@ -225,6 +236,7 @@ module Metanorma
 
         def dd_cleanup_single(dd)
           return unless dd
+
           if dd.t.is_a?(Array) && !dd.t.empty?
             first_t = dd.t.first
             if first_t&.anchor && !dd.anchor
@@ -264,12 +276,14 @@ module Metanorma
         def walk_t_in_lists(section, &block)
           %i[ul ol].each do |list_attr|
             next unless section.public_send(list_attr).is_a?(Array)
+
             section.public_send(list_attr).each { |list| walk_t_in_li(list, &block) }
           end
         end
 
         def walk_t_in_li(list, &block)
           return unless list && list.li.is_a?(Array)
+
           list.li.each do |li|
             li.t.each { |t| block.call(t) } if li.t.is_a?(Array)
             li.ul.each { |ul| walk_t_in_li(ul, &block) } if li.ul.is_a?(Array)
@@ -308,11 +322,13 @@ module Metanorma
         def extract_bcp14_text(strong_elem)
           content = strong_elem.content
           return content.is_a?(Array) ? content.join.strip : content.to_s.strip if content
+
           ""
         end
 
         def bcp14_keyword?(text)
           return false unless text
+
           BCP14_KEYWORDS.include?(text)
         end
 
@@ -323,6 +339,7 @@ module Metanorma
           count = 0
           order.each_with_index do |e, i|
             next if e.text?
+
             if e.element_tag == old_tag
               if count == old_idx
                 order[i] = build_order_entry_for(text_elem, new_tag.to_sym)
@@ -337,6 +354,7 @@ module Metanorma
 
         def front_cleanup(rfc)
           return unless rfc.front
+
           cleanup_front_title(rfc.front.title) if rfc.front.title
         end
 
@@ -345,8 +363,10 @@ module Metanorma
         # plain-text extraction for formatted titles, so we strip tags here.
         def cleanup_front_title(title)
           return unless title
+
           content = title.content
           return unless content.is_a?(Array)
+
           title.content = content.map { |c| c.is_a?(String) ? strip_xml_tags(c) : c }
         end
 
@@ -354,8 +374,10 @@ module Metanorma
 
         def biblio_cleanup(rfc)
           return unless rfc.back && rfc.back.references.is_a?(Array)
+
           rfc.back.references.each do |refs|
             next unless refs.reference.is_a?(Array)
+
             refs.reference.each do |ref|
               cleanup_single_reference(ref)
             end
@@ -363,6 +385,7 @@ module Metanorma
             if refs.references.is_a?(Array)
               refs.references.each do |nested_refs|
                 next unless nested_refs.reference.is_a?(Array)
+
                 nested_refs.reference.each do |ref|
                   cleanup_single_reference(ref)
                 end
@@ -373,6 +396,7 @@ module Metanorma
 
         def cleanup_single_reference(ref)
           return unless ref
+
           biblio_refcontent_cleanup(ref)
           biblio_format_cleanup(ref)
         end
@@ -412,8 +436,10 @@ module Metanorma
 
         def cleanup_asides_in_blockquotes(section)
           return unless section.blockquote.is_a?(Array)
+
           section.blockquote.each do |bq|
             next unless bq.t.is_a?(Array)
+
             moved_asides = extract_moved_asides(bq, :t)
             moved_asides.each do |aside|
               safe_append(section, :aside, aside)
@@ -486,6 +512,7 @@ module Metanorma
           indices_to_extract = []
           content.each_with_index do |fragment, i|
             next unless fragment.is_a?(String)
+
             @queued_images.each do |qi|
               if fragment.include?("[IMAGE #{qi[:number]}]")
                 indices_to_extract << { index: i, image: qi }

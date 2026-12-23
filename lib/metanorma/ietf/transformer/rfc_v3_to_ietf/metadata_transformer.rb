@@ -110,6 +110,7 @@ module Metanorma
 
           def date_month_to_num(month)
             return "01" unless month
+
             MONTHS[month] || month.rjust(2, "0")
           end
 

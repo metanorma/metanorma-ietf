@@ -36,6 +36,7 @@ module Metanorma
                                   "gg" => "http://relaxng.org/ns/structure/1.0")
                 .map(&:text)
               next if values.empty?
+
               (enums[elem_name] ||= {})[attr_name] = values.sort
             end
           end

@@ -110,6 +110,7 @@ module Metanorma
             admitted.each do |adm|
               term_text = extract_term_name(adm)
               next if term_text.nil? || term_text.empty?
+
               t = Rfcxml::V3::Text.new
               t.content = [term_text]
               safe_append(section, :t, t)

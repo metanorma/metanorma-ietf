@@ -227,6 +227,7 @@ module Metanorma
         def extract_xref_text(elem)
           text = elem.text
           return nil unless text
+
           text.is_a?(Array) ? text.join : text.to_s
         end
 
@@ -265,10 +266,12 @@ module Metanorma
             end
 
             return nil unless content
+
             # asciimath/latexmath carriers may hold element objects
             # rather than strings on some vintages (WS3, inline_spec)
             content = ls_text(content) unless content.is_a?(String)
             return nil if content.nil? || content.empty?
+
             delim = stem_delimiter(content)
             # explicit return: without it the if-expression value is
             # discarded and the trailing nil is what the method returns

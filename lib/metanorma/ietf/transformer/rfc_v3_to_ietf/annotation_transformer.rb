@@ -57,6 +57,7 @@ module Metanorma
 
             to_array(list.li).each do |li|
               next unless li
+
               to_array(li.t).each do |t_node|
                 crefs.concat(extract_crefs_from_node(t_node))
               end

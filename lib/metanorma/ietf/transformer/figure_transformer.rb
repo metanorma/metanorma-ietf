@@ -30,12 +30,14 @@ module Metanorma
             seen_art = false
             src_order.each do |e|
               next if e.text?
+
               tag = e.element_tag
               idx = counters[tag]
               counters[tag] += 1
               case tag
               when "image"
                 next unless figure_node.respond_to?(:image)
+
                 img = to_array(figure_node.image || [])[idx]
                 if img
                   artwork = transform_image_to_artwork(img)
@@ -44,6 +46,7 @@ module Metanorma
                 end
               when "pre"
                 next unless figure_node.respond_to?(:pre)
+
                 pre_node = to_array(figure_node.pre || [])[idx]
                 if pre_node
                   artwork = transform_pre_to_artwork(pre_node)
@@ -65,12 +68,14 @@ module Metanorma
               # no figure branch though the model maps it
               when "figure"
                 next unless figure_node.respond_to?(:figure)
+
                 sub = to_array(figure_node.figure || [])[idx]
                 append_subfigure_content(figure, sub) if sub
                 seen_art = true if sub
               # the figure key <dl> was dropped outright (#296)
               when "dl"
                 next unless figure_node.respond_to?(:dl)
+
                 dl_node = to_array(figure_node.dl || [])[idx]
                 append_figure_key(figure, dl_node) if dl_node
               # the figure surroundings (#296 item 2): pre/post-artwork
@@ -78,10 +83,12 @@ module Metanorma
               # surroundings machinery
               when "p"
                 next unless figure_node.respond_to?(:p)
+
                 paras = to_array(figure_node.p || [])[idx]
                 build_figure_surrounding(figure, paras, seen_art) if paras
               when "key"
                 next unless figure_node.respond_to?(:key)
+
                 k = to_array(figure_node.key || [])[idx]
                 k && to_array(model_attr(k, :dl)).each do |d|
                   append_figure_key(figure, d)

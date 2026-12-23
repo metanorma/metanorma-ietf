@@ -143,6 +143,7 @@ module Metanorma
         def build_eref_stack(stack)
           refs = stack.eref.to_a
           return nil if refs.empty?
+
           parts = [build_eref_xref(refs.first)]
           refs[1..].each do |e|
             conn = e.respond_to?(:custom_connective) &&
@@ -196,6 +197,7 @@ module Metanorma
         def build_eref_inline(p_node, idx)
           coll = p_node.eref
           return nil unless coll.is_a?(Array) && coll[idx]
+
           if @abstract_flatten
             flat = abstract_semx_rendering(p_node, coll[idx])
             return flat if flat
@@ -206,6 +208,7 @@ module Metanorma
         def build_xref_inline(p_node, idx)
           coll = p_node.xref
           return nil unless coll.is_a?(Array) && coll[idx]
+
           if @abstract_flatten
             flat = abstract_semx_rendering(p_node, coll[idx])
             return flat if flat
@@ -419,6 +422,7 @@ module Metanorma
             counters = Hash.new(0)
             src_order.each do |e|
               next if e.text?
+
               tag = e.element_tag
               idx = counters[tag]
               counters[tag] += 1
@@ -432,6 +436,7 @@ module Metanorma
             end
             EXAMPLE_CHILD_ATTRS.each_value do |attr|
               next if attr == :paragraphs
+
               to_array(model_attr(example_node, attr)).each do |c|
                 child = example_child_transform(attr, c)
                 Array(child).each { |cc| results << cc }
@@ -799,6 +804,7 @@ module Metanorma
           get_paragraphs(note_node).each do |p|
             t = transform_paragraph(p)
             next unless t
+
             t.anchor = nil
             if aside.t.nil? || !aside.t.is_a?(Array) || aside.t.empty?
               existing_content = t.content.is_a?(Array) ? t.content.join : t.content.to_s
@@ -868,6 +874,7 @@ module Metanorma
 
         def build_footnote_reference(fn_elem)
           return nil unless fn_elem
+
           reference = fn_elem.reference
           if reference && !reference.empty?
             # WS3 (footnotes_spec): increment only on first sight — the

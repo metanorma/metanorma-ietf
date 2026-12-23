@@ -67,6 +67,7 @@ module Metanorma
           @doctype ||= begin
             ext = bibdata.ext
             return "internet-draft" unless ext
+
             dt = ext.doctype
             dt&.to_s || "internet-draft"
           end
@@ -83,30 +84,36 @@ module Metanorma
         def lang
           langs = bibdata.language
           return "en" unless langs.is_a?(Array) && !langs.empty?
+
           l = langs.first
           val = l.value
           return val.is_a?(Array) ? val.join : val.to_s if val
+
           l.to_s
         end
 
         def main_title
           titles = bibdata.title
           return "" unless titles
+
           titles = [titles] unless titles.is_a?(Array)
           titles = titles.compact
           main = titles.find { |t| t.type == "main" }
           main ||= titles.first
           return "" unless main
+
           ls_text(main)
         end
 
         def abbrev_title
           titles = bibdata.title
           return nil unless titles
+
           titles = [titles] unless titles.is_a?(Array)
           titles = titles.compact
           abbr = titles.find { |t| t.type == "abbrev" }
           return nil unless abbr
+
           ls_text(abbr)
         end
 
@@ -127,11 +134,13 @@ module Metanorma
 
           ids = bibdata.docidentifier
           return nil unless ids
+
           ids = [ids] unless ids.is_a?(Array)
           ids = ids.compact
           id = ids.find { |d| d.type == "IETF" }
           id ||= ids.first
           return ls_text(id) if id && !ls_text(id).to_s.empty?
+
           nil
         end
 
@@ -284,6 +293,7 @@ module Metanorma
           end
           return nil if !has_child &&
             to_array(elem.content).all? { |c| c.to_s.strip.empty? }
+
           elem
         end
 
@@ -328,6 +338,7 @@ module Metanorma
           # rule the own-text-only path applies (WS3, cleanup_spec).
           return nil if built_children.zero? &&
             fragments.all? { |f| f.to_s.strip.empty? }
+
           elem.content = fragments
           elem
         end
