@@ -309,8 +309,9 @@ RSpec.describe "IETF inline rendering (WS3)" do
   end
 
   it "processes AsciiMath and MathML" do
-    # AsciiMath stem text parse-ghosts (0.2.9 ledger); MathML
-    # converts via plurimath
+    # AsciiMath and None stem text survive the parse (metanorma
+    # 3.6.14; they parse-ghosted on 0.2.9); MathML converts via
+    # plurimath
     input = <<~INPUT
       <metanorma xmlns="https://www.metanorma.org/ns/standoc">
       <sections><clause id="inlineclause"><title>Inline</title>
@@ -341,10 +342,10 @@ RSpec.describe "IETF inline rendering (WS3)" do
           <section anchor="inlineclause">
             <name>Inline</name>
             <t>
-
+      $$ &lt;A&gt; $$
       $$ X $$
       $$ XYZ $$
-
+      $$ Latex? $$
       </t>
           </section>
         </middle>
@@ -385,7 +386,7 @@ RSpec.describe "IETF inline rendering (WS3)" do
           <section anchor="inlineclause">
             <name>Inline</name>
             <t>
-
+      $$ A $$
       $$Hello$$$
       </t>
           </section>
