@@ -554,16 +554,20 @@ module Metanorma
         # presentation layer leaves each inline element TWICE: the
         # semantic original, then a semx carrying its rendering. Keep
         # the rendering, drop the original it renders (WS3,
-        # cleanup_spec).
+        # cleanup_spec). The inline model classes are looked up here,
+        # not at load time: only a metanorma with the typed body (and so
+        # these classes) reaches this method.
         def sourcecode_body_text(body)
+          inline = Metanorma::Document::Components::Inline
           nodes = body.each_body_node.to_a
-          rendered = nodes.grep(SEMX_ELEMENT).map { |s| s.source.to_s }
+          rendered = nodes.grep(inline::SemxElement)
+            .map { |s| s.source.to_s }.reject(&:empty?)
           nodes.map do |node|
             case node
             when String then node
             when body.class::Comment then "<!--#{node.text}-->"
-            when BR_ELEMENT then "\n"
-            when SEMX_ELEMENT then semx_listing_text(body.class, node)
+            when inline::BrElement then "\n"
+            when inline::SemxElement then semx_listing_text(body.class, node)
             else
               next "" if node.respond_to?(:id) && rendered.include?(node.id.to_s)
 
@@ -572,17 +576,14 @@ module Metanorma
           end.join
         end
 
-        SEMX_ELEMENT = Metanorma::Document::Components::Inline::SemxElement
-        LINK_ELEMENT = Metanorma::Document::Components::Inline::LinkElement
-        BR_ELEMENT = Metanorma::Document::Components::Inline::BrElement
-
         # A semx rendering's text; a bare rendered link (no link text)
         # shows its target URL (N4).
         def semx_listing_text(body_class, semx)
+          link = Metanorma::Document::Components::Inline::LinkElement
           parts = []
           semx.each_mixed_content do |child|
             text = body_class.listing_part(child)
-            text = child.target.to_s if child.is_a?(LINK_ELEMENT) && text.strip.empty?
+            text = child.target.to_s if child.is_a?(link) && text.strip.empty?
             parts << text
           end
           parts.join
