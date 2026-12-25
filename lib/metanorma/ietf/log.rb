@@ -109,6 +109,7 @@ module Metanorma
                        "output file before submitting it",
                      severity: 3 },
       }.freeze
+      Ractor.make_shareable(IETF_LOG_MESSAGES)
       # rubocop:enable Naming/VariableNumber
 
       def log_messages
