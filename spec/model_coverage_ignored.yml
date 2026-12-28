@@ -1260,28 +1260,6 @@ Metanorma::Document::Relaton::VersionInfo:
   draft: "adjudicated DELIBERATE (WS5c row 10: bibdata version metadata deliberately dodged)"
   revision_date: "adjudicated DELIBERATE (WS5c row 10: bibdata version metadata deliberately dodged)"
 
-Metanorma::Ietf::Document::Metadata::IetfBibDataExtensionType:
-  flavor: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-
-Metanorma::Ietf::Document::Metadata::IetfBibliographicItem:
-  access_location: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  biblio_tag: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  classification: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  copyright: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  edition: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  extent: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  fetched: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  license: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  medium: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  place: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  price: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  suppress_identifier: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  type_attr: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  validity: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-
-Metanorma::Ietf::Document::Metadata::PiSettings:
-  tocinclude: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-
 Metanorma::Ietf::Document::Root:
   boilerplate: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   colophon: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
@@ -1330,24 +1308,6 @@ Metanorma::Ietf::Document::Sections::IetfClauseSection:
 
 Metanorma::Ietf::Document::Sections::IetfSections:
   floating_title: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-
-Metanorma::IetfDocument::Metadata::IetfBibDataExtensionType:
-  flavor: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-
-Metanorma::IetfDocument::Metadata::IetfBibliographicItem:
-  access_location: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  biblio_tag: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  classification: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  copyright: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  edition: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  extent: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  fetched: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  license: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  medium: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  place: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  price: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  type_attr: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  validity: "relaton metadata; no RFC v3 carrier (parity with released leg)"
 
 Metanorma::IetfDocument::Root:
   boilerplate: "xml2rfc generates RFC boilerplate from ipr= (released leg: empty #boilerplate)"

@@ -4,10 +4,11 @@ module Metanorma
   module Ietf
     module Transformer
       module RfcV3ToIetf
-        # Transforms RFC XML v3 root attributes into Metanorma bibdata.
+        # Transforms RFC XML v3 root attributes into the Relaton IETF
+        # bibliographic item (bibdata).
         module MetadataTransformer
           def build_bibdata
-            bibdata = Metanorma::IetfDocument::Metadata::IetfBibliographicItem.new
+            bibdata = ::Relaton::Ietf::ItemData.new(type: "standard")
             set_docnumber(bibdata)
             set_docidentifier(bibdata)
             set_title(bibdata)
@@ -15,30 +16,30 @@ module Metanorma
             set_dates(bibdata)
             set_relations(bibdata)
             set_contributors(bibdata)
+            set_workgroups(bibdata)
             set_ext(bibdata)
             bibdata
           end
 
-
           def set_docnumber(bibdata)
             number = rfc.number || rfc.doc_name
-            bibdata.docnumber = number if number && !number.to_s.empty?
+            bibdata.docnumber = number.to_s if number && !number.to_s.empty?
           end
 
           def set_docidentifier(bibdata)
             ids = []
 
             if rfc.doc_name && !rfc.doc_name.to_s.empty?
-              ids << Metanorma::Document::Relaton::DocumentIdentifier.new(
-                id: rfc.doc_name,
+              ids << ::Relaton::Bib::Docidentifier.new(
                 type: "IETF",
+                content: rfc.doc_name.to_s,
               )
             end
 
             if rfc.number && !rfc.number.to_s.empty?
-              ids << Metanorma::Document::Relaton::DocumentIdentifier.new(
-                id: "RFC #{rfc.number}",
+              ids << ::Relaton::Bib::Docidentifier.new(
                 type: "IETF",
+                content: "RFC #{rfc.number}",
               )
             end
 
@@ -52,16 +53,14 @@ module Metanorma
             title_text = extract_rfc_text(front.title)
             return if title_text.empty?
 
-            titles = []
-            titles << Metanorma::Document::Relaton::TypedTitleString.new(
-              type: "main",
-              content: [title_text],
-            )
+            titles = [
+              ::Relaton::Bib::Title.new(type: "main", content: title_text),
+            ]
 
             if front.title.abbrev && !front.title.abbrev.to_s.empty?
-              titles << Metanorma::Document::Relaton::TypedTitleString.new(
+              titles << ::Relaton::Bib::Title.new(
                 type: "abbrev",
-                content: [front.title.abbrev],
+                content: front.title.abbrev.to_s,
               )
             end
 
@@ -71,10 +70,7 @@ module Metanorma
           def set_language(bibdata)
             lang = rfc.lang
             lang = "en" if lang.nil? || lang.to_s.empty?
-            bibdata.language = [
-              Metanorma::Document::Components::DataTypes::Iso639Code
-                .new(value: [lang]),
-            ]
+            bibdata.language = [lang.to_s]
           end
 
           def set_dates(bibdata)
@@ -86,10 +82,7 @@ module Metanorma
             return unless on
 
             bibdata.date = [
-              Metanorma::Document::Relaton::BibliographicDate.new(
-                type: "published",
-                on: on,
-              ),
+              ::Relaton::Bib::Date.new(type: "published", at: on),
             ]
           end
 
@@ -101,8 +94,7 @@ module Metanorma
             day = (date.day || "01").to_s.rjust(2, "0")
             month = month.rjust(2, "0")
 
-            Metanorma::Document::Relaton::DateTime
-              .new(content: "#{year}-#{month}-#{day}")
+            "#{year}-#{month}-#{day}"
           end
 
           MONTHS = {
@@ -137,32 +129,30 @@ module Metanorma
           end
 
           def build_relation(type, ref)
-            bibitem = Metanorma::Document::Components::BibData::BibliographicItem.new(
+            bibitem = ::Relaton::Ietf::ItemBase.new(
               docidentifier: [
-                Metanorma::Document::Relaton::DocumentIdentifier.new(
-                  id: ref,
+                ::Relaton::Bib::Docidentifier.new(
                   type: "IETF",
+                  content: ref,
                 ),
               ],
             )
-            Metanorma::Document::Relaton::DocumentRelation.new(
+            ::Relaton::Ietf::Relation.new(
               type: type,
               bibitem: bibitem,
             )
           end
 
           def set_ext(bibdata)
-            ext = Metanorma::IetfDocument::Metadata::IetfBibDataExtensionType.new
+            ext = ::Relaton::Ietf::Ext.new
 
-            ext.doctype = determine_doctype
+            ext.doctype = ::Relaton::Ietf::Doctype.new(
+              content: determine_doctype,
+            )
+            ext.flavor = "ietf"
             ext.ipr = rfc.ipr if rfc.ipr && !rfc.ipr.to_s.empty?
             if rfc.consensus && !rfc.consensus.to_s.empty?
               ext.consensus = rfc.consensus
-            end
-
-            submission_type = rfc.submission_type
-            if submission_type && !submission_type.to_s.empty?
-              ext.submission_type = submission_type
             end
 
             front = rfc.front
@@ -171,27 +161,32 @@ module Metanorma
                 extract_rfc_text(a)
               end.compact
               ext.area = areas unless areas.empty?
-
-              workgroups = to_array(front.workgroup).map do |w|
-                extract_rfc_text(w)
-              end.compact
-              unless workgroups.empty?
-                eg = Metanorma::IetfDocument::Metadata::IetfEditorialGroup
-                  .new(workgroup: workgroups)
-                ext.editorial_group = eg
-              end
             end
 
+            series = to_array(bibdata.series)
             if rfc.category && !rfc.category.to_s.empty?
-              series = Metanorma::Document::Relaton::SeriesType.new(
+              series << ::Relaton::Bib::Series.new(
                 type: "intended",
-                title: Metanorma::Document::Relaton::TypedTitleString.new(
-                  type: "intended",
-                  content: [rfc.category.to_s],
-                ),
+                title: [
+                  ::Relaton::Bib::Title.new(
+                    type: "main",
+                    content: rfc.category.to_s,
+                  ),
+                ],
               )
-              bibdata.series = [series]
             end
+            if rfc.submission_type && !rfc.submission_type.to_s.empty?
+              series << ::Relaton::Bib::Series.new(
+                type: "stream",
+                title: [
+                  ::Relaton::Bib::Title.new(
+                    type: "main",
+                    content: rfc.submission_type.to_s,
+                  ),
+                ],
+              )
+            end
+            bibdata.series = series unless series.empty?
 
             pi = build_pi_settings
             ext.pi = pi if pi
@@ -202,6 +197,41 @@ module Metanorma
           def set_contributors(bibdata)
             contributors = build_contributors_from_front(rfc.front)
             bibdata.contributor = contributors unless contributors.empty?
+          end
+
+          # The workgroup is carried as an organization subdivision of type
+          # "workgroup" on the committee contributor (the Relaton IETF shape).
+          def set_workgroups(bibdata)
+            front = rfc.front
+            return unless front
+
+            workgroups = to_array(front.workgroup).map do |w|
+              extract_rfc_text(w)
+            end.reject { |w| w.nil? || w.empty? }
+            return if workgroups.empty?
+
+            org = ::Relaton::Bib::Organization.new(
+              name: [::Relaton::Bib::TypedLocalizedString.new(
+                content: "Internet Engineering Task Force",
+              )],
+              abbreviation: ::Relaton::Bib::LocalizedString.new(content: "IETF"),
+              subdivision: workgroups.map do |wg|
+                ::Relaton::Bib::Subdivision.new(
+                  type: "workgroup",
+                  name: [::Relaton::Bib::TypedLocalizedString.new(content: wg)],
+                )
+              end,
+            )
+            contributor = ::Relaton::Bib::Contributor.new(
+              role: [::Relaton::Bib::Contributor::Role.new(
+                type: "author",
+                description: [::Relaton::Bib::LocalizedMarkedUpString.new(
+                  content: "committee",
+                )],
+              )],
+              organization: org,
+            )
+            bibdata.contributor = to_array(bibdata.contributor) + [contributor]
           end
 
           def determine_doctype
@@ -216,32 +246,23 @@ module Metanorma
           end
 
           def build_pi_settings
-            pairs = {}
+            attrs = {}
             if rfc.toc_include && !rfc.toc_include.to_s.empty?
-              pairs["toc"] =
-                rfc.toc_include
+              attrs[:tocinclude] = rfc.toc_include.to_s
             end
             if rfc.toc_depth && !rfc.toc_depth.to_s.empty?
-              pairs["tocdepth"] =
-                rfc.toc_depth
+              attrs[:tocdepth] = rfc.toc_depth.to_s
             end
             if rfc.sym_refs && !rfc.sym_refs.to_s.empty?
-              pairs["symrefs"] =
-                rfc.sym_refs
+              attrs[:symrefs] = rfc.sym_refs.to_s
             end
             if rfc.sort_refs && !rfc.sort_refs.to_s.empty?
-              pairs["sortrefs"] =
-                rfc.sort_refs
+              attrs[:sortrefs] = rfc.sort_refs.to_s
             end
 
-            return nil if pairs.empty?
+            return nil if attrs.empty?
 
-            Metanorma::IetfDocument::Metadata::PiSettings.new(
-              toc: pairs["toc"],
-              tocdepth: pairs["tocdepth"],
-              symrefs: pairs["symrefs"],
-              sortrefs: pairs["sortrefs"],
-            )
+            ::Relaton::Ietf::ProcessingInstructions.new(**attrs)
           end
         end
       end

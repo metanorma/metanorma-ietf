@@ -79,8 +79,18 @@ module Metanorma
             ext = bibdata.ext
             return "internet-draft" unless ext
 
-            dt = ext.doctype
-            dt&.to_s || "internet-draft"
+            entries = to_array(ext.doctype)
+            entry = entries.find do |d|
+              d.respond_to?(:content) && !d.content.to_s.empty?
+            end || entries.first
+            value = if entry.respond_to?(:content)
+                      entry.content
+                    elsif entry.respond_to?(:type)
+                      entry.type
+                    else
+                      entry
+                    end
+            value.nil? || value.to_s.empty? ? "internet-draft" : value.to_s
           end
         end
 
@@ -97,10 +107,9 @@ module Metanorma
           return "en" unless langs.is_a?(Array) && !langs.empty?
 
           l = langs.first
-          val = l.value
-          return val.is_a?(Array) ? val.join : val.to_s if val
-
-          l.to_s
+          val = l.respond_to?(:value) ? l.value : l
+          val = val.is_a?(Array) ? val.join : val.to_s
+          val.empty? ? "en" : val
         end
 
         def main_title
@@ -403,11 +412,53 @@ module Metanorma
           added
         end
 
+        # The authored initials of a Relaton full name: the formatted-initials
+        # element, else the per-forename initial, else the legacy initials
+        # collection.
+        def person_initials(person_name)
+          %i[formatted_initials initials].each do |attr|
+            vals = to_array(model_attr(person_name, attr)).map do |i|
+              ls_text(i).to_s.strip
+            end.reject(&:empty?)
+            return vals unless vals.empty?
+          end
+          legacy = legacy_person_initials(person_name)
+          return [legacy] if legacy
+          to_array(model_attr(person_name, :forename)).filter_map do |f|
+            init = model_attr(f, :initial)
+            init.nil? || init.to_s.strip.empty? ? nil : init.to_s.strip
+          end
+        end
+
+        # The legacy <initial>/<initials> elements on a person name are not
+        # mapped by the Relaton full-name model; matched by the name values.
+        def legacy_person_initials(person_name)
+          return nil unless doc.respond_to?(:recovered_rfc_attributes)
+
+          list = to_array(doc.recovered_rfc_attributes["person_initials"])
+          return nil if list.empty?
+
+          complete = ls_text(model_attr(person_name, :completename)) ||
+            ls_text(model_attr(person_name, :complete_name))
+          surname = ls_text(person_name.surname)
+          forenames = to_array(person_name.forename).map do |f|
+            ls_text(f).to_s.strip
+          end.reject(&:empty?).join(" ")
+          match = list.find do |p|
+            (p["completename"].to_s != "" &&
+              p["completename"] == complete.to_s) ||
+              (p["surname"].to_s != "" && p["surname"] == surname.to_s &&
+                (p["forename"].to_s.empty? || p["forename"] == forenames))
+          end
+          match && match["initials"]
+        end
+
         def populate_author_name(author, person_name)
           return unless person_name
 
           surname = ls_text(person_name.surname)
-          complete = ls_text(person_name.complete_name)
+          complete = ls_text(model_attr(person_name, :completename)) ||
+            ls_text(model_attr(person_name, :complete_name))
 
           if surname
             author.surname = surname
@@ -422,8 +473,7 @@ module Metanorma
               if parts.any?
                 # authored initials win over forename-derived ("B. X."
                 # must not collapse to "B.", #298)
-                authored = to_array(person_name.initials)
-                  .map { |i| ls_text(i).to_s.strip }.reject(&:empty?)
+                authored = person_initials(person_name)
                 author.initials = if authored.any?
                                     authored.join(" ")
                                   else
@@ -444,9 +494,7 @@ module Metanorma
                 end
               end
             else
-              initials_raw = to_array(person_name.initials).map do |i|
-                ls_text(i).to_s.strip
-              end.reject(&:empty?)
+              initials_raw = person_initials(person_name)
               # <formatted-initials> is a parse ghost on the pinned
               # model (fixed upstream in metanorma-document 0.5.1);
               # derive initials from the completename meanwhile —

@@ -11,7 +11,6 @@ end
 
 module Metanorma
   module Ietf::Document
-    autoload :Metadata, "metanorma/ietf/document/metadata"
     autoload :Root, "metanorma/ietf/document/root"
     autoload :Sections, "metanorma/ietf/document/sections"
   end

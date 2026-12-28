@@ -26,11 +26,10 @@ module Metanorma
         # Null object for missing bibdata ext.
         class NullExt
           def doctype; nil end
-          def submission_type; nil end
+          def stream; nil end
           def ipr; nil end
           def consensus; nil end
           def area; nil end
-          def editorial_group; nil end
           def pi; nil end
           def flavor; nil end
         end

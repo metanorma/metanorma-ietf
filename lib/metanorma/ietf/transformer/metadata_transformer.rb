@@ -103,7 +103,7 @@ module Metanorma
               return ls_text(s.title) if ls_text(s.title)
             end
           end
-          ietf_ext.submission_type || "IETF"
+          ietf_ext.stream || "IETF"
         end
 
         def extract_consensus

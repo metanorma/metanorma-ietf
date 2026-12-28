@@ -177,8 +177,10 @@ module Metanorma
             any = true
           end
 
-          to_array(model_attr(org_node, :contact)).each do |contact|
-            to_array(contact.phone).each do |ph|
+          contacts = to_array(model_attr(org_node, :contact))
+          contacts = [org_node] if contacts.empty?
+          contacts.each do |contact|
+            to_array(model_attr(contact, :phone)).each do |ph|
               next if ph.respond_to?(:type) && ph.type.to_s == "fax"
 
               val = if ph.respond_to?(:content)
@@ -193,21 +195,23 @@ module Metanorma
               address.phone = phone
               any = true
             end
-            email_val = contact.email.to_s.strip
-            unless email_val.empty?
+            to_array(model_attr(contact, :email)).each do |em|
+              email_val = (em.respond_to?(:content) ? em.content : em).to_s.strip
+              next if email_val.empty?
+
               email = Rfcxml::V3::Email.new
               email.content = email_val
               safe_append(address, :email, email)
               any = true
             end
-            if contact.uri
-              uri_val = ls_text(contact.uri).to_s.strip
-              unless uri_val.empty?
-                uri = Rfcxml::V3::Uri.new
-                uri.content = uri_val
-                address.uri = uri
-                any = true
-              end
+            to_array(model_attr(contact, :uri)).each do |u|
+              uri_val = ls_text(u).to_s.strip
+              next if uri_val.empty?
+
+              uri = Rfcxml::V3::Uri.new
+              uri.content = uri_val
+              address.uri = uri
+              any = true
             end
           end
 
@@ -250,8 +254,9 @@ module Metanorma
             safe_append(address, :email, email)
           end
 
-          if person.uri
-            uri_text = person.uri.content
+          uri_ref = to_array(person.uri).first
+          if uri_ref
+            uri_text = uri_ref.respond_to?(:content) ? uri_ref.content : uri_ref.to_s
             if uri_text && !uri_text.strip.empty?
               uri = Rfcxml::V3::Uri.new
               uri.content = uri_text.strip
@@ -265,16 +270,22 @@ module Metanorma
         end
 
         def build_postal(org)
-          addrs = org.address
+          addrs = model_attr(org, :address)
           return nil unless addrs
 
           addr = addrs.is_a?(Array) ? addrs.first : addrs
           return nil unless addr
 
-          formatted = addr.formatted_address
+          formatted = model_attr(addr, :formatted_address)
           if formatted
-            lines = formatted.content
-            if lines && !lines.empty?
+            lines = if formatted.respond_to?(:content)
+                      Array(formatted.content)
+                    else
+                      formatted.to_s.split(/<br\s*\/?>|\r?\n/i)
+                    end
+            lines = lines.flat_map { |l| l.to_s.split(/<br\s*\/?>|\r?\n/i) }
+              .map(&:strip).reject(&:empty?)
+            unless lines.empty?
               postal = build_postal_from_lines(lines)
               return postal if postal
             end
@@ -312,9 +323,9 @@ module Metanorma
           postal = Rfcxml::V3::Postal.new
           found = false
 
-          found = append_postal_streets(postal, addr.street) || found
+          found = append_postal_streets(postal, model_attr(addr, :street)) || found
           POSTAL_FIELDS.each do |field, tag|
-            value = addr.public_send(field)
+            value = model_attr(addr, field)
             next if value.nil? || value.to_s.strip.empty?
 
             node = Rfcxml::V3.const_get(tag.to_s.capitalize).new
@@ -349,13 +360,15 @@ module Metanorma
           if dates
             dates = [dates] unless dates.is_a?(Array)
             dates.each do |d|
-              next unless %w[published circulated].include?(d.type)
+              next unless %w[published circulated].include?(d.type.to_s)
 
-              raw = d.on
+              raw = model_attr(d, :at)
+              raw = model_attr(d, :on) if raw.nil?
               if raw
                 date_str = raw.is_a?(String) ? raw : extract_date_text(raw)
               end
-              date_str ||= d.text if d.text
+              text = model_attr(d, :text)
+              date_str ||= text if text
               break if date_str && !date_str.to_s.empty?
             end
           end
@@ -400,9 +413,11 @@ module Metanorma
         def extract_date_text(date_obj)
           return date_obj.to_s unless date_obj
 
-          if date_obj.content && !date_obj.content.to_s.empty?
+          if date_obj.respond_to?(:content) && date_obj.content &&
+              !date_obj.content.to_s.empty?
             date_obj.content.to_s
-          elsif date_obj.text && !date_obj.text.to_s.empty?
+          elsif date_obj.respond_to?(:text) && date_obj.text &&
+              !date_obj.text.to_s.empty?
             date_obj.text.to_s
           else
             date_obj.to_s
@@ -424,21 +439,25 @@ module Metanorma
         def build_workgroups
           wgs = []
 
-          eg = ietf_ext.editorial_group
-          if eg
-            to_array(eg.workgroup).compact.each do |wg_text|
-              next if wg_text.nil? || wg_text.to_s.empty?
+          # Legacy draft shape: the workgroup lives in
+          # <bibdata>/<ext>/<editorialgroup> (recovered from the raw XML,
+          # since the Relaton model no longer maps the element).
+          legacy = if doc.respond_to?(:recovered_rfc_attributes)
+                     to_array(doc.recovered_rfc_attributes["editorialgroup"])
+                   else
+                     []
+                   end
+          legacy.each do |wg_text|
+            next if wg_text.nil? || wg_text.to_s.empty?
 
-              wg = Rfcxml::V3::Workgroup.new
-              wg.content = [wg_text.to_s]
-              wgs << wg
-            end
+            wg = Rfcxml::V3::Workgroup.new
+            wg.content = [wg_text.to_s]
+            wgs << wg
           end
 
-          # Relaton 2.0: the workgroup arrives as an organization
-          # subdivision of type "workgroup" on a contributor (the
-          # committee contributor spells it "Workgroup" — match
-          # case-insensitively, WS2 A-2)
+          # The workgroup arrives as an organization subdivision of type
+          # "workgroup" on a contributor (the committee contributor spells
+          # it "Workgroup" — match case-insensitively, WS2 A-2)
           if wgs.empty? && bibdata.respond_to?(:contributor)
             to_array(bibdata.contributor).compact.each do |c|
               org = c.respond_to?(:organization) ? c.organization : nil
@@ -466,17 +485,28 @@ module Metanorma
         def build_keywords
           kws = []
           to_array(bibdata.keyword).compact.each do |k|
-            text = ls_text(k)
-            # Relaton 2.0: keyword text nests in keyword/vocab
-            if (text.nil? || text.to_s.empty?) &&
-                k.respond_to?(:vocab) && k.vocab
-              text = ls_text(k.vocab)
-            end
-            next if text.nil? || text.to_s.empty?
+            texts = (to_array(model_attr(k, :vocab)) +
+              to_array(model_attr(k, :taxon)))
+              .map { |v| ls_text(v) }
+              .reject { |t| t.nil? || t.to_s.empty? }
+            texts = [ls_text(k)] if texts.empty? &&
+              (k.respond_to?(:content) || k.respond_to?(:text))
+            texts.each do |text|
+              next if text.nil? || text.to_s.empty?
 
-            kw = Rfcxml::V3::Keyword.new
-            kw.content = [text]
-            kws << kw
+              kw = Rfcxml::V3::Keyword.new
+              kw.content = [text]
+              kws << kw
+            end
+          end
+          if doc.respond_to?(:recovered_rfc_attributes)
+            to_array(doc.recovered_rfc_attributes["bare_keywords"]).each do |text|
+              next if text.nil? || text.to_s.empty?
+
+              kw = Rfcxml::V3::Keyword.new
+              kw.content = [text]
+              kws << kw
+            end
           end
           kws
         end

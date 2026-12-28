@@ -124,6 +124,11 @@ RSpec.describe "transformer model coverage" do
     /\AMml::/ => "MathML subtree is delegated wholesale to plurimath " \
                  "re-serialisation (build_stem_text); attributes are not " \
                  "hand-walked",
+    /\ARelaton::/ => "the bibliographic models are Relaton's shared model, " \
+                     "no longer this gem's mirror; the transformer reads " \
+                     "the shapes it maps (bibdata/ext/title/contributor/" \
+                     "date/series/docidentifier) and the rest of Relaton's " \
+                     "schema is library-owned",
   }.freeze
 
   # Per-class adjudications live in the YAML ledger next to this spec:

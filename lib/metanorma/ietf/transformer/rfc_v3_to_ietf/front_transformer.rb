@@ -66,14 +66,13 @@ module Metanorma
 
           def build_author_contributor(author_node)
             role_type = author_node.role == "editor" ? "editor" : "author"
-            role = Metanorma::Document::Relaton::ContributorRole
-              .new(type: role_type)
+            role = ::Relaton::Bib::Contributor::Role.new(type: role_type)
 
-            person = build_person(author_node)
+            person = build_relaton_person(author_node)
             org = nil
 
             if author_node.organization
-              org = build_mn_organization(author_node.organization)
+              org = build_relaton_organization(author_node.organization)
             end
 
             # Add postal address
@@ -83,21 +82,19 @@ module Metanorma
                 extract_rfc_text(pl)
               end.select { |t| !t.empty? }
               if formatted.any?
-                org ||= Metanorma::Document::Relaton::Organization.new
-                fa = build_formatted_address(formatted)
-                addr = Metanorma::Document::Relaton::Address.new(
-                  formatted_address: fa,
+                org ||= ::Relaton::Bib::Organization.new
+                addr = ::Relaton::Bib::Address.new(
+                  formatted_address: formatted.join("\n"),
                 )
                 org.address = [addr]
               end
             end
 
-            contributor = Metanorma::Document::Relaton::ContributionInfo
-              .new(role: [role])
+            contributor = ::Relaton::Bib::Contributor.new(role: [role])
             contributor.person = person if person
 
             if person && org
-              affiliation = Metanorma::Document::Relaton::Affiliation
+              affiliation = ::Relaton::Bib::Affiliation
                 .new(organization: org)
               person.affiliation = [affiliation]
             elsif org && !person
@@ -105,6 +102,74 @@ module Metanorma
             end
 
             contributor
+          end
+
+          def build_relaton_person(author_node)
+            fullname = author_node.fullname
+            surname = author_node.surname
+            initials = author_node.initials
+
+            return nil if !fullname && !surname
+
+            person = ::Relaton::Bib::Person.new
+            name = ::Relaton::Bib::FullName.new
+
+            if fullname && !fullname.to_s.empty?
+              name.completename = ::Relaton::Bib::LocalizedString.new(
+                content: fullname.to_s,
+              )
+            end
+            if surname && !surname.to_s.empty?
+              name.surname = ::Relaton::Bib::LocalizedString.new(
+                content: surname.to_s,
+              )
+            end
+            if initials && !initials.to_s.empty?
+              name.formatted_initials = ::Relaton::Bib::LocalizedString.new(
+                content: initials.to_s,
+              )
+            end
+
+            person.name = name
+
+            # Add contact info from address
+            if author_node.address
+              address = author_node.address
+              if address.email
+                to_array(address.email).each do |email_node|
+                  text = extract_rfc_text(email_node)
+                  next if text.nil? || text.empty?
+
+                  person.email = to_array(person.email)
+                  person.email << text
+                end
+              end
+
+              if address.uri
+                text = extract_rfc_text(address.uri)
+                if text && !text.empty?
+                  person.uri = [::Relaton::Bib::Uri.new(content: text)]
+                end
+              end
+            end
+
+            person
+          end
+
+          def build_relaton_organization(rfc_org)
+            org = ::Relaton::Bib::Organization.new
+            name_text = extract_rfc_text(rfc_org)
+            if name_text && !name_text.empty?
+              org.name = [::Relaton::Bib::TypedLocalizedString.new(
+                content: name_text,
+              )]
+            end
+            if rfc_org.abbrev && !rfc_org.abbrev.to_s.empty?
+              org.abbreviation = ::Relaton::Bib::LocalizedString.new(
+                content: rfc_org.abbrev.to_s,
+              )
+            end
+            org
           end
 
           def build_person(author_node)
@@ -150,12 +215,6 @@ module Metanorma
             end
 
             person
-          end
-
-          def build_formatted_address(lines)
-            return nil if lines.empty?
-
-            Metanorma::Document::Relaton::FormattedAddress.from_lines(lines)
           end
         end
       end

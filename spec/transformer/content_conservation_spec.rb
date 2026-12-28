@@ -53,8 +53,8 @@ RSpec.describe Metanorma::Ietf::Transformer do
           <bibdata>
             <title language="en" format="text/plain" type="main">T</title>
             <docidentifier>draft-t-01</docidentifier>
-            <keyword>alpha</keyword>
-            <keyword>bravo</keyword>
+            <keyword><vocab>alpha</vocab></keyword>
+            <keyword><vocab>bravo</vocab></keyword>
             <ext><ipr>trust200902</ipr></ext>
           </bibdata>
           <sections><clause id="c1"><title>C</title><p>A</p></clause></sections>
@@ -104,8 +104,8 @@ RSpec.describe Metanorma::Ietf::Transformer do
             <docidentifier>9999</docidentifier><docnumber>9999</docnumber>
             <language>en</language><script>Latn</script>
             <status><stage>published</stage></status>
-            <keyword>timestamps</keyword>
-            <keyword>calendars</keyword>
+            <keyword><vocab>timestamps</vocab></keyword>
+            <keyword><vocab>calendars</vocab></keyword>
             <ext>
               <doctype>rfc</doctype>
               <editorialgroup><workgroup>Network Working Group</workgroup></editorialgroup>

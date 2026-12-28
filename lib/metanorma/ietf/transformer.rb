@@ -285,6 +285,36 @@ module Metanorma
           v = doc.at("//bibdata/ext/#{k}")&.text
           vals[k] = v if v && !v.empty?
         end
+        # The legacy draft shape carries the workgroup in
+        # <bibdata>/<ext>/<editorialgroup>; the Relaton IETF model carries it
+        # as a workgroup subdivision of the committee contributor. Recovered
+        # from the raw XML for documents still in the old shape.
+        wgs = doc.xpath("//bibdata/ext/editorialgroup/workgroup | " \
+                        "//bibdata/ext/editorial-group/workgroup")
+          .map { |n| n.text.to_s.strip }.reject(&:empty?)
+        vals["editorialgroup"] = wgs unless wgs.empty?
+
+        # The legacy <initial>/<initials> elements on a person name and the
+        # bare-text <keyword> (no <vocab>/<taxon>) are not mapped by the
+        # Relaton models; recovered from the raw XML so documents in the
+        # pre-Relaton shapes keep their values.
+        people = doc.xpath("//bibdata/contributor/person/name").filter_map do |n|
+          ini = n.at("./initial | ./initials")
+          next unless ini && !ini.text.to_s.strip.empty?
+
+          {
+            "completename" => n.at("./completename")&.text.to_s.strip,
+            "forename" => n.xpath("./forename").map { |f| f.text.to_s.strip }
+              .join(" "),
+            "surname" => n.at("./surname")&.text.to_s.strip,
+            "initials" => ini.text.to_s.strip,
+          }
+        end
+        vals["person_initials"] = people unless people.empty?
+        bare_keywords = doc.xpath("//bibdata/keyword[not(vocab) and " \
+                                  "not(taxon) and not(vocabid)]")
+          .map { |n| n.text.to_s.strip }.reject(&:empty?)
+        vals["bare_keywords"] = bare_keywords unless bare_keywords.empty?
         root.define_singleton_method(:recovered_rfc_attributes) { vals }
 
         # per-element ghosts (#299, #301): the IETF converter emits

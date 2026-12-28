@@ -72,14 +72,25 @@ module Metanorma
           ids = safe_attr(bibdata, :docidentifier)
           return "" unless ids.respond_to?(:each)
 
-          primary = ids.find { |id| id.type.to_s.casecmp("rfc").zero? } ||
-                    ids.first
-          primary&.id.to_s
+          primary = ids.find do |id|
+            id.respond_to?(:type) && id.type.to_s.casecmp("rfc").zero?
+          end || ids.first
+          return "" unless primary
+
+          text_value(primary)
         end
 
         def rfc_date(bibdata)
-          date = bibdata.respond_to?(:date) ? bibdata.date : nil
-          date.respond_to?(:on) ? date.on.to_s : ""
+          dates = Array(bibdata.respond_to?(:date) ? bibdata.date : nil)
+          date = dates.find do |d|
+            %w[published circulated].include?(d.type.to_s)
+          end || dates.first
+          return "" unless date
+
+          raw = safe_attr(date, :at)
+          raw = safe_attr(date, :on) if raw.nil?
+          raw = safe_attr(date, :from) if raw.nil?
+          cover_date_text(raw).to_s
         end
 
         def rfc_authors(bibdata)
@@ -87,13 +98,38 @@ module Metanorma
           return [] unless contributors.respond_to?(:map)
 
           contributors.filter_map do |c|
-            if c.respond_to?(:person) &&
-                c.person&.name&.respond_to?(:completename)
-              c.person.name.completename.to_s
+            name = c.respond_to?(:person) ? c.person&.name : nil
+            if name
+              complete_name_text(name)
             elsif c.respond_to?(:organization) && c.organization&.name
-              c.organization.name.to_s
+              org_name_text(c.organization.name)
             end
           end.reject(&:empty?)
+        end
+
+        def complete_name_text(name)
+          complete = text_value(safe_attr(name, :completename))
+          complete = text_value(safe_attr(name, :complete_name)) if complete.empty?
+          return complete unless complete.empty?
+
+          forenames = Array(safe_attr(name, :forename)).map { |f| text_value(f) }
+          [*forenames, text_value(safe_attr(name, :surname))]
+            .reject(&:empty?).join(" ")
+        end
+
+        def org_name_text(names)
+          Array(names).filter_map do |n|
+            text = text_value(n)
+            text unless text.empty?
+          end.first.to_s
+        end
+
+        def text_value(value)
+          return "" if value.nil?
+          return value if value.is_a?(String)
+          return value.content.to_s if value.respond_to?(:content)
+
+          value.to_s
         end
       end
     end
