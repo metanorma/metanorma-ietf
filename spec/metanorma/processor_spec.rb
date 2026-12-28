@@ -208,7 +208,7 @@ RSpec.describe Metanorma::Ietf::Processor, "preptool warnings" do
       <bibdata type="standard">
       <title language="en" type="main">T</title>
       <contributor><role type="author"/><person>
-      <name><forename>A</forename><initial>A.</initial><surname>U</surname></name>
+      <name><forename>A</forename><formatted-initials>A.</formatted-initials><surname>U</surname></name>
       </person></contributor>
       <language>en</language><script>Latn</script>
       <series type="stream"><title>independent</title></series>

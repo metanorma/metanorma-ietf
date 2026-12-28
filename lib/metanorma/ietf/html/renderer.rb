@@ -58,7 +58,8 @@ module Metanorma
 
           render_liquid("_rfc_cover.html.liquid", {
                           "stream" => "Internet Engineering Task Force (IETF)",
-                          "category" => cover_doctype_value(bibdata).to_s,
+                          "category" =>
+                            cover_date_text(cover_doctype_value(bibdata)).to_s,
                           "date" => rfc_date(bibdata).to_s,
                           "docid" => rfc_docid(bibdata).to_s,
                           "title" => extract_display_title(bibdata).to_s,
@@ -69,67 +70,53 @@ module Metanorma
         private
 
         def rfc_docid(bibdata)
-          ids = safe_attr(bibdata, :docidentifier)
-          return "" unless ids.respond_to?(:each)
-
-          primary = ids.find do |id|
-            id.respond_to?(:type) && id.type.to_s.casecmp("rfc").zero?
-          end || ids.first
-          return "" unless primary
-
-          text_value(primary)
+          ids = to_array(bibdata.docidentifier).compact
+          primary = ids.find { |id| id.type.to_s.casecmp("rfc").zero? } ||
+            ids.first
+          primary&.content.to_s
         end
 
         def rfc_date(bibdata)
-          dates = Array(bibdata.respond_to?(:date) ? bibdata.date : nil)
+          dates = to_array(bibdata.date).compact
           date = dates.find do |d|
             %w[published circulated].include?(d.type.to_s)
           end || dates.first
           return "" unless date
 
-          raw = safe_attr(date, :at)
-          raw = safe_attr(date, :on) if raw.nil?
-          raw = safe_attr(date, :from) if raw.nil?
-          cover_date_text(raw).to_s
+          raw = date.at || date.from || date.text
+          raw.to_s
         end
 
         def rfc_authors(bibdata)
-          contributors = safe_attr(bibdata, :contributor)
-          return [] unless contributors.respond_to?(:map)
-
-          contributors.filter_map do |c|
-            name = c.respond_to?(:person) ? c.person&.name : nil
-            if name
+          to_array(bibdata.contributor).filter_map do |c|
+            if (name = c.person&.name)
               complete_name_text(name)
-            elsif c.respond_to?(:organization) && c.organization&.name
+            elsif c.organization&.name
               org_name_text(c.organization.name)
             end
           end.reject(&:empty?)
         end
 
         def complete_name_text(name)
-          complete = text_value(safe_attr(name, :completename))
-          complete = text_value(safe_attr(name, :complete_name)) if complete.empty?
+          complete = name.completename&.content.to_s
           return complete unless complete.empty?
 
-          forenames = Array(safe_attr(name, :forename)).map { |f| text_value(f) }
-          [*forenames, text_value(safe_attr(name, :surname))]
+          forenames = to_array(name.forename).map { |f| f.content.to_s }
+          [*forenames, name.surname&.content.to_s]
             .reject(&:empty?).join(" ")
         end
 
         def org_name_text(names)
-          Array(names).filter_map do |n|
-            text = text_value(n)
+          to_array(names).filter_map do |n|
+            text = n.content.to_s
             text unless text.empty?
           end.first.to_s
         end
 
-        def text_value(value)
-          return "" if value.nil?
-          return value if value.is_a?(String)
-          return value.content.to_s if value.respond_to?(:content)
+        def to_array(val)
+          return [] if val.nil?
 
-          value.to_s
+          val.is_a?(Array) ? val : [val]
         end
       end
     end

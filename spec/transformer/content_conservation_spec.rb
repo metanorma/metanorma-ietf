@@ -66,15 +66,12 @@ RSpec.describe Metanorma::Ietf::Transformer do
     end
 
     it "conserves the workgroup" do
-      # N8 fixed (cd9674c). The fixture carries the workgroup in the
-      # committee-contributor shape (A-2: organization with a
-      # Workgroup subdivision), which the previous editorialgroup
-      # XPath missed — the guard self-skipped although the construct
-      # was present (always-on per user directive 2026-08-01)
+      # N8 fixed (cd9674c). The workgroup is carried in the
+      # committee-contributor shape (organization with a Workgroup
+      # subdivision), the Relaton IETF model shape (always-on per
+      # user directive 2026-08-01)
       in_wg = input.xpath("//bibdata//subdivision[@type='Workgroup' " \
-                          "or @type='workgroup']/name | " \
-                          "//bibdata//editorialgroup//name | " \
-                          "//bibdata//workgroup")
+                          "or @type='workgroup']/name")
         .map { |n| n.text.strip }.reject(&:empty?)
       expect(in_wg).not_to be_empty
       out_wg = output.xpath("//front/workgroup").map { |n| n.text.strip }
@@ -104,11 +101,14 @@ RSpec.describe Metanorma::Ietf::Transformer do
             <docidentifier>9999</docidentifier><docnumber>9999</docnumber>
             <language>en</language><script>Latn</script>
             <status><stage>published</stage></status>
+            <contributor><role type="author"><description>committee</description></role>
+              <organization><name>Internet Engineering Task Force</name>
+                <subdivision type="workgroup"><name>Network Working Group</name></subdivision>
+                <abbreviation>IETF</abbreviation></organization></contributor>
             <keyword><vocab>timestamps</vocab></keyword>
             <keyword><vocab>calendars</vocab></keyword>
             <ext>
               <doctype>rfc</doctype>
-              <editorialgroup><workgroup>Network Working Group</workgroup></editorialgroup>
               <ipr>trust200902</ipr>
             </ext>
           </bibdata>

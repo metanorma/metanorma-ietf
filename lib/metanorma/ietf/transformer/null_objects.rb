@@ -32,6 +32,13 @@ module Metanorma
           def area; nil end
           def pi; nil end
           def flavor; nil end
+          def sym_refs; nil end
+          def toc_include; nil end
+          def sort_refs; nil end
+          def toc_depth; nil end
+          def index_include; nil end
+          def ipr_extract; nil end
+          def show_on_front_page; nil end
         end
       end
     end

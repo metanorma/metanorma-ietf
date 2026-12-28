@@ -166,8 +166,7 @@ module Metanorma
 
           abbrev = org_node.abbreviation
           if abbrev
-            abbrev_value = abbrev.respond_to?(:content) ? abbrev.content : abbrev
-            abbrev_text = abbrev_value.to_s.strip
+            abbrev_text = ls_text(abbrev).to_s.strip
             if abbrev_text && !abbrev_text.empty?
               org.abbrev = abbrev_text
               ascii_ab = Transliteration.transliterate(abbrev_text)

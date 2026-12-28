@@ -294,7 +294,7 @@ module Metanorma
         end
 
         # #299: @numbered (the IETF converter's emission) and
-        # @removeInRFC are model ghosts; Transformer.recover_rfc_attributes
+        # @removeInRFC are model ghosts; Transformer.recover_section_attrs
         # collects them per element id, and they re-attach here by anchor
         def apply_recovered_section_attrs(section)
           unless section.anchor && doc.respond_to?(:recovered_section_attrs)

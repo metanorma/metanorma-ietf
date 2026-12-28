@@ -124,11 +124,6 @@ RSpec.describe "transformer model coverage" do
     /\AMml::/ => "MathML subtree is delegated wholesale to plurimath " \
                  "re-serialisation (build_stem_text); attributes are not " \
                  "hand-walked",
-    /\ARelaton::/ => "the bibliographic models are Relaton's shared model, " \
-                     "no longer this gem's mirror; the transformer reads " \
-                     "the shapes it maps (bibdata/ext/title/contributor/" \
-                     "date/series/docidentifier) and the rest of Relaton's " \
-                     "schema is library-owned",
   }.freeze
 
   # Per-class adjudications live in the YAML ledger next to this spec:
@@ -172,9 +167,6 @@ RSpec.describe "transformer model coverage" do
   # OPEN entries are dead dispatch branches found by this detector —
   # fixing one DELETES its entry (self-consuming ledger, like the YAML).
   DEAD_GUARD_LEDGER = {
-    "recovered_rfc_attributes" =>
-      "by design: F5 side-channel, defined per-instance via " \
-      "define_singleton_method (transformer.rb)",
     "recovered_section_attrs" =>
       "by design: per-element F5 side-channel (numbered/removeInRFC, " \
       "#299), defined per-instance via define_singleton_method " \

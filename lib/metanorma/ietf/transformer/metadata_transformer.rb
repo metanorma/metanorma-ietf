@@ -39,21 +39,18 @@ module Metanorma
           set_rfc_attribute_channel(rfc)
         end
 
-        # The v3 root-attribute channel (F5): values recovered from
-        # bibdata/ext by Transformer.recover_rfc_attributes — the
-        # model ghosts them. Emitted only when the author set them,
+        # The v3 root-attribute channel (F5): the values live on the
+        # Relaton IETF ext model. Emitted only when the author set them,
         # like the released section.rb.
         def set_rfc_attribute_channel(rfc)
-          doc.respond_to?(:recovered_rfc_attributes) or return
-          vals = doc.recovered_rfc_attributes
-          rfc.sym_refs = vals["symRefs"] if vals["symRefs"]
-          rfc.toc_include = vals["tocInclude"] if vals["tocInclude"]
-          rfc.sort_refs = vals["sortRefs"] if vals["sortRefs"]
+          rfc.sym_refs = ietf_ext.sym_refs if ietf_ext.sym_refs
+          rfc.toc_include = ietf_ext.toc_include if ietf_ext.toc_include
+          rfc.sort_refs = ietf_ext.sort_refs if ietf_ext.sort_refs
           # #299: the F5 trio's siblings (xml2rfc v3 ignores the PI
           # channel, so these root attributes are the only carriers)
-          rfc.toc_depth = vals["tocDepth"] if vals["tocDepth"]
-          rfc.index_include = vals["indexInclude"] if vals["indexInclude"]
-          rfc.ipr_extract = vals["iprExtract"] if vals["iprExtract"]
+          rfc.toc_depth = ietf_ext.toc_depth if ietf_ext.toc_depth
+          rfc.index_include = ietf_ext.index_include if ietf_ext.index_include
+          rfc.ipr_extract = ietf_ext.ipr_extract if ietf_ext.ipr_extract
         end
 
         PI_ORDER = %w[sortrefs symrefs tocdepth subcompact compact strict
@@ -95,13 +92,10 @@ module Metanorma
         end
 
         def extract_submission_type
-          series_list = bibdata.series
-          if series_list
-            series_list = [series_list] unless series_list.is_a?(Array)
-            series_list.each do |s|
-              next unless s.type == "stream"
-              return ls_text(s.title) if ls_text(s.title)
-            end
+          to_array(bibdata.series).each do |s|
+            next unless s.type == "stream"
+
+            return ls_text(s.title) if ls_text(s.title)
           end
           ietf_ext.stream || "IETF"
         end
@@ -111,15 +105,11 @@ module Metanorma
         end
 
         def extract_category
-          series_list = bibdata.series
-          if series_list
-            series_list = [series_list] unless series_list.is_a?(Array)
-            series_list.each do |s|
-              next unless s.type == "intended"
+          to_array(bibdata.series).each do |s|
+            next unless s.type == "intended"
 
-              title = ls_text(s.title)
-              return SERIES2CATEGORY.fetch(title.downcase, "std") if title
-            end
+            title = ls_text(s.title)
+            return SERIES2CATEGORY.fetch(title.downcase, "std") if title
           end
           category_default
         end
@@ -142,8 +132,7 @@ module Metanorma
           relations = bibdata.relation
           return nil unless relations
 
-          relations = [relations] unless relations.is_a?(Array)
-          relations.each do |rel|
+          to_array(relations).each do |rel|
             next unless rel.type == relation_type
             next unless rel.bibitem
 
@@ -151,10 +140,10 @@ module Metanorma
               # presentation adds scoped display forms (scope="biblio-tag");
               # the rendered attribute takes unscoped docids only, as the
               # released path does (docidentifier[not(@scope)])
-              next if di.respond_to?(:scope) && di.scope
+              next if di.scope
 
-              text = ls_text(di)
-              ids << text if text && !text.empty?
+              text = di.content.to_s
+              ids << text unless text.empty?
             end
           end
           return nil if ids.empty?
@@ -185,10 +174,10 @@ module Metanorma
             next unless rel.bibitem
 
             di = to_array(rel.bibitem.docidentifier).find do |d|
-              !d.respond_to?(:scope) || d.scope.to_s != "biblio-tag"
+              d.scope.to_s != "biblio-tag"
             end
-            target = di && ls_text(di)
-            next if target.nil? || target.empty?
+            target = di&.content.to_s
+            next if target.empty?
 
             link = Rfcxml::V3::Link.new
             link.href = target

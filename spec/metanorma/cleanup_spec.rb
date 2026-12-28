@@ -671,7 +671,7 @@ RSpec.describe Metanorma::Ietf do
                 <person>
                    <name>
                       <forename>Author</forename>
-                      <initial>A</initial>
+                      <formatted-initials>A</formatted-initials>
                    </name>
                 </person>
              </contributor>

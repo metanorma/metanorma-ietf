@@ -131,7 +131,7 @@ module Metanorma
         stripped = xml_string
           .gsub(%r{\sxmlns="https?://www\.metanorma\.org/ns/[^"]*"}, "")
         root = Metanorma::IetfDocument::Root.from_xml(stripped)
-        recover_rfc_attributes(root, stripped)
+        recover_section_attrs(root, stripped)
         root
       end
 
@@ -269,59 +269,13 @@ module Metanorma
         root.define_singleton_method(:recovered_bibitem_sources) { bibs }
       end
 
-      # bibdata/ext symRefs|tocInclude|sortRefs — the v3 <rfc> ROOT
-      # ATTRIBUTE channel the released path reads (section.rb) — are
-      # parse ghosts on the model (0.2.9 and 0.5.1 alike; upstream
-      # ticket). xml2rfc v3 ignores the <?rfc?> PI channel, so without
-      # the root attributes the author's toc/symrefs settings are
-      # silently overridden by xml2rfc defaults (F5). Recovered here
-      # from the raw XML as a side-channel on the root object;
-      # self-retiring — remove once the model maps them.
-      def self.recover_rfc_attributes(root, stripped_xml)
-        doc = Moxml.parse(stripped_xml, strict: false)
-        vals = {}
-        %w[symRefs tocInclude sortRefs showOnFrontPage tocDepth
-           indexInclude iprExtract].each do |k|
-          v = doc.at("//bibdata/ext/#{k}")&.text
-          vals[k] = v if v && !v.empty?
-        end
-        # The legacy draft shape carries the workgroup in
-        # <bibdata>/<ext>/<editorialgroup>; the Relaton IETF model carries it
-        # as a workgroup subdivision of the committee contributor. Recovered
-        # from the raw XML for documents still in the old shape.
-        wgs = doc.xpath("//bibdata/ext/editorialgroup/workgroup | " \
-                        "//bibdata/ext/editorial-group/workgroup")
-          .map { |n| n.text.to_s.strip }.reject(&:empty?)
-        vals["editorialgroup"] = wgs unless wgs.empty?
-
-        # The legacy <initial>/<initials> elements on a person name and the
-        # bare-text <keyword> (no <vocab>/<taxon>) are not mapped by the
-        # Relaton models; recovered from the raw XML so documents in the
-        # pre-Relaton shapes keep their values.
-        people = doc.xpath("//bibdata/contributor/person/name").filter_map do |n|
-          ini = n.at("./initial | ./initials")
-          next unless ini && !ini.text.to_s.strip.empty?
-
-          {
-            "completename" => n.at("./completename")&.text.to_s.strip,
-            "forename" => n.xpath("./forename").map { |f| f.text.to_s.strip }
-              .join(" "),
-            "surname" => n.at("./surname")&.text.to_s.strip,
-            "initials" => ini.text.to_s.strip,
-          }
-        end
-        vals["person_initials"] = people unless people.empty?
-        bare_keywords = doc.xpath("//bibdata/keyword[not(vocab) and " \
-                                  "not(taxon) and not(vocabid)]")
-          .map { |n| n.text.to_s.strip }.reject(&:empty?)
-        vals["bare_keywords"] = bare_keywords unless bare_keywords.empty?
-        root.define_singleton_method(:recovered_rfc_attributes) { vals }
-
-        # per-element ghosts (#299, #301): the IETF converter emits
-        # @numbered (the model maps only @unnumbered) and @removeInRFC
-        # (unmapped), and bibitem@hidden is unmapped outright; collect
-        # them per element id/anchor for the section and reference
-        # transformers
+# per-element ghosts (#299, #301): the IETF converter emits
+# @numbered (the model maps only @unnumbered) and @removeInRFC
+# (unmapped), and bibitem@hidden is unmapped outright; collect
+# them per element id/anchor for the section and reference
+# transformers.
+def self.recover_section_attrs(root, stripped_xml)
+  doc = Moxml.parse(stripped_xml, strict: false)
         secs = {}
         doc.xpath("//*[@numbered] | //*[@removeInRFC] | " \
                   "//bibitem[@hidden]").each do |n|

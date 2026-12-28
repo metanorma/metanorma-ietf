@@ -32,6 +32,14 @@
 <abbreviation>IETF</abbreviation>
 </organization>
 </contributor>
+<contributor>
+<role type="author"><description>committee</description></role>
+<organization>
+<name>Internet Engineering Task Force</name>
+<subdivision type="workgroup"><name>Network Working Group</name></subdivision>
+<abbreviation>IETF</abbreviation>
+</organization>
+</contributor>
 <version>
 <revision-date>1990-04-01</revision-date>
 </version>
@@ -255,9 +263,6 @@
 </series>
 <ext>
 <doctype>rfc</doctype>
-<editorialgroup>
-<workgroup>Network Working Group</workgroup>
-</editorialgroup>
 <area>Internet</area>
 <ipr>trust200902</ipr>
 <consensus>true</consensus>

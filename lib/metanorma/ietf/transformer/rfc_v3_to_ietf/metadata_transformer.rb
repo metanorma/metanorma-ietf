@@ -154,6 +154,7 @@ module Metanorma
             if rfc.consensus && !rfc.consensus.to_s.empty?
               ext.consensus = rfc.consensus
             end
+            set_ext_attributes(ext)
 
             front = rfc.front
             if front
@@ -197,6 +198,27 @@ module Metanorma
           def set_contributors(bibdata)
             contributors = build_contributors_from_front(rfc.front)
             bibdata.contributor = contributors unless contributors.empty?
+          end
+
+          # The v3 root-attribute channel (F5) lives on the Relaton IETF
+          # ext model; carry the root attributes into their Relaton
+          # fields so the forward leg emits them.
+          EXT_ROOT_ATTRS = {
+            toc_include: :toc_include,
+            toc_depth: :toc_depth,
+            sym_refs: :sym_refs,
+            sort_refs: :sort_refs,
+            index_include: :index_include,
+            ipr_extract: :ipr_extract,
+          }.freeze
+
+          def set_ext_attributes(ext)
+            EXT_ROOT_ATTRS.each do |rfc_attr, ext_attr|
+              value = rfc.public_send(rfc_attr)
+              next if value.nil? || value.to_s.empty?
+
+              ext.public_send(:"#{ext_attr}=", value.to_s)
+            end
           end
 
           # The workgroup is carried as an organization subdivision of type

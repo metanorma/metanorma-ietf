@@ -40,7 +40,7 @@ RSpec.describe "IETF front matter (#298)" do
       <contributor><role type="author"/>
       <organization><name>IETF Tools Team</name>
       <address><formattedAddress>1 Main Street<br/>Springfield</formattedAddress></address>
-      <contact><phone>555-0100</phone><email>tools@example.org</email></contact>
+      <phone>555-0100</phone><email>tools@example.org</email>
       </organization></contributor>
     B
     out = strip_guid(feature_convert(input))
@@ -62,22 +62,22 @@ RSpec.describe "IETF front matter (#298)" do
     expect(out).to include('<seriesInfo name="BCP" value="14"/>')
   end
 
-  it "prefers authored initials over forename-derived" do
+  it "prefers authored formatted initials over forename-derived" do
     input = hdr_with(bibdata_insert: <<~B) + BODY
       <contributor><role type="author"/>
       <person><name>
-      <forename>Barney</forename><initials>B. X.</initials><surname>Rubble</surname>
+      <forename>Barney</forename><formatted-initials>B. X.</formatted-initials><surname>Rubble</surname>
       </name></person></contributor>
     B
     out = strip_guid(feature_convert(input))
     expect(out).to match(/<author[^>]* initials="B\. X\."/)
   end
 
-  it "prefers the authored singular initial element" do
+  it "uses the forename's authored initial attribute" do
     input = hdr_with(bibdata_insert: <<~B) + BODY
       <contributor><role type="author"/>
       <person><name>
-      <forename>Barney</forename><initial>B. X.</initial><surname>Rubble</surname>
+      <forename initial="B. X.">Barney</forename><surname>Rubble</surname>
       </name></person></contributor>
     B
     out = strip_guid(feature_convert(input))
