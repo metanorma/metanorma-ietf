@@ -3,6 +3,9 @@ source "https://rubygems.org"
 gemspec
 
 gem "canon"
+# Spec/rake-only: the spec suite and the idnits3 Rakefile task read XML with
+# Nokogiri; lib/ runs on Moxml.
+gem "nokogiri"
 gem "rake"
 gem "rspec"
 gem "rubocop"
