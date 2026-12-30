@@ -47,7 +47,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency "leptris", "~> 1.10.1"
   spec.add_dependency "lutaml", "~> 0.12.48", "!= 0.8.215"
   spec.add_dependency "metanorma-ietf-data"
-  spec.add_dependency "nokogiri"
   spec.add_dependency "plurimath"
   spec.add_dependency "relaton", "~> 3.1.30"
   spec.add_dependency "rfcxml"
