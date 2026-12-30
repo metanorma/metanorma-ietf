@@ -10,8 +10,8 @@ require "spec_helper"
 # "RFC XML: ..." warnings. Mappings: the "aborts if content error"
 # pair maps to content errors present/absent (moving the output to
 # .err and halting is the caller's concern); schema validation uses
-# libxml RELAX NG in place of the released Jing, whose messages do
-# not name the missing element.
+# the Moxml RELAX NG facade (leptris engine) in place of the released
+# Jing.
 VALIDATE_FRONT = <<~FRONT.freeze
   <front>
   <title abbrev="Hand Grenade of Antioch">The Holy Hand Grenade of Antioch</title>
@@ -41,9 +41,8 @@ RSpec.describe "IETF RFC XML validation (WS3)" do
   end
 
   it "validates document against the RFC XML schema" do
-    # the released path ran Jing, whose message named the missing
-    # element ('element "rfc" incomplete; missing required element
-    # "middle"'); libxml reports the incompleteness without naming it
+    # leptris names the missing element ('element "rfc" incomplete;
+    # missing required element "middle"'), like the released Jing did
     input = <<~INPUT
       <rfc xmlns:xi="http://www.w3.org/2001/XInclude" docName="draft-camelot-holy-grenade-01" category="info" sortRefs="true" tocInclude="true" submissionType="independent" xml:lang="en" version="3">
       #{VALIDATE_FRONT}
@@ -52,7 +51,8 @@ RSpec.describe "IETF RFC XML validation (WS3)" do
     errors = validator.schema_validate(input)
     expect(errors).not_to be_empty
     expect(errors.join("\n")).to match(/\ALine \d+/)
-    expect(errors.join("\n")).to match(/Expecting an element/)
+    expect(errors.join("\n"))
+      .to match(/missing required element "middle"/)
   end
 
   it "reports content errors (the released path aborted on them)" do

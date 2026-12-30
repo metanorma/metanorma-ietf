@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "isodoc"
+require "moxml"
 require_relative "i18n"
 require_relative "xref"
 
@@ -69,7 +70,7 @@ module IsoDoc
       # rendered <related> (pre-existing gap, kept deliberately).
       def concept1(node)
         if (err = node.at(ns("./errormsg")))
-          strong = Nokogiri::XML::Node.new("strong", node.document)
+          strong = node.document.create_element("strong")
           strong.namespace = node.namespace
           err.children.each { |c| strong << c }
           node.replace(strong)
