@@ -5,6 +5,7 @@ require "metanorma-standoc"
 
 require "rfcxml"
 require "htmlentities"
+require "moxml"
 
 module Metanorma
   module Ietf
@@ -82,7 +83,7 @@ module Metanorma
       # mixed-content text raw). Escapes every "&" that does not
       # already start a predefined XML entity or a character
       # reference, leaving CDATA sections untouched. Must run before
-      # u_cleanup, whose Nokogiri parse chokes on the bare entities.
+      # u_cleanup, whose XML parse chokes on the bare entities.
       def self.escape_bare_ampersands(xml)
         xml.split(/(<!\[CDATA\[.*?\]\]>)/m).map do |part|
           next part if part.start_with?("<![CDATA[")
@@ -100,7 +101,7 @@ module Metanorma
       # renders as "x (NAME, U+XXXX)"; the released path wraps
       # U+0080..U+FFFF in the same text-run parents (N11).
       def self.u_cleanup(xml)
-        doc = Nokogiri::XML(xml)
+        doc = Moxml.parse(xml, strict: false)
         coder = HTMLEntities.new
         doc.traverse do |n|
           n.text? or next
@@ -109,7 +110,7 @@ module Metanorma
           n.replace(coder.encode(n.text, :basic)
             .gsub(/[\u0080-\uffff]/, "<u>\\0</u>"))
         end
-        doc.to_xml(encoding: "utf-8")
+        doc.to_xml(encoding: "utf-8", expand_empty: false)
       end
 
       # Semantic XML → presentation XML via the shared converter
@@ -148,7 +149,7 @@ module Metanorma
       # interleaving straight from the authored XML: for every dd, the
       # ordered ids of its child elements.
       def self.dd_child_order_index(semantic_xml)
-        doc = Nokogiri::XML(semantic_xml)
+        doc = Moxml.parse(semantic_xml, strict: false)
         index = {}
         doc.xpath("//*[local-name() = 'dd']").each do |dd|
           did = dd["id"]
@@ -166,7 +167,7 @@ module Metanorma
       # recover each row's cell-tag sequence keyed by the table id and
       # the section (thead/tbody/tfoot), in source order.
       def self.row_order_index(semantic_xml)
-        doc = Nokogiri::XML(semantic_xml)
+        doc = Moxml.parse(semantic_xml, strict: false)
         index = {}
         doc.xpath("//*[local-name() = 'table']").each do |table|
           tid = table["id"]
@@ -194,9 +195,10 @@ module Metanorma
       end
 
       def self.recover_formattedrefs(root, semantic_xml)
-        doc = Nokogiri::XML(
+        doc = Moxml.parse(
           semantic_xml.gsub(%r{\sxmlns="https?://www\.metanorma\.org/ns/[^"]*"},
                             ""),
+          strict: false,
         )
         frs = {}
         doc.xpath("//bibitem/formattedref").each do |fr|
@@ -222,8 +224,7 @@ module Metanorma
       # the PRE-presentation semantic document for the section
       # transformer to render (title + contributor names).
       def self.recover_loose_bibitems(root, semantic_xml)
-        require "nokogiri"
-        doc = Nokogiri::XML(semantic_xml) { |c| c.noblanks }
+        doc = Moxml.parse(semantic_xml, strict: false, noblanks: true)
         loose = {}
         loose_bibitem_xpath =
           '//*[local-name()="bibitem" and not(ancestor::*' \
@@ -277,7 +278,7 @@ module Metanorma
       # from the raw XML as a side-channel on the root object;
       # self-retiring — remove once the model maps them.
       def self.recover_rfc_attributes(root, stripped_xml)
-        doc = Nokogiri::XML(stripped_xml)
+        doc = Moxml.parse(stripped_xml, strict: false)
         vals = {}
         %w[symRefs tocInclude sortRefs showOnFrontPage tocDepth
            indexInclude iprExtract].each do |k|

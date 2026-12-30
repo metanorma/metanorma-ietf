@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "moxml"
+
 module Metanorma
   module Ietf
     module Transformer
@@ -170,7 +172,7 @@ module Metanorma
                    end
             raw = srcs[to_ncname(bib_id)] || srcs[to_ncname(section.anchor)]
             if raw
-              node = Nokogiri::XML(raw)&.root
+              node = Moxml.parse(raw, strict: false)&.root
               contributors = node&.xpath("./*[local-name()=\"contributor\"]")
               people = node ? contributors.filter_map do |c|
                 pn = c.at_xpath(

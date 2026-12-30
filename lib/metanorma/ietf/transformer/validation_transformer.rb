@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
-require "nokogiri"
+require "moxml"
+require "tmpdir"
+require "fileutils"
+require "pathname"
 
 module Metanorma
   module Ietf
@@ -9,10 +12,10 @@ module Metanorma
       # messages are a transplant of the released path's
       # IsoDoc::Ietf::RfcConvert validation.rb (RFC 7991 section
       # references retained), so downstream consumers see the same
-      # warnings; schema validation uses libxml RELAX NG in place of
-      # the released Jing (no Java dependency) — same v3.rng, less
-      # specific messages. Callers prefix each returned string with
-      # "RFC XML: " when warning.
+      # warnings; schema validation uses the Moxml RELAX NG facade
+      # (leptris engine) in place of the released Jing (no Java
+      # dependency) — same v3.rng, less specific messages. Callers
+      # prefix each returned string with "RFC XML: " when warning.
       module ValidationTransformer
         SCHEMA_PATH = File.join(File.dirname(__FILE__), "..", "schema",
                                 "v3.rng")
@@ -22,19 +25,69 @@ module Metanorma
         end
 
         def schema_validate(xml_string)
-          # the IO form keeps the schema's path, so its relative
-          # include (SVG-1.2-RFC.rng) resolves; the string form fails
-          schema = File.open(SCHEMA_PATH) { |f| Nokogiri::XML::RelaxNG(f) }
-          doc = Nokogiri::XML(xml_string)
-          schema.validate(doc).map do |error|
-            "Line #{format('%06d', error.line)}: #{error.message}"
+          # v3.rng <include>s SVG-1.2-RFC.rng by relative href; stage
+          # the schema and its include closure through Ruby IO into a
+          # real directory so the native file layer resolves it (same
+          # pattern as Standoc's Validate::Schema#compiled_schema_rng)
+          schema = compiled_schema_rng(SCHEMA_PATH)
+          doc = Moxml.parse(xml_string, strict: false)
+          schema.validate_errors(doc).map do |error|
+            "Line #{format('%06d', error[:line].to_i)}: #{error[:message]}"
           end
         rescue StandardError => e
           ["Schema validation failed: #{e.message}"]
         end
 
+        def compiled_schema_rng(schema_path)
+          expanded = File.expand_path(schema_path)
+          Dir.mktmpdir(["metanorma_ietf_rng"]) do |dir|
+            staged = stage_schema_closure(expanded, dir)
+            Moxml.new.relaxng_file(staged)
+          end
+        end
+
+        def stage_schema_closure(schema_path, dir)
+          top_dir = File.dirname(schema_path)
+          staged = File.join(dir, File.basename(schema_path))
+          FileUtils.mkdir_p(File.dirname(staged))
+          FileUtils.cp(schema_path, staged)
+          copy_include_closure(schema_path, top_dir, dir)
+          staged
+        end
+
+        def copy_include_closure(source, top_dir, dir)
+          pending = [source]
+          visited = []
+          until pending.empty?
+            src = pending.pop
+            next if visited.include?(src)
+
+            visited << src
+            include_hrefs(src).each do |href|
+              next if href.start_with?("http:", "https:", "file:", "/")
+
+              target = File.expand_path(href, File.dirname(src))
+              next unless File.file?(target)
+
+              stage_include_target(target, top_dir, dir)
+              pending << target
+            end
+          end
+        end
+
+        def stage_include_target(target, top_dir, dir)
+          rel = Pathname.new(target).relative_path_from(Pathname.new(top_dir))
+          staged = File.join(dir, rel.to_s)
+          FileUtils.mkdir_p(File.dirname(staged))
+          FileUtils.cp(target, staged) unless File.exist?(staged)
+        end
+
+        def include_hrefs(path)
+          File.read(path).scan(/href="([^"]+)"/).flatten
+        end
+
         def content_validate(xml_string)
-          xml = Nokogiri::XML(xml_string)
+          xml = Moxml.parse(xml_string, strict: false)
           errors = []
           errors += numbered_sections_check(xml)
           errors += toc_sections_check(xml)
@@ -129,6 +182,7 @@ module Metanorma
 
         def xref_format_check(x, t)
           ret = []
+          xref_xml = x.to_xml(expand_empty: false)
           if x["format"] == "title" && t.name == "reference"
             t.at("./front/title") or
               ret << "reference #{t['anchor']} has been referenced by " \
@@ -138,7 +192,7 @@ module Metanorma
           if x["format"] == "counter" && !%w(section table figure li
                                              reference references t
                                              dt).include?(t.name)
-            ret << "#{x.to_xml} with format=counter is only allowed for " \
+            ret << "#{xref_xml} with format=counter is only allowed for " \
                    "clauses, tables, figures, list entries, definition " \
                    "terms, paragraphs, bibliographies, and bibliographic " \
                    "entries"
@@ -146,16 +200,16 @@ module Metanorma
           if x["format"] == "counter" && t.name == "reference" &&
               !x["section"]
             ret << "reference #{t['anchor']} has been referenced by xref " \
-                   "#{x.to_xml} with format=counter, which requires a " \
+                   "#{xref_xml} with format=counter, which requires a " \
                    "section attribute"
           end
           if x["format"] == "counter" && t.name == "li" &&
               t.parent.name != "ol"
-            ret << "#{x.to_xml} with format=counter refers to an " \
+            ret << "#{xref_xml} with format=counter refers to an " \
                    "unnumbered list entry"
           end
           if x["format"] == "title" && %w(u author contact).include?(t.name)
-            ret << "#{x.to_xml} with format=title cannot reference a " \
+            ret << "#{xref_xml} with format=title cannot reference a " \
                    "<#{t.name}> element"
           end
           ret
@@ -163,27 +217,28 @@ module Metanorma
 
         def xref_section_check(x, t)
           ret = []
+          xref_xml = x.to_xml(expand_empty: false)
           if x["relative"] && !x["section"]
-            ret << "#{x.to_xml} with relative attribute requires a " \
+            ret << "#{xref_xml} with relative attribute requires a " \
                    "section attribute"
           end
           if x["section"] && t.name != "reference"
-            ret << "#{x.to_xml} has a section attribute, but " \
+            ret << "#{xref_xml} has a section attribute, but " \
                    "#{x['target']} points to a #{t.name}"
           end
           if x["relative"] && t.name != "reference"
-            ret << "#{x.to_xml} has a relative attribute, but " \
+            ret << "#{xref_xml} has a relative attribute, but " \
                    "#{x['target']} points to a #{t.name}"
           end
           rfc_series = t.at(".//seriesInfo[@name = 'RFC' or " \
                             "@name = 'Internet-Draft']")
           if !x["relative"] && x["section"] && !rfc_series
-            ret << "#{x.to_xml} must use a relative attribute, since it " \
+            ret << "#{xref_xml} must use a relative attribute, since it " \
                    "does not point to a RFC or Internet-Draft reference"
           end
           if x["relative"] && !(rfc_series || t["target"])
             ret << "need an explicit target= URL attribute in the " \
-                   "reference pointed to by #{x.to_xml}"
+                   "reference pointed to by #{xref_xml}"
           end
           ret
         end
