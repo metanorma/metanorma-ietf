@@ -11,7 +11,7 @@ module Metanorma
       def initialize # rubocop:disable Lint/MissingSuper
         @short = :ietf
         @input_format = :asciidoc
-        @asciidoctor_backend = :ietf
+        @converter_backend = :ietf
       end
 
       def output_formats
