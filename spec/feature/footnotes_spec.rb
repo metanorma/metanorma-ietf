@@ -1,7 +1,7 @@
 require "spec_helper"
 require "fileutils"
 
-RSpec.describe IsoDoc do
+RSpec.describe Metanorma::Presentation do
   it "processes IsoXML footnotes" do
     input = <<~INPUT
           <metanorma xmlns="https://www.metanorma.org/ns/standoc">
