@@ -12,7 +12,7 @@ RSpec.describe Metanorma::Ietf::Processor do
 
   it "registers output formats against metanorma" do
     output = <<~OUTPUT
-      [[:html, "html"], [:pdf, "pdf"], [:rfc, "rfc.xml"], [:rxl, "rxl"], [:txt, "txt"], [:xml, "xml"]]
+      [[:html, "html"], [:pdf, "pdf"], [:presentation, "presentation.xml"], [:rfc, "rfc.xml"], [:rxl, "rxl"], [:txt, "txt"], [:xml, "xml"]]
     OUTPUT
     expect(processor.output_formats.sort.to_s).to eq output.strip
   end
