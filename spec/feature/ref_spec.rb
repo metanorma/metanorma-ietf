@@ -16,8 +16,8 @@ require "spec_helper"
 RSpec.describe "IETF references rendering (WS3)" do
   it "processes IsoXML bibliographies" do
     # Deviations from the old expectation, adjudicated (see file
-    # header + qa-plan): the two loose <note>s after ISSN are
-    # parse-ghosted (0.2.9 ledger) so ISSN loses its annotations;
+    # header + qa-plan): the two loose <note>s after ISSN carry over
+    # as ISSN's annotations (flattened to their paragraph text);
     # <formatted-initials> is unmapped (FullName reads <initial>
     # only — 0.2.9 ledger) so Citizen/Third lose initials; the
     # ISO16634 bibitem-borne note renders as an annotation (the
@@ -424,6 +424,7 @@ RSpec.describe "IETF references rendering (WS3)" do
                   <organization abbrev="ISSN" ascii="International SSN">International SSN</organization>
                 </author>
               </front>
+              <annotation>This is an annotation of document ISSN. This is another annotation of document ISSN.</annotation>
               <refcontent>ISSN</refcontent>
             </reference>
             <reference anchor="ISO3696">
@@ -705,6 +706,7 @@ RSpec.describe "IETF references rendering (WS3)" do
                   <organization abbrev="ISSN" ascii="International SSN">International SSN</organization>
                 </author>
               </front>
+              <annotation>This is an annotation of document ISSN. This is another annotation of document ISSN.</annotation>
               <refcontent>ISSN</refcontent>
             </reference>
             <reference anchor="ISO3696">

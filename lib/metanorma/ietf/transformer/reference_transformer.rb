@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "cgi"
+require "relaton/bib"
 
 module Metanorma
   module Ietf
@@ -389,7 +390,7 @@ module Metanorma
           # current stack — the pre-presentation capture is.
           title_text = recovered_formattedref_for(bibitem)
           title_text = nil if title_text&.strip&.empty?
-          formatted = bibitem.formatted_ref
+          formatted = bibitem.formattedref
           title_text ||= formatted ? mixed_text(formatted) : nil
           title_text = nil if title_text&.strip&.empty?
           # No formattedref either: fall back to the authoritative
@@ -478,7 +479,7 @@ module Metanorma
         # bibliographic metadata, not citation targets — the old path
         # emits no target for ISO712/ref11)
         def extract_bibitem_target(bibitem)
-          uris = to_array(bibitem.link)
+          uris = to_array(bibitem.source)
 
           # the released path accepted src OR HTML-typed uris (#301)
           src = uris.find { |u| u.type == "src" } ||
@@ -676,7 +677,7 @@ module Metanorma
             !ls_text(t).to_s.strip.empty?
           end
 
-          fr = bibitem.formatted_ref
+          fr = bibitem.formattedref
           fr && !ls_text(fr).to_s.strip.empty?
         end
 
@@ -778,14 +779,29 @@ module Metanorma
         def extract_bibitem_annotation(bibitem)
           return nil unless bibitem
 
-          notes = bibitem.note
-          return nil unless notes
-
-          notes = [notes] unless notes.is_a?(Array)
-          texts = notes.map { |n| ls_text(n) }.compact.reject(&:empty?)
+          texts = to_array(bibitem.note).filter_map { |n| annotation_text(n) }
           return nil if texts.empty?
 
           texts.join(" ")
+        end
+
+        # A Relaton Note stores its content as sanitized markup (a
+        # block-bearing note wraps its paragraphs in <p>); read the
+        # inline-content view and flatten it to the text runs.
+        def annotation_text(note)
+          text = if note.is_a?(Relaton::Bib::Note)
+                   inline_nodes_text(note.inline_content.nodes)
+                 else
+                   ls_text(note)
+                 end
+          text = text.to_s.strip
+          text.empty? ? nil : text
+        end
+
+        def inline_nodes_text(nodes)
+          nodes.map do |node|
+            node.is_a?(String) ? node : inline_nodes_text(node.inline_content.nodes)
+          end.join
         end
 
         def u_content(typed_uri)
@@ -797,7 +813,7 @@ module Metanorma
 
         def id_content(doc_id)
           return nil unless doc_id
-          return doc_id.id if doc_id.id
+          return doc_id.content if doc_id.content
 
           ls_text(doc_id)
         end

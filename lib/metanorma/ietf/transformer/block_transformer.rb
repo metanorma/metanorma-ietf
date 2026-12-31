@@ -895,10 +895,10 @@ module Metanorma
 
           elem = coll[idx]
           iref = Rfcxml::V3::Iref.new
-          iref.item = elem.primary if elem.primary && !elem.primary.to_s.empty?
-          if elem.secondary && !elem.secondary.to_s.empty?
-            iref.subitem = elem.secondary
-          end
+          item = mixed_text(elem.primary).to_s.strip
+          iref.item = item unless item.empty?
+          sub = mixed_text(elem.secondary).to_s.strip
+          iref.subitem = sub unless sub.empty?
           iref
         end
 
