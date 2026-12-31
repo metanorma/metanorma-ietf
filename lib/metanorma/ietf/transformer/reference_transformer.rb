@@ -559,7 +559,7 @@ module Metanorma
           return nil unless pub
 
           date = Rfcxml::V3::Date.new
-          on = pub.on
+          on = pub.respond_to?(:at) ? pub.at : pub.on
           from = pub.respond_to?(:from) ? pub.from : nil
           if on
             on_str = date_value_to_str(on, bibitem)
@@ -568,7 +568,7 @@ module Metanorma
             # a from/to range renders its start year, as the released
             # path does (WS3 ref: <from>2013</from><to>2014</to> →
             # year="2013")
-            parse_date_into(date, ls_text(from).to_s)
+            parse_date_into(date, date_value_to_str(from, bibitem))
           elsif pub.text && !pub.text.empty?
             parse_date_into(date, pub.text)
           end
@@ -581,12 +581,11 @@ module Metanorma
 
         def date_value_to_str(val, _bibitem = nil)
           return val if val.is_a?(String)
+          return val.to_s if val.is_a?(Relaton::Bib::StringDate::Value)
+          return val.content.to_s if val.content
+          return val.text.to_s if val.text
 
-          if val.content
-            val.content.to_s
-          elsif val.text
-            val.text.to_s
-          elsif val.is_a?(Date) || val.is_a?(Time)
+          if val.is_a?(Date) || val.is_a?(Time)
             val.strftime("%Y-%m-%d")
           else
             val.to_s
