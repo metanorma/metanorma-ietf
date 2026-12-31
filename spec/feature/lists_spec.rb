@@ -173,9 +173,8 @@ RSpec.describe "IETF list rendering (WS3)" do
   end
 
   it "processes definition lists" do
-    # MODEL GAP (0.2.9 ledger): the AsciiMath stem in the second <dt>
-    # parses empty (<stem type="AsciiMath"/>), so the dt renders
-    # empty; re-test on 0.4.x. The dl-attached <note> renders as an
+    # The model parses the AsciiMath stem in the second <dt>, so the dt
+    # renders the stem text. The dl-attached <note> renders as an
     # unnumbered NOTE paragraph after the list — an <aside> is not
     # admissible in <abstract> ((dl|ol|t|ul)+), and notes are
     # unnumbered by the #233 concession.
@@ -217,7 +216,7 @@ RSpec.describe "IETF list rendering (WS3)" do
               <dd anchor="B">
                 <t anchor="_05d81174-3a41-44af-94d8-c78b8d2e175d">mass fraction of gelatinized kernels, expressed in per cent</t>
               </dd>
-              <dt/>
+              <dt>$$ w $$</dt>
               <dd>
                 <t>??</t>
               </dd>
