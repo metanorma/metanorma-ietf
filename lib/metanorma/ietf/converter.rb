@@ -1,16 +1,10 @@
-require "asciidoctor"
 require "metanorma-standoc"
 require_relative "front"
 require_relative "blocks"
-require_relative "macros"
 
 module Metanorma
   module Ietf
     class Converter < ::Metanorma::Standoc::Converter
-      Asciidoctor::Extensions.register do
-        inline_macro Metanorma::Ietf::InlineCrefMacro
-      end
-
       XML_ROOT_TAG = "ietf-standard".freeze
       XML_NAMESPACE = "https://www.metanorma.org/ns/ietf".freeze
 

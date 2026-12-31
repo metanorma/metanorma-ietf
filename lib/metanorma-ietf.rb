@@ -1,4 +1,3 @@
-require "asciidoctor" unless defined? Asciidoctor::Converter
 require "metanorma-core"
 require "metanorma-standoc"
 require "vectory"
