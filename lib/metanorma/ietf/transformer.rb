@@ -40,7 +40,7 @@ module Metanorma
 
       # Forward: Metanorma XML → RFC XML v3. The pipeline's first stage
       # is the genuine shared presentation converter (architecture B,
-      # #233): Semantic XML → IsoDoc::Ietf::PresentationXMLConvert →
+      # #233): Semantic XML → Metanorma::Ietf::Presentation::XMLConvert →
       # from_xml → transform. ON by default; presentation: false skips
       # it (input already presented, or presentation-free debugging).
       # Reverse-produced MN XML re-presents like any other semantic
@@ -116,8 +116,8 @@ module Metanorma
       # Semantic XML → presentation XML via the shared converter
       # (lazy-required: the reverse path does not need isodoc)
       def self.presentation(xml_string, options = {})
-        require "isodoc/ietf/presentation_xml_convert"
-        IsoDoc::Ietf::PresentationXMLConvert
+        require "metanorma/ietf/presentation/presentation_xml_convert"
+        Metanorma::Ietf::Presentation::XMLConvert
           .new(language: options[:language] || "en",
                script: options[:script] || "Latn")
           .convert("presentation", xml_string, true)

@@ -1,7 +1,7 @@
 require "spec_helper"
 
 # WS3 port of spec/isodoc/metadata_spec.rb: same inputs, the full
-# default pipeline in place of IsoDoc::Ietf::RfcConvert;
+# default pipeline in place of Metanorma::Ietf::Presentation::RfcConvert;
 # expectations regenerated (the old ones captured the released
 # path's DEBUG pre-cleanup output). See per-example comments for
 # the adjudications and 0.2.9 model-gap ledger entries.

@@ -1,8 +1,8 @@
 require "asciidoctor"
 require "metanorma-standoc"
-require_relative "./front"
-require_relative "./blocks"
-require_relative "./macros"
+require_relative "front"
+require_relative "blocks"
+require_relative "macros"
 
 module Metanorma
   module Ietf
@@ -170,4 +170,4 @@ module Metanorma
   end
 end
 
-require_relative "./log"
+require_relative "log"

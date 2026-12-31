@@ -1,14 +1,15 @@
 # frozen_string_literal: true
 
-require "isodoc"
+require "metanorma/presentation"
 require "moxml"
-require_relative "i18n"
+require_relative "../i18n"
 require_relative "xref"
 
-module IsoDoc
+module Metanorma
   module Ietf
+    module Presentation
     # The IETF presentation-XML stage: the genuine shared
-    # ::IsoDoc::PresentationXMLConvert, subclassed the same way every
+    # ::Metanorma::Presentation::XMLConvert, subclassed the same way every
     # other flavour subclasses it — nothing is ported, the shared
     # implementation runs. Pipeline position: Semantic XML → this →
     # Metanorma::IetfDocument::Root.from_xml → Transformer → RFC XML.
@@ -19,7 +20,11 @@ module IsoDoc
     # decision has no other carrier. Kills are made on evidence (the
     # WS1b overlap-test method), not a priori — they accumulate below
     # as no-op overrides with the evidence cited.
-    class PresentationXMLConvert < ::IsoDoc::PresentationXMLConvert
+    class XMLConvert < ::Metanorma::Presentation::XMLConvert
+
+      def presentation_xml_converter
+        self.class.new(language: @lang, script: @script)
+      end
       def i18n_init(lang, script, locale, i18nyaml = nil)
         @i18n = I18n.new(lang, script, locale: locale,
                                        i18nyaml: i18nyaml || @i18nyaml)
@@ -93,4 +98,5 @@ module IsoDoc
       end
     end
   end
+end
 end

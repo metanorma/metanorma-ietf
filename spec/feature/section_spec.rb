@@ -1,7 +1,7 @@
 require "spec_helper"
 
 # WS3 port of spec/isodoc/section_spec.rb: same inputs, the full
-# default pipeline in place of IsoDoc::Ietf::RfcConvert;
+# default pipeline in place of Metanorma::Ietf::Presentation::RfcConvert;
 # expectations regenerated (the old ones captured the released
 # path's DEBUG pre-cleanup output). Notable behaviours asserted:
 # introduction subsections (the model maps them as :subsection);
