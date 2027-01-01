@@ -37,6 +37,47 @@ RSpec.describe Metanorma::Ietf::Transformer do
         expect(labels).to eq(["FID", "base (reading)", "https://example.org"])
       end
 
+      it "keeps mixed content in preferred and admitted expression names" do
+        term = render_sections(term_section, presentation: presentation)
+          .at_xpath(".//section[@anchor='t1']")
+        expect(term.xpath("./name | ./t").map(&:text))
+          .to eq(["Foo I b (r)", "Adm I<1>", "Definition"])
+      end
+
+      def term_section
+        <<~XML
+          <terms id="g"><title>Glossary</title><term id="t1">
+          <preferred><expression><name>Foo <identifier>I</identifier> <ruby><ruby-pronunciation value="r"/>b</ruby></name></expression></preferred>
+          <admitted><expression><name>Adm <identifier>I</identifier><callout target="a">1</callout></name></expression></admitted>
+          <definition><verbal-definition><p>Definition</p></verbal-definition></definition>
+          </term></terms>
+        XML
+      end
+
+      it "publishes only the inserted text for plain and marked-up edits" do
+        paragraphs = render_sections(changes, presentation: presentation)
+          .xpath(".//t").map(&:text)
+        expect(paragraphs).to eq(Array.new(3, "Use SHA-256 now"))
+      end
+
+      def changes
+        <<~XML
+          <clause id="c"><title>Changes</title>
+          <p>Use <del><identifier>SHA-1</identifier></del><add><identifier>SHA-256</identifier></add> now</p>
+          <p>Use <del>SHA-1</del><add>SHA-256</add> now</p>
+          <p>Use <tt><del><identifier>SHA-1</identifier></del><add><identifier>SHA-256</identifier></add></tt> now</p>
+          <pre><del><identifier>SHA-1</identifier></del><add><identifier>SHA-256</identifier></add></pre>
+          <sourcecode><body><del>SHA-1</del><add>SHA-256</add></body></sourcecode>
+          </clause>
+        XML
+      end
+
+      it "omits deletions from literal and sourcecode listings" do
+        lines = render_sections(changes, presentation: presentation)
+          .xpath(".//artwork | .//sourcecode").map(&:text)
+        expect(lines).to eq(["SHA-256", "SHA-256"])
+      end
+
       def link_paragraph
         <<~XML
           <clause id="links"><title>Links</title>

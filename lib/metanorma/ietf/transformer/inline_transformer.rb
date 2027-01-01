@@ -4,11 +4,10 @@ module Metanorma
   module Ietf
     module Transformer
       module InlineTransformer
-        # These elements have visible content but no corresponding RFC
-        # inline element. Use the same spelling inside flattened labels,
-        # literal blocks and ordinary mixed content.
+        # Project these elements to their current text in flattened
+        # labels, literal blocks and ordinary mixed content alike.
         TEXT_INLINES = %w[identifier callout ruby label input textarea
-                          select].freeze
+                          select add del].freeze
 
         def text_inlines?(node)
           model_attr(node, :element_order)&.any? do |entry|
@@ -18,6 +17,9 @@ module Metanorma
 
         def inline_child_text(tag, child)
           case tag
+          # RFC v3 has no change marks. Keep additions through the
+          # regular descendant walk and omit the entire deleted subtree.
+          when "del" then nil
           when "callout" then "<#{ls_text(child)}>"
           when "ruby" then ruby_text(child)
           when "input", "textarea"

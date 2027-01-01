@@ -155,18 +155,14 @@ Metanorma::Document::Components::Inline::DisplayTextElement:
   ruby: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Document::Components::Inline::EmRawElement:
-  add: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  del: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   string: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   tab: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Document::Components::Inline::ErefElement:
-  add: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   custom_connective: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  del: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   locality: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   normative: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
@@ -258,9 +254,7 @@ Metanorma::Document::Components::Inline::FnElement:
   admonition: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Document::Components::Inline::LinkElement:
-  add: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  del: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   style: "OPEN (WS5b A3.4: released derived eref brackets= from link style=; wave batch 2)"
   tab: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
@@ -774,9 +768,7 @@ Metanorma::Document::Components::Inline::SmallCapElement:
   bookmark: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
 Metanorma::Document::Components::Inline::SpanElement:
-  add: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  del: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   style: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   tab: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
@@ -785,9 +777,7 @@ Metanorma::Document::Components::Inline::StemInlineElement:
   block: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
 
 Metanorma::Document::Components::Inline::StrongRawElement:
-  add: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  del: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   tab: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
@@ -795,9 +785,7 @@ Metanorma::Document::Components::Inline::TermrefElement:
   base: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Document::Components::Inline::TitleWithAnnotationElement:
-  add: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  del: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   tab: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
@@ -901,11 +889,9 @@ Metanorma::Document::Components::MultiParagraph::ReviewBlock:
 Metanorma::Document::Components::Paragraphs::ParagraphBlock:
   depth: "Presentation heading depth. RFC v3 expresses hierarchy by nesting sections, with no depth attribute on this block."
   deviation: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  add: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   alignment: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   bookmark: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   coverpage: "coverpage-only flag; RFC v3 has no cover page (parity with released leg)"
-  del: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   tab: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   type_attr: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
@@ -913,11 +899,9 @@ Metanorma::Document::Components::Paragraphs::ParagraphBlock:
 Metanorma::Document::Components::Paragraphs::ParagraphWithFootnote:
   depth: "Presentation heading depth. RFC v3 expresses hierarchy by nesting sections, with no depth attribute on this block."
   deviation: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  add: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   alignment: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   bookmark: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   coverpage: "coverpage-only flag; RFC v3 has no cover page (parity with released leg)"
-  del: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   footnotes: "OPEN metanorma-ietf#293: footnote family"
   tab: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
@@ -1788,9 +1772,7 @@ Metanorma::Standoc::Document::Sections::TermsSection:
 
 Metanorma::Standoc::Document::Terms::Designation:
   absent: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  add: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  del: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   field_of_application: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   geographic_area: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
@@ -1846,16 +1828,12 @@ Metanorma::Standoc::Document::Terms::TermExpression:
   usage: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Standoc::Document::Terms::TermNameElement:
-  add: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  del: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   tab: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Standoc::Document::Terms::TermSource:
-  add: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  del: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   tab: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
@@ -1900,7 +1878,13 @@ Metanorma::Document::Elements::Add:
   bookmark: "0.4.x model migration: attribute introduced on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Document::Elements::Del:
-  bookmark: "0.4.x model migration: attribute introduced on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
+  bookmark: "A deleted point anchor is not a target in the current RFC text."
+  callout: "RFC v3 has no deletion markup. A removed callout must not appear in the current text."
+  identifier: "RFC v3 has no deletion markup. A removed identifier must not appear in the current text."
+  input: "A field in deleted text has no current value to publish."
+  label: "A label in deleted text does not describe a current field."
+  ruby: "The annotation belongs to deleted text and has no current base."
+  textarea: "A field in deleted text has no current value to publish."
 
 Metanorma::Standoc::Document::Elements::FormInput:
   checked: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"

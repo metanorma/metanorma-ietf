@@ -177,7 +177,7 @@ module Metanorma
         }.freeze
 
         DROPPED_INLINE_TAGS = %w[smallcap strike underline keyword
-                                 add del tab semx fmt-stem fmt-fn-label
+                                 tab semx fmt-stem fmt-fn-label
                                  fmt-concept fmt-annotation-start
                                  fmt-annotation-end].freeze
 
@@ -191,13 +191,9 @@ module Metanorma
           simple = build_simple_inline(p_node, tag, idx)
           return simple if simple
 
-          if InlineTransformer::TEXT_INLINES.include?(tag) ||
-              %w[add del].include?(tag)
+          if InlineTransformer::TEXT_INLINES.include?(tag)
             child = to_array(p_node.public_send(tag))[idx]
-            return unless child
-            return if %w[add del].include?(tag) && !text_inlines?(child)
-
-            return inline_child_text(tag, child)
+            return child && inline_child_text(tag, child)
           end
 
           return build_dropped_inline(p_node, tag, idx) if
@@ -589,6 +585,7 @@ module Metanorma
             when String then node
             when body.class::Comment then "<!--#{node.text}-->"
             when inline::BrElement then "\n"
+            when Metanorma::Document::Elements::Del then ""
             when inline::SemxElement then semx_listing_text(body.class, node)
             when inline::FmtIdentifierElement
               # Presentation pairs the semantic identifier with its
@@ -616,6 +613,8 @@ module Metanorma
           link = Metanorma::Document::Components::Inline::LinkElement
           parts = []
           semx.each_mixed_content do |child|
+            next if child.is_a?(Metanorma::Document::Elements::Del)
+
             text = body_class.listing_part(child)
             text = child.target.to_s if child.is_a?(link) && text.strip.empty?
             parts << text

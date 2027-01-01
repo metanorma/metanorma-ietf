@@ -219,8 +219,11 @@ module Metanorma
           if designation.class.method_defined?(:expression) &&
               designation.expression
             expr = designation.expression
-            # descendant text survives markup in designations (#292)
-            return flatten_inline_text(expr.name || expr)
+            # Each name has its own mixed-content order. Joining the
+            # collection's text runs first loses the intervening markup.
+            return to_array(expr.name || expr).map do |name|
+              flatten_inline_text(name)
+            end.join
           end
 
           # Older presentation XML carries the designation inline.
