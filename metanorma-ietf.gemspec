@@ -37,7 +37,6 @@ Gem::Specification.new do |spec|
   spec.require_paths = ["lib"]
   spec.required_ruby_version = Gem::Requirement.new(">= 3.3.0")
 
-  spec.add_dependency "asciidoctor"
   spec.add_dependency "base64"
   spec.add_dependency "htmlentities"
   spec.add_dependency "metanorma", "~> 3.6.0"
@@ -50,7 +49,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency "plurimath"
   spec.add_dependency "relaton", "~> 3.1.30"
   spec.add_dependency "rfcxml"
-  spec.add_dependency "vectory"
 
   spec.metadata["rubygems_mfa_required"] = "true"
 end

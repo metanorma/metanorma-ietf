@@ -58,7 +58,8 @@ module Metanorma
 
           render_liquid("_rfc_cover.html.liquid", {
                           "stream" => "Internet Engineering Task Force (IETF)",
-                          "category" => cover_doctype_value(bibdata).to_s,
+                          "category" =>
+                            cover_date_text(cover_doctype_value(bibdata)).to_s,
                           "date" => rfc_date(bibdata).to_s,
                           "docid" => rfc_docid(bibdata).to_s,
                           "title" => extract_display_title(bibdata).to_s,
@@ -69,31 +70,53 @@ module Metanorma
         private
 
         def rfc_docid(bibdata)
-          ids = safe_attr(bibdata, :docidentifier)
-          return "" unless ids.respond_to?(:each)
-
+          ids = to_array(bibdata.docidentifier).compact
           primary = ids.find { |id| id.type.to_s.casecmp("rfc").zero? } ||
-                    ids.first
-          primary&.id.to_s
+            ids.first
+          primary&.content.to_s
         end
 
         def rfc_date(bibdata)
-          date = bibdata.respond_to?(:date) ? bibdata.date : nil
-          date.respond_to?(:on) ? date.on.to_s : ""
+          dates = to_array(bibdata.date).compact
+          date = dates.find do |d|
+            %w[published circulated].include?(d.type.to_s)
+          end || dates.first
+          return "" unless date
+
+          raw = date.at || date.from || date.text
+          raw.to_s
         end
 
         def rfc_authors(bibdata)
-          contributors = safe_attr(bibdata, :contributor)
-          return [] unless contributors.respond_to?(:map)
-
-          contributors.filter_map do |c|
-            if c.respond_to?(:person) &&
-                c.person&.name&.respond_to?(:completename)
-              c.person.name.completename.to_s
-            elsif c.respond_to?(:organization) && c.organization&.name
-              c.organization.name.to_s
+          to_array(bibdata.contributor).filter_map do |c|
+            if (name = c.person&.name)
+              complete_name_text(name)
+            elsif c.organization&.name
+              org_name_text(c.organization.name)
             end
           end.reject(&:empty?)
+        end
+
+        def complete_name_text(name)
+          complete = name.completename&.content.to_s
+          return complete unless complete.empty?
+
+          forenames = to_array(name.forename).map { |f| f.content.to_s }
+          [*forenames, name.surname&.content.to_s]
+            .reject(&:empty?).join(" ")
+        end
+
+        def org_name_text(names)
+          to_array(names).filter_map do |n|
+            text = n.content.to_s
+            text unless text.empty?
+          end.first.to_s
+        end
+
+        def to_array(val)
+          return [] if val.nil?
+
+          val.is_a?(Array) ? val : [val]
         end
       end
     end

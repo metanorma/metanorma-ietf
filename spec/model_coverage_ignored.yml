@@ -1210,11 +1210,6 @@ Metanorma::Document::Relaton::MediumType:
   genre: "relaton metadata; no RFC v3 carrier (parity with released leg)"
   scale: "relaton metadata; no RFC v3 carrier (parity with released leg)"
 
-Metanorma::Document::Relaton::OrgSubdivision:
-  identifier: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  logo: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  subtype: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-
 Metanorma::Document::Relaton::Organization:
   identifier: "relaton metadata; no RFC v3 carrier (parity with released leg)"
   logo: "relaton metadata; no RFC v3 carrier (parity with released leg)"
@@ -1259,28 +1254,6 @@ Metanorma::Document::Relaton::ValidityType:
 Metanorma::Document::Relaton::VersionInfo:
   draft: "adjudicated DELIBERATE (WS5c row 10: bibdata version metadata deliberately dodged)"
   revision_date: "adjudicated DELIBERATE (WS5c row 10: bibdata version metadata deliberately dodged)"
-
-Metanorma::Ietf::Document::Metadata::IetfBibDataExtensionType:
-  flavor: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-
-Metanorma::Ietf::Document::Metadata::IetfBibliographicItem:
-  access_location: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  biblio_tag: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  classification: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  copyright: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  edition: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  extent: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  fetched: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  license: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  medium: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  place: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  price: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  suppress_identifier: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  type_attr: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  validity: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-
-Metanorma::Ietf::Document::Metadata::PiSettings:
-  tocinclude: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Ietf::Document::Root:
   boilerplate: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
@@ -1330,24 +1303,6 @@ Metanorma::Ietf::Document::Sections::IetfClauseSection:
 
 Metanorma::Ietf::Document::Sections::IetfSections:
   floating_title: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-
-Metanorma::IetfDocument::Metadata::IetfBibDataExtensionType:
-  flavor: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-
-Metanorma::IetfDocument::Metadata::IetfBibliographicItem:
-  access_location: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  biblio_tag: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  classification: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  copyright: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  edition: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  extent: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  fetched: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  license: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  medium: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  place: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  price: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  type_attr: "relaton metadata; no RFC v3 carrier (parity with released leg)"
-  validity: "relaton metadata; no RFC v3 carrier (parity with released leg)"
 
 Metanorma::IetfDocument::Root:
   boilerplate: "xml2rfc generates RFC boilerplate from ipr= (released leg: empty #boilerplate)"
@@ -1949,12 +1904,223 @@ Metanorma::Standoc::Document::Terms::TermSource:
   tab: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
+# 2026-12-28 pass: the Relaton IETF bibdata model (Root#bibdata is
+# Relaton::Ietf::Bibdata) — the Relaton attributes the transformer does
+# not read are adjudicated per class below.
 Relaton::Bib::LocalizedString:
   locale: "0.4.x model migration: relaton-bib locale tag surfaces on the localized string; the transformer renders content only (0.4.x re-adjudication pending)"
+
+Relaton::Bib::TypedLocalizedString:
+  locale: "0.4.x model migration: relaton-bib locale tag surfaces on the localized string; the transformer renders content only (0.4.x re-adjudication pending)"
+
+Relaton::Bib::LocalizedMarkedUpString:
+  locale: "0.4.x model migration: relaton-bib locale tag surfaces on the localized string; the transformer renders content only (0.4.x re-adjudication pending)"
+
+Relaton::Bib::Title:
+  locale: "0.4.x model migration: relaton-bib locale tag surfaces on the localized string; the transformer renders content only (0.4.x re-adjudication pending)"
+
+Relaton::Bib::Uri:
+  locale: "0.4.x model migration: relaton-bib locale tag surfaces on the localized string; the transformer renders content only (0.4.x re-adjudication pending)"
+
+Relaton::Bib::Docidentifier:
+  locale: "0.4.x model migration: relaton-bib locale tag surfaces on the localized string; the transformer renders content only (0.4.x re-adjudication pending)"
+
+Relaton::Bib::Abstract:
+  locale: "0.4.x model migration: relaton-bib locale tag surfaces on the localized string; the transformer renders content only (0.4.x re-adjudication pending)"
+
+Relaton::Bib::Formattedref:
+  locale: "0.4.x model migration: relaton-bib locale tag surfaces on the localized string; the transformer renders content only (0.4.x re-adjudication pending)"
+
+Relaton::Bib::Note:
+  locale: "0.4.x model migration: relaton-bib locale tag surfaces on the localized string; the transformer renders content only (0.4.x re-adjudication pending)"
+
+Relaton::Bib::FullNameType::Forename:
+  locale: "0.4.x model migration: relaton-bib locale tag surfaces on the localized string; the transformer renders content only (0.4.x re-adjudication pending)"
+
+Relaton::Bib::Contributor::Role:
+  description: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::Person:
+  credential: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  identifier: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::FullName:
+  addition: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  prefix: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  variant: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::FullNameType::Variant:
+  addition: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  prefix: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  variant: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::Affiliation:
+  description: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::Organization:
+  identifier: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  logo: "relaton metadata; no RFC v3 carrier (parity with released leg)"
 
 Relaton::Bib::Address:
   postcode: "relaton metadata; no RFC v3 carrier (parity with released leg)"
   state: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::Image:
+  longdesc: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  mimetype: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::Version:
+  draft: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  revision_date: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::Status:
+  iteration: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  stage: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  substage: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::Copyright:
+  owner: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::Series:
+  formattedref: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  partnumber: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  place: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  run: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::Medium:
+  carrier: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  form: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  genre: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  scale: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::Place:
+  formatted_place: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::Place::RegionType:
+  iso: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  recommended: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::Price:
+  currency: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::Extent:
+  locality: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  locality_stack: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::Validity:
+  begins: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  ends: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  revision: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::Keyword:
+  vocabid: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::StructuredIdentifier:
+  agency: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  amendment: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  corrigendum: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  edition: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  klass: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  partnumber: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  supplementnumber: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  supplementtype: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::LocalityStack:
+  locality: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::SourceLocalityStack:
+  source_locality: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::Relation:
+  description: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  locality: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  locality_stack: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  source_locality: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  source_locality_stack: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Ietf::Relation:
+  description: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  locality: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  locality_stack: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  source_locality: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  source_locality_stack: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Bib::ItemBase:
+  accesslocation: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  classification: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  copyright: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  depiction: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  edition: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  extent: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  formattedref: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  license: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  locale: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  medium: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  place: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  price: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  validity: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Ietf::ItemBase:
+  accesslocation: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  classification: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  copyright: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  depiction: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  edition: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  extent: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  formattedref: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  license: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  locale: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  medium: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  place: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  price: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  validity: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Ietf::Bibdata:
+  accesslocation: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  classification: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  copyright: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  depiction: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  edition: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  extent: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  fetched: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  formattedref: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  license: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  locale: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  medium: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  place: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  price: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  validity: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Ietf::Ext:
+  ics: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  structuredidentifier: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+  subdoctype: "relaton metadata; no RFC v3 carrier (parity with released leg)"
+
+Relaton::Ietf::ProcessingInstructions:
+  artworkdelimiter: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  artworklines: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  authorship: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  autobreaks: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  background: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  colonspace: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  docmapping: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  editing: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  emoticonic: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  inline: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  iprnotified: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  linefile: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  linkmailto: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  private: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  refparent: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  rfcedstyle: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  slides: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  text_list_symbols: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  tocappendix: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  tocindent: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  tocnarrow: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  tocompact: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  topblock: "legacy PI setting; the transformer reads the PI_ORDER keys only"
+  useobject: "legacy PI setting; the transformer reads the PI_ORDER keys only"
 
 # 2026-12-09 pass: relaton 3.1.31's subdivision unit-record vocabulary.
 # A unit reference links a subdivision to its unit record; the RFC v3
@@ -1966,6 +2132,12 @@ Metanorma::Document::Relaton::OrgSubdivision:
   identifier: "UNTRIAGED: subdivision identifier; no RFC v3 carrier (#407)"
   logo: "UNTRIAGED: subdivision logo; no RFC v3 carrier (#407)"
   subtype: "UNTRIAGED: subdivision subtype; no RFC v3 carrier (#407)"
+
+Relaton::Bib::Subdivision:
+  identifier: "UNTRIAGED: subdivision identifier; no RFC v3 carrier (#407)"
+  logo: "UNTRIAGED: subdivision logo; no RFC v3 carrier (#407)"
+  subtype: "UNTRIAGED: subdivision subtype; no RFC v3 carrier (#407)"
+  unit_ref: "UNTRIAGED: unit record link; no RFC v3 carrier (#407)"
 
 Relaton::Org::Unit::UnitRef:
   notation: "UNTRIAGED: unit record link; no RFC v3 carrier (#407)"

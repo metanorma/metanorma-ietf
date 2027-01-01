@@ -789,7 +789,7 @@ RSpec.describe "IETF block rendering (WS3)" do
           <section anchor="blockclause">
             <name>Blocks</name>
             <aside anchor="_70234f78-64e5-4dfc-8b6f-f3f037348b6a">
-              <t keepWithNext="true">CAUTION</t>
+              <t keepWithNext="true">Title</t>
               <t anchor="_e94663cc-2473-4ccc-9a72-983a74d989f2">Only use paddy or parboiled rice for the determination of husked rice yield.</t>
             </aside>
           </section>
@@ -802,9 +802,8 @@ RSpec.describe "IETF block rendering (WS3)" do
   end
 
   it "processes formulae" do
-    # MODEL GAP (0.2.9): AsciiMath stem text parses empty, so the
-    # formula body and the dt render empty; structure still asserted.
-    # Re-test on 0.4.x.
+    # The model parses the AsciiMath stem text: the formula body and
+    # the dt render the stem text (WS3 formula rendering).
     input = <<~INPUT
           <metanorma xmlns="https://www.metanorma.org/ns/standoc">
           <sections><clause id="blockclause"><title>Blocks</title>
@@ -845,15 +844,15 @@ RSpec.describe "IETF block rendering (WS3)" do
         <middle>
           <section anchor="blockclause">
             <name>Blocks</name>
-            <t anchor="_be9158af-7e93-4ee2-90c5-26d31c181934"/>
+            <t anchor="_be9158af-7e93-4ee2-90c5-26d31c181934">$$ r = 1 % $$</t>
             <t keepWithNext="true">where:</t>
             <dl anchor="_e4fe94fe-1cde-49d9-b1ad-743293b7e21d">
-              <dt/>
+              <dt>$$ r $$</dt>
               <dd anchor="_1b99995d-ff03-40f5-8f2e-ab9665a69b77">
                 <t>is the repeatability limit.</t>
               </dd>
             </dl>
-            <t anchor="_be9158af-7e93-4ee2-90c5-26d31c181935"/>
+            <t anchor="_be9158af-7e93-4ee2-90c5-26d31c181935">$$ r = 1 % $$    (1)</t>
           </section>
         </middle>
         <back/>

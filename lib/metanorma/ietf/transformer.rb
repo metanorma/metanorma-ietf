@@ -40,7 +40,7 @@ module Metanorma
 
       # Forward: Metanorma XML → RFC XML v3. The pipeline's first stage
       # is the genuine shared presentation converter (architecture B,
-      # #233): Semantic XML → IsoDoc::Ietf::PresentationXMLConvert →
+      # #233): Semantic XML → Metanorma::Ietf::Presentation::XMLConvert →
       # from_xml → transform. ON by default; presentation: false skips
       # it (input already presented, or presentation-free debugging).
       # Reverse-produced MN XML re-presents like any other semantic
@@ -116,8 +116,8 @@ module Metanorma
       # Semantic XML → presentation XML via the shared converter
       # (lazy-required: the reverse path does not need isodoc)
       def self.presentation(xml_string, options = {})
-        require "isodoc/ietf/presentation_xml_convert"
-        IsoDoc::Ietf::PresentationXMLConvert
+        require "metanorma/ietf/presentation/presentation_xml_convert"
+        Metanorma::Ietf::Presentation::XMLConvert
           .new(language: options[:language] || "en",
                script: options[:script] || "Latn")
           .convert("presentation", xml_string, true)
@@ -131,7 +131,7 @@ module Metanorma
         stripped = xml_string
           .gsub(%r{\sxmlns="https?://www\.metanorma\.org/ns/[^"]*"}, "")
         root = Metanorma::IetfDocument::Root.from_xml(stripped)
-        recover_rfc_attributes(root, stripped)
+        recover_section_attrs(root, stripped)
         root
       end
 
@@ -269,29 +269,13 @@ module Metanorma
         root.define_singleton_method(:recovered_bibitem_sources) { bibs }
       end
 
-      # bibdata/ext symRefs|tocInclude|sortRefs — the v3 <rfc> ROOT
-      # ATTRIBUTE channel the released path reads (section.rb) — are
-      # parse ghosts on the model (0.2.9 and 0.5.1 alike; upstream
-      # ticket). xml2rfc v3 ignores the <?rfc?> PI channel, so without
-      # the root attributes the author's toc/symrefs settings are
-      # silently overridden by xml2rfc defaults (F5). Recovered here
-      # from the raw XML as a side-channel on the root object;
-      # self-retiring — remove once the model maps them.
-      def self.recover_rfc_attributes(root, stripped_xml)
-        doc = Moxml.parse(stripped_xml, strict: false)
-        vals = {}
-        %w[symRefs tocInclude sortRefs showOnFrontPage tocDepth
-           indexInclude iprExtract].each do |k|
-          v = doc.at("//bibdata/ext/#{k}")&.text
-          vals[k] = v if v && !v.empty?
-        end
-        root.define_singleton_method(:recovered_rfc_attributes) { vals }
-
-        # per-element ghosts (#299, #301): the IETF converter emits
-        # @numbered (the model maps only @unnumbered) and @removeInRFC
-        # (unmapped), and bibitem@hidden is unmapped outright; collect
-        # them per element id/anchor for the section and reference
-        # transformers
+# per-element ghosts (#299, #301): the IETF converter emits
+# @numbered (the model maps only @unnumbered) and @removeInRFC
+# (unmapped), and bibitem@hidden is unmapped outright; collect
+# them per element id/anchor for the section and reference
+# transformers.
+def self.recover_section_attrs(root, stripped_xml)
+  doc = Moxml.parse(stripped_xml, strict: false)
         secs = {}
         doc.xpath("//*[@numbered] | //*[@removeInRFC] | " \
                   "//bibitem[@hidden]").each do |n|

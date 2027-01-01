@@ -248,7 +248,7 @@ RSpec.describe Metanorma::Ietf do
                     <person>
                       <name>
                         <forename>Barney</forename>
-                        <initial>B. X.</initial>
+                        <formatted-initials>B. X.</formatted-initials>
                         <surname>Rubble</surname>
                       </name>
                       <affiliation>
@@ -521,7 +521,7 @@ RSpec.describe Metanorma::Ietf do
                    <person>
                      <name>
                        <forename>Author</forename>
-                       <initial>A</initial>
+                       <formatted-initials>A</formatted-initials>
                      </name>
                    </person>
                  </contributor>

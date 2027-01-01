@@ -1,8 +1,8 @@
-module IsoDoc
+module Metanorma
   module Ietf
-    class I18n < IsoDoc::I18n
+    class I18n < Metanorma::I18n
       def load_file(fname)
-        f = File.join(File.dirname(__FILE__), fname)
+        f = File.join(__dir__, "i18n", fname)
         File.exist?(f) ? YAML.load_file(f) : {}
       end
 

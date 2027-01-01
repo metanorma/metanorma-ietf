@@ -1,7 +1,7 @@
 require "spec_helper"
 
 # WS3 port of spec/isodoc/terms_spec.rb: same inputs, the full
-# default pipeline in place of IsoDoc::Ietf::RfcConvert
+# default pipeline in place of Metanorma::Ietf::Presentation::RfcConvert
 RSpec.describe "IETF terms rendering (WS3)" do
   it "processes IsoXML terms" do
     pending "metanorma-document 0.2.9 model gaps: termexample and " \

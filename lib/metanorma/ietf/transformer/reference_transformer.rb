@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "cgi"
+require "relaton/bib"
 
 module Metanorma
   module Ietf
@@ -389,7 +390,7 @@ module Metanorma
           # current stack — the pre-presentation capture is.
           title_text = recovered_formattedref_for(bibitem)
           title_text = nil if title_text&.strip&.empty?
-          formatted = bibitem.formatted_ref
+          formatted = bibitem.formattedref
           title_text ||= formatted ? mixed_text(formatted) : nil
           title_text = nil if title_text&.strip&.empty?
           # No formattedref either: fall back to the authoritative
@@ -448,7 +449,14 @@ module Metanorma
         def bibitem_anchor(bibitem)
           return nil unless bibitem
 
-          return bibitem.anchor if bibitem.anchor && !bibitem.anchor.to_s.empty?
+          # The document-level citation anchor rides the metanorma-document
+          # ReferenceItem model; a relation's nested bibitem is Relaton's
+          # own ItemData and has no anchor accessor.
+          if (bibitem.is_a?(Metanorma::Document::ReferenceItemData) ||
+              bibitem.is_a?(Metanorma::Document::ReferenceItem)) &&
+              !bibitem.anchor.to_s.empty?
+            return bibitem.anchor
+          end
 
           # B-4: the presentation layer's id provision makes the bibitem
           # id the canonical anchor, while it rewrites docidentifier
@@ -478,7 +486,7 @@ module Metanorma
         # bibliographic metadata, not citation targets — the old path
         # emits no target for ISO712/ref11)
         def extract_bibitem_target(bibitem)
-          uris = to_array(bibitem.link)
+          uris = to_array(bibitem.source)
 
           # the released path accepted src OR HTML-typed uris (#301)
           src = uris.find { |u| u.type == "src" } ||
@@ -558,7 +566,7 @@ module Metanorma
           return nil unless pub
 
           date = Rfcxml::V3::Date.new
-          on = pub.on
+          on = pub.respond_to?(:at) ? pub.at : pub.on
           from = pub.respond_to?(:from) ? pub.from : nil
           if on
             on_str = date_value_to_str(on, bibitem)
@@ -567,7 +575,7 @@ module Metanorma
             # a from/to range renders its start year, as the released
             # path does (WS3 ref: <from>2013</from><to>2014</to> →
             # year="2013")
-            parse_date_into(date, ls_text(from).to_s)
+            parse_date_into(date, date_value_to_str(from, bibitem))
           elsif pub.text && !pub.text.empty?
             parse_date_into(date, pub.text)
           end
@@ -580,12 +588,11 @@ module Metanorma
 
         def date_value_to_str(val, _bibitem = nil)
           return val if val.is_a?(String)
+          return val.to_s if val.is_a?(Relaton::Bib::StringDate::Value)
+          return val.content.to_s if val.content
+          return val.text.to_s if val.text
 
-          if val.content
-            val.content.to_s
-          elsif val.text
-            val.text.to_s
-          elsif val.is_a?(Date) || val.is_a?(Time)
+          if val.is_a?(Date) || val.is_a?(Time)
             val.strftime("%Y-%m-%d")
           else
             val.to_s
@@ -597,17 +604,11 @@ module Metanorma
           return nil if abstracts.empty?
 
           abs = abstracts.first
-          # a structured abstract carries p children
-          # (FormattedString#p) — ls_text on the container sees only
-          # inter-element whitespace (WS3 ref: RFC2119/RFC2397
-          # abstracts rendered as empty t); bare-text abstracts fall
-          # through to ls_text
-          paras = abs.respond_to?(:p) ? to_array(abs.p) : []
-          texts = paras.filter_map { |p| ls_text(p) }
-            .reject { |t| t.strip.empty? }
+          texts = structured_abstract_paragraphs(abs)
+          texts = marked_up_abstract_paragraphs(abs) if texts.empty?
           if texts.empty?
-            text = ls_text(abs)
-            texts = [text] unless text.nil? || text.strip.empty?
+            text = abstract_plain_text(abs)
+            texts = [text] unless text.nil? || text.empty?
           end
           return nil if texts.empty?
 
@@ -618,6 +619,38 @@ module Metanorma
             safe_append(abstract, :t, t)
           end
           abstract
+        end
+
+        # A structured abstract carries p children (FormattedString#p).
+        def structured_abstract_paragraphs(abs)
+          return [] unless abs.respond_to?(:p)
+
+          to_array(abs.p).filter_map { |p| ls_text(p) }
+            .reject { |t| t.strip.empty? }
+        end
+
+        # Relaton's Abstract carries its sanitized markup as a string; the
+        # inline-content view reads the block elements (p) back.
+        def marked_up_abstract_paragraphs(abs)
+          return [] unless abs.is_a?(Relaton::Bib::Abstract)
+
+          nodes = abs.inline_content.nodes
+          blocks = nodes.grep(Relaton::Bib::InlineContent::P)
+          return [] if blocks.empty?
+
+          blocks.filter_map do |p|
+            text = inline_nodes_text(p.inline_content.nodes).strip
+            text.empty? ? nil : text
+          end
+        end
+
+        def abstract_plain_text(abs)
+          if abs.is_a?(Relaton::Bib::Abstract)
+            text = inline_nodes_text(abs.inline_content.nodes).strip
+            return text unless text.empty?
+          end
+
+          ls_text(abs).to_s.strip
         end
 
         # Identifier types that never render as refcontent: the
@@ -676,7 +709,7 @@ module Metanorma
             !ls_text(t).to_s.strip.empty?
           end
 
-          fr = bibitem.formatted_ref
+          fr = bibitem.formattedref
           fr && !ls_text(fr).to_s.strip.empty?
         end
 
@@ -766,26 +799,43 @@ module Metanorma
         end
 
         def series_title_text(series)
-          title = series.respond_to?(:title) ? series.title : nil
-          return "" unless title
+          # Relaton's Series maps its title as a collection of Title
+          # models; read each to text rather than joining the models.
+          titles = to_array(series.respond_to?(:title) ? series.title : nil)
+          return "" if titles.empty?
 
-          content = title.respond_to?(:content) ? title.content : title
-          content = content.join if content.is_a?(Array)
-          content = ls_text(title) if content.nil? || content.to_s.empty?
-          content.to_s.strip
+          titles.filter_map do |title|
+            text = ls_text(title).to_s.strip
+            text.empty? ? nil : text
+          end.join(" ")
         end
 
         def extract_bibitem_annotation(bibitem)
           return nil unless bibitem
 
-          notes = bibitem.note
-          return nil unless notes
-
-          notes = [notes] unless notes.is_a?(Array)
-          texts = notes.map { |n| ls_text(n) }.compact.reject(&:empty?)
+          texts = to_array(bibitem.note).filter_map { |n| annotation_text(n) }
           return nil if texts.empty?
 
           texts.join(" ")
+        end
+
+        # A Relaton Note stores its content as sanitized markup (a
+        # block-bearing note wraps its paragraphs in <p>); read the
+        # inline-content view and flatten it to the text runs.
+        def annotation_text(note)
+          text = if note.is_a?(Relaton::Bib::Note)
+                   inline_nodes_text(note.inline_content.nodes)
+                 else
+                   ls_text(note)
+                 end
+          text = text.to_s.strip
+          text.empty? ? nil : text
+        end
+
+        def inline_nodes_text(nodes)
+          nodes.map do |node|
+            node.is_a?(String) ? node : inline_nodes_text(node.inline_content.nodes)
+          end.join
         end
 
         def u_content(typed_uri)
@@ -797,7 +847,7 @@ module Metanorma
 
         def id_content(doc_id)
           return nil unless doc_id
-          return doc_id.id if doc_id.id
+          return doc_id.content if doc_id.content
 
           ls_text(doc_id)
         end

@@ -1,7 +1,7 @@
 require "spec_helper"
 
 # WS3 port of spec/isodoc/metadata_spec.rb: same inputs, the full
-# default pipeline in place of IsoDoc::Ietf::RfcConvert;
+# default pipeline in place of Metanorma::Ietf::Presentation::RfcConvert;
 # expectations regenerated (the old ones captured the released
 # path's DEBUG pre-cleanup output). See per-example comments for
 # the adjudications and 0.2.9 model-gap ledger entries.
@@ -14,11 +14,10 @@ RSpec.describe "IETF metadata rendering (WS3)" do
     # formattedAddress, and the corpus baselines confirm the released
     # FINAL path emits postalLine (the structured street/city
     # expectation was DEBUG-only). Fax phones are dropped: RFC 7991
-    # removed <facsimile> from v3. MODEL GAPS (0.2.9 ledger): ext maps
-    # only area/consensus/doctype/ipr, so indexInclude/iprExtract/
-    # sortRefs/symRefs/tocInclude/tocDepth cannot be emitted; pi keeps
-    # 8 legacy keys only; explicit <initial> is parse-ghosted, so
-    # initials are computed from the forename.
+    # removed <facsimile> from v3. The Relaton IETF ext carries the
+    # root-attribute channel (indexInclude/iprExtract/sortRefs/symRefs/
+    # tocInclude/tocDepth) and the pi settings; initials are computed
+    # from the forename when no formatted-initials are given.
     input = <<~INPUT
       <ietf-standard xmlns='https://open.ribose.com/standards/ietf'>
                <bibdata type='standard'>
@@ -87,7 +86,6 @@ RSpec.describe "IETF metadata rendering (WS3)" do
                    <person>
                      <name>
                        <forename>Barney</forename>
-                       <initial>B. X.</initial>
                        <surname>Rubble</surname>
                      </name>
                      <affiliation>
@@ -236,9 +234,9 @@ RSpec.describe "IETF metadata rendering (WS3)" do
       <series type='intended'>
         <title>FYI</title>
                  </series>
-                 <keyword>a</keyword>
-                 <keyword>b</keyword>
-                 <keyword>c</keyword>
+                 <keyword><vocab>a</vocab></keyword>
+                 <keyword><vocab>b</vocab></keyword>
+                 <keyword><vocab>c</vocab></keyword>
                  <ext>
                  <doctype>RFC</doctype>
       <ics>
@@ -313,7 +311,7 @@ RSpec.describe "IETF metadata rendering (WS3)" do
       <?rfc strict="29"?>
       <?rfc notedraftinprogress="17"?>
       <?rfc comments="7"?>
-      <rfc number="1000" obsoletes="OB1, OB2" updates="UPD1, UPD2" category="info" consensus="false" ipr="noModificationTrust200902,pre5378Trust200902" submissionType="IRTF" version="3" xml:lang="en">
+      <rfc number="1000" obsoletes="OB1, OB2" updates="UPD1, UPD2" category="info" consensus="false" ipr="noModificationTrust200902,pre5378Trust200902" submissionType="IRTF" version="3" xml:lang="en" iprExtract="Section 3" sortRefs="false" symRefs="false" tocInclude="false" tocDepth="9" indexInclude="false">
         <link href="INC1" rel="item"/>
         <link href="INCL2" rel="item"/>
         <link href="DESC1" rel="describedby"/>
@@ -496,7 +494,7 @@ RSpec.describe "IETF metadata rendering (WS3)" do
           <seriesInfo name="Internet-Draft" value="1000" asciiName="Internet-Draft"/>
           <seriesInfo name="BCP" value="111"/>
           <author fullname="Fréd Flintstone" asciiFullname="Fred Flintstone">
-            <organization ascii="Slate Rock and Gravel Company">Sláte Rock and Gravel Company</organization>
+            <organization showOnFrontPage="true" ascii="Slate Rock and Gravel Company">Sláte Rock and Gravel Company</organization>
             <address>
               <postal>
                 <postalLine>6 Rubble Way</postalLine>

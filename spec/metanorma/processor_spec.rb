@@ -12,7 +12,7 @@ RSpec.describe Metanorma::Ietf::Processor do
 
   it "registers output formats against metanorma" do
     output = <<~OUTPUT
-      [[:html, "html"], [:pdf, "pdf"], [:rfc, "rfc.xml"], [:rxl, "rxl"], [:txt, "txt"], [:xml, "xml"]]
+      [[:html, "html"], [:pdf, "pdf"], [:presentation, "presentation.xml"], [:rfc, "rfc.xml"], [:rxl, "rxl"], [:txt, "txt"], [:xml, "xml"]]
     OUTPUT
     expect(processor.output_formats.sort.to_s).to eq output.strip
   end
@@ -208,7 +208,7 @@ RSpec.describe Metanorma::Ietf::Processor, "preptool warnings" do
       <bibdata type="standard">
       <title language="en" type="main">T</title>
       <contributor><role type="author"/><person>
-      <name><forename>A</forename><initial>A.</initial><surname>U</surname></name>
+      <name><forename>A</forename><formatted-initials>A.</formatted-initials><surname>U</surname></name>
       </person></contributor>
       <language>en</language><script>Latn</script>
       <series type="stream"><title>independent</title></series>

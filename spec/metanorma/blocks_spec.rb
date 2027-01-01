@@ -66,7 +66,7 @@ RSpec.describe Metanorma::Ietf do
             <metanorma xmlns="https://www.metanorma.org/ns/standoc" type="semantic" version="#{Metanorma::Ietf::VERSION}" flavor="ietf">
              <bibdata type="standard">
                <title language="en" type="main">Document title</title>
-      <contributor><role type="author"/><person><name><forename>Author</forename><initial>A</initial></name></person></contributor>
+      <contributor><role type="author"/><person><name><forename>Author</forename><formatted-initials>A</formatted-initials></name></person></contributor>
 <contributor>
                    <role type='publisher'/>
                    <organization>

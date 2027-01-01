@@ -43,7 +43,7 @@ module Metanorma
                 add_noko_elem(n, "forename", forename)
                 middlename = node.attr("middlename#{suffix}") and
                   add_noko_elem(n, "forename", middlename)
-                add_noko_elem(n, "initial",
+                add_noko_elem(n, "formatted-initials",
                               node.attr("authorinitials#{suffix}"))
                 add_noko_elem(n, "surname", surname)
               else
@@ -56,6 +56,21 @@ module Metanorma
       end
 
       def org_author(node, xml); end
+
+      # The Relaton full-name model carries the authored initials as
+      # <formatted-initials>; its vocabulary has no <initial> element.
+      def person_name(node, _xml, suffix, person)
+        person.name do |n|
+          if node.attr("fullname#{suffix}")
+            add_noko_elem(n, "completename", node.attr("fullname#{suffix}"))
+          else
+            add_noko_elem(n, "forename", node.attr("givenname#{suffix}"))
+            add_noko_elem(n, "formatted-initials",
+                          node.attr("initials#{suffix}"))
+            add_noko_elem(n, "surname", node.attr("surname#{suffix}"))
+          end
+        end
+      end
 
       def default_publisher
         "IETF"
@@ -114,13 +129,6 @@ module Metanorma
           add_title_xml(xml, a, "en", "abbrev")
         a = node.attr("asciititle") and
           add_title_xml(xml, a, "en", "ascii")
-      end
-
-      def metadata_committee(node, xml)
-        node.attr("workgroup") or return
-        xml.editorialgroup do |a|
-          committee_component("workgroup", node, a)
-        end
       end
 
       def metadata_ext(node, xml)

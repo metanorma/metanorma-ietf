@@ -10,7 +10,7 @@ module Metanorma
     module Transformer
       # RFC XML output validation. The content rules and their
       # messages are a transplant of the released path's
-      # IsoDoc::Ietf::RfcConvert validation.rb (RFC 7991 section
+      # Metanorma::Ietf::Presentation::RfcConvert validation.rb (RFC 7991 section
       # references retained), so downstream consumers see the same
       # warnings; schema validation uses the Moxml RELAX NG facade
       # (leptris engine) in place of the released Jing (no Java

@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "relaton/ietf"
 require "metanorma/standoc"
 module Metanorma
   module Ietf::Document
@@ -10,8 +11,7 @@ module Metanorma
         :ietf_document
       end
 
-      attribute :bibdata,
-                Metanorma::Ietf::Document::Metadata::IetfBibliographicItem
+      attribute :bibdata, ::Relaton::Ietf::Bibdata
       attribute :preface,
                 Metanorma::Standoc::Document::Sections::Preface
       attribute :sections,

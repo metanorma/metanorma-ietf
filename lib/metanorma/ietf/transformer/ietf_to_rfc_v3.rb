@@ -76,11 +76,8 @@ module Metanorma
 
         def doctype
           @doctype ||= begin
-            ext = bibdata.ext
-            return "internet-draft" unless ext
-
-            dt = ext.doctype
-            dt&.to_s || "internet-draft"
+            value = bibdata.ext&.doctype&.content.to_s
+            value.empty? ? "internet-draft" : value
           end
         end
 
@@ -93,47 +90,28 @@ module Metanorma
         end
 
         def lang
-          langs = bibdata.language
-          return "en" unless langs.is_a?(Array) && !langs.empty?
-
-          l = langs.first
-          val = l.value
-          return val.is_a?(Array) ? val.join : val.to_s if val
-
-          l.to_s
+          value = to_array(bibdata.language).first.to_s
+          value.empty? ? "en" : value
         end
 
         def main_title
-          titles = bibdata.title
-          return "" unless titles
-
-          titles = [titles] unless titles.is_a?(Array)
-          titles = titles.compact
-          main = titles.find { |t| t.type == "main" }
-          main ||= titles.first
-          return "" unless main
-
-          ls_text(main)
+          titles = to_array(bibdata.title).compact
+          main = titles.find { |t| t.type.to_s == "main" } || titles.first
+          main&.content.to_s
         end
 
         def abbrev_title
-          titles = bibdata.title
-          return nil unless titles
-
-          titles = [titles] unless titles.is_a?(Array)
-          titles = titles.compact
-          abbr = titles.find { |t| t.type == "abbrev" }
-          return nil unless abbr
-
-          ls_text(abbr)
+          abbr = to_array(bibdata.title).compact
+            .find { |t| t.type.to_s == "abbrev" }
+          abbr&.content
         end
 
         # explicitly authored ascii title (title type="ascii"),
         # preferred over transliteration (WS3, metadata_spec)
         def ascii_title
-          titles = to_array(bibdata.title).compact
-          asc = titles.find { |t| t.type == "ascii" }
-          asc && ls_text(asc)
+          asc = to_array(bibdata.title).compact
+            .find { |t| t.type.to_s == "ascii" }
+          asc&.content
         end
 
         def docnumber
@@ -143,16 +121,10 @@ module Metanorma
             return dn.to_s.strip.sub(/^rfc-/, "").sub(/\.[a-z0-9]+$/i, "")
           end
 
-          ids = bibdata.docidentifier
-          return nil unless ids
-
-          ids = [ids] unless ids.is_a?(Array)
-          ids = ids.compact
-          id = ids.find { |d| d.type == "IETF" }
-          id ||= ids.first
-          return ls_text(id) if id && !ls_text(id).to_s.empty?
-
-          nil
+          ids = to_array(bibdata.docidentifier).compact
+          id = ids.find { |d| d.type == "IETF" } || ids.first
+          text = id&.content.to_s
+          text.empty? ? nil : text
         end
 
         def escape_xml_text(str)
@@ -403,27 +375,42 @@ module Metanorma
           added
         end
 
+        # The authored initials of a full name: the formatted-initials
+        # element, else the per-forename initial. The references' newer
+        # full-name models also carry an initials collection.
+        def person_initials(person_name)
+          %i[formatted_initials initials].each do |attr|
+            vals = to_array(model_attr(person_name, attr)).map do |i|
+              ls_text(i).to_s.strip
+            end.reject(&:empty?)
+            return vals unless vals.empty?
+          end
+          to_array(model_attr(person_name, :forename)).filter_map do |f|
+            init = model_attr(f, :initial)
+            init.nil? || init.to_s.strip.empty? ? nil : init.to_s.strip
+          end
+        end
+
         def populate_author_name(author, person_name)
           return unless person_name
 
           surname = ls_text(person_name.surname)
-          complete = ls_text(person_name.complete_name)
+          complete = ls_text(model_attr(person_name, :completename))
 
           if surname
             author.surname = surname
             ascii_surname = Transliteration.transliterate(surname)
             author.ascii_surname = ascii_surname unless ascii_surname == surname
 
-            forenames = person_name.forename
-            if forenames.is_a?(Array) && !forenames.empty?
+            forenames = to_array(person_name.forename)
+            unless forenames.empty?
               parts = forenames.map do |f|
                 ls_text(f).to_s.strip
               end.reject(&:empty?)
               if parts.any?
                 # authored initials win over forename-derived ("B. X."
                 # must not collapse to "B.", #298)
-                authored = to_array(person_name.initials)
-                  .map { |i| ls_text(i).to_s.strip }.reject(&:empty?)
+                authored = person_initials(person_name)
                 author.initials = if authored.any?
                                     authored.join(" ")
                                   else
@@ -444,14 +431,10 @@ module Metanorma
                 end
               end
             else
-              initials_raw = to_array(person_name.initials).map do |i|
-                ls_text(i).to_s.strip
-              end.reject(&:empty?)
-              # <formatted-initials> is a parse ghost on the pinned
-              # model (fixed upstream in metanorma-document 0.5.1);
-              # derive initials from the completename meanwhile —
-              # without an initials attribute xml2rfc re-parses the
-              # fullname and breaks particle surnames:
+              initials_raw = person_initials(person_name)
+              # with no authored initials derive them from the
+              # completename — without an initials attribute xml2rfc
+              # re-parses the fullname and breaks particle surnames:
               # "D. van Gulik" -> "Gulik, D. V." (F10)
               if initials_raw.empty? && complete && !complete.empty?
                 given = complete.sub(/\s*#{Regexp.escape(surname)}\s*\z/,

@@ -1,11 +1,12 @@
-require "isodoc"
+require "metanorma/presentation"
 
-module IsoDoc
+module Metanorma
   module Ietf
-    class Xref < IsoDoc::Xref
+    module Presentation
+    class Xref < Metanorma::Presentation::Xref
       def termnote_anchor_names(docxml)
         docxml.xpath(ns("//term[descendant::termnote]")).each do |t|
-          c = IsoDoc::XrefGen::Counter.new
+          c = Metanorma::Presentation::XrefGen::Counter.new
           notes = t.xpath(ns("./termnote"))
           notes.noblank.each do |n|
             idx = notes.size == 1 ? "" : " #{c.increment(n).print}"
@@ -17,4 +18,5 @@ module IsoDoc
       end
     end
   end
+end
 end

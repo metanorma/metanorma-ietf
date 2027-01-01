@@ -167,9 +167,6 @@ RSpec.describe "transformer model coverage" do
   # OPEN entries are dead dispatch branches found by this detector —
   # fixing one DELETES its entry (self-consuming ledger, like the YAML).
   DEAD_GUARD_LEDGER = {
-    "recovered_rfc_attributes" =>
-      "by design: F5 side-channel, defined per-instance via " \
-      "define_singleton_method (transformer.rb)",
     "recovered_section_attrs" =>
       "by design: per-element F5 side-channel (numbered/removeInRFC, " \
       "#299), defined per-instance via define_singleton_method " \

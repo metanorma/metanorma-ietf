@@ -3,6 +3,7 @@ require "open3"
 require "tempfile"
 require "fileutils"
 require_relative "transformer"
+require_relative "presentation/presentation_xml_convert"
 
 module Metanorma
   module Ietf
@@ -11,13 +12,14 @@ module Metanorma
       def initialize # rubocop:disable Lint/MissingSuper
         @short = :ietf
         @input_format = :asciidoc
-        @asciidoctor_backend = :ietf
+        @converter_backend = :ietf
       end
 
       def output_formats
         {
           rxl: "rxl",
           xml: "xml",
+          presentation: "presentation.xml",
           rfc: "rfc.xml",
           html: "html",
           txt: "txt",
@@ -105,6 +107,9 @@ module Metanorma
       def output(isodoc_node, inname, outname, format, options = {})
         options_preprocess(options)
         case format
+        when :presentation
+          Metanorma::Ietf::Presentation::XMLConvert.new(options)
+            .convert(inname, isodoc_node, nil, outname)
         when :rfc
           outname ||= inname.sub(/\.xml$/, ".rfc.xml")
           super(isodoc_node, inname, outname, format,

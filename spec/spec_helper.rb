@@ -166,7 +166,8 @@ HDR
 BLANK_HDR_AUTHOR = BLANK_HDR.sub(
   "<contributor>",
   "<contributor><role type=\"author\"/><person><name>" \
-    "<forename>Author</forename><initial>A</initial></name></person>" \
+    "<forename>Author</forename>" \
+    "<formatted-initials>A</formatted-initials></name></person>" \
     "</contributor>\n<contributor>",
 ).freeze
 

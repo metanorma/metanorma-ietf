@@ -2,6 +2,7 @@
 
 require "spec_helper"
 require "metanorma/ietf/transformer"
+require "relaton/ietf"
 
 RSpec.describe Metanorma::Ietf::Transformer do
   describe "example document (RFC)" do
@@ -358,40 +359,53 @@ RSpec.describe Metanorma::Ietf::Transformer do
     end
 
     describe "build_organization" do
+      def relaton_org(name: nil, abbrev: nil)
+        attrs = {}
+        if name
+          attrs[:name] = Array(name).map do |n|
+            Relaton::Bib::TypedLocalizedString.new(content: n)
+          end
+        end
+        if abbrev
+          attrs[:abbreviation] = Relaton::Bib::LocalizedString.new(
+            content: abbrev,
+          )
+        end
+        Relaton::Bib::Organization.new(attrs)
+      end
+
       it "builds org with name" do
-        org_node = Struct.new(:name, :abbreviation).new("IETF", nil)
-        org = transformer.build_organization(org_node)
+        org = transformer.build_organization(relaton_org(name: "IETF"))
         expect(org.content).to eq(["IETF"])
         expect(org.ascii).to be_nil
       end
 
       it "builds org with abbrev" do
-        org_node = Struct.new(:name, :abbreviation).new("IETF", "IETF")
-        org = transformer.build_organization(org_node)
+        org = transformer.build_organization(
+          relaton_org(name: "IETF", abbrev: "IETF"),
+        )
         expect(org.abbrev).to eq("IETF")
       end
 
       it "sets ascii for non-ASCII names" do
-        org_node = Struct.new(:name, :abbreviation).new("Développement", nil)
-        org = transformer.build_organization(org_node)
+        org = transformer.build_organization(
+          relaton_org(name: "Développement"),
+        )
         expect(org.ascii).to eq("Developpement")
       end
 
       it "omits ascii for ASCII names" do
-        org_node = Struct.new(:name, :abbreviation).new("IETF", nil)
-        org = transformer.build_organization(org_node)
+        org = transformer.build_organization(relaton_org(name: "IETF"))
         expect(org.ascii).to be_nil
       end
 
-      it "handles array name" do
-        org_node = Struct.new(:name, :abbreviation).new(["IETF"], nil)
-        org = transformer.build_organization(org_node)
+      it "accepts a collection of names" do
+        org = transformer.build_organization(relaton_org(name: ["IETF"]))
         expect(org.content).to eq(["IETF"])
       end
 
       it "handles nil name" do
-        org_node = Struct.new(:name, :abbreviation).new(nil, nil)
-        org = transformer.build_organization(org_node)
+        org = transformer.build_organization(relaton_org)
         expect(org.content).to be_nil
       end
     end

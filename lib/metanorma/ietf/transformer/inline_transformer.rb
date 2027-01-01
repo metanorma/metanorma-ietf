@@ -332,14 +332,14 @@ module Metanorma
           iref = Rfcxml::V3::Iref.new
           prim = model_attr(elem, :primary)
           prim = prim.first if prim.is_a?(Array)
-          item = prim && ls_text(prim)
-          item = extract_text(elem) if item.nil? || item.to_s.empty?
-          iref.item = item if item && !item.to_s.empty?
+          item = prim && mixed_text(prim).to_s.strip
+          item = extract_text(elem) if item.nil? || item.empty?
+          iref.item = item unless item.nil? || item.empty?
 
           sec = model_attr(elem, :secondary)
           sec = sec.first if sec.is_a?(Array)
-          sub = sec && ls_text(sec)
-          iref.subitem = sub if sub && !sub.to_s.empty?
+          sub = sec && mixed_text(sec).to_s.strip
+          iref.subitem = sub unless sub.nil? || sub.empty?
           iref
         end
       end
