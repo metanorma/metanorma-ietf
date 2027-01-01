@@ -37,6 +37,16 @@ module Metanorma
               idx = counters[tag]
               counters[tag] += 1
               case tag
+              when "svg"
+                # The model retains only the first SVG even when
+                # element_order records multiple direct drawings.
+                next unless idx.zero?
+
+                artwork = inline_svg_artwork(figure_node)
+                if artwork
+                  safe_append(figure, :artwork, artwork)
+                  seen_art = true
+                end
               when "image"
                 next unless figure_node.respond_to?(:image)
 
@@ -116,6 +126,8 @@ module Metanorma
               artwork = transform_image_to_artwork(img)
               safe_append(figure, :artwork, artwork) if artwork
             end
+            artwork = inline_svg_artwork(figure_node)
+            safe_append(figure, :artwork, artwork) if artwork
             to_array(model_attr(figure_node, :pre)).each do |pre_node|
               artwork = transform_pre_to_artwork(pre_node)
               safe_append(figure, :artwork, artwork) if artwork
@@ -308,6 +320,35 @@ module Metanorma
             figure_node.figure_class == "pseudocode"
         end
 
+        # FigureBlock and Subfigure capture the entire SVG element,
+        # including its namespace. Artwork maps its body as raw XML.
+        def inline_svg_artwork(node, artwork = Rfcxml::V3::Artwork.new)
+          svg = model_attr(node, :inline_svg)
+          return if svg.to_s.strip.empty?
+
+          svg_artwork(artwork, svg)
+        end
+
+        def svg_artwork(artwork, svg)
+          artwork.type = "svg"
+          artwork.content = rfc_svg_content(svg)
+          artwork
+        end
+
+        # Inline and decoded drawings can also come from already presented
+        # XML. Omit unsupported scaling so the SVG default applies.
+        def rfc_svg_content(svg)
+          return svg unless svg.include?("preserveAspectRatio")
+
+          root = Moxml.parse(svg).root
+          ratio = root["preserveAspectRatio"]
+          return svg unless ratio
+          return svg if /\A(none|xMidYMid)(\s+meet)?\z/.match?(ratio.strip)
+
+          root.remove_attribute("preserveAspectRatio")
+          root.to_xml
+        end
+
         def transform_image_to_artwork(img_node)
           artwork = Rfcxml::V3::Artwork.new
 
@@ -333,15 +374,13 @@ module Metanorma
           src = img_node.respond_to?(:source) ? img_node.source : nil
           src ||= img_node.target if img_node.respond_to?(:target)
 
-          if src
+          if src && !src.empty?
             # Handle SVG data URIs - decode base64 to inline SVG
             if src.start_with?("data:image/svg+xml;base64,")
               begin
                 encoded = src.sub(%r{\Adata:image/svg\+xml;base64,}, "")
                 decoded = Base64.decode64(encoded)
-                artwork.type = "svg"
-                artwork.content = decoded
-                return artwork
+                return svg_artwork(artwork, decoded)
               rescue StandardError
                 # Fall through to use src as-is
               end
@@ -350,9 +389,7 @@ module Metanorma
                 encoded = src.sub(%r{\Adata:image/svg\+xml[;,]}, "")
                 require "cgi"
                 decoded = CGI.unescape(encoded)
-                artwork.type = "svg"
-                artwork.content = decoded
-                return artwork
+                return svg_artwork(artwork, decoded)
               rescue StandardError
                 # Fall through
               end
@@ -376,15 +413,8 @@ module Metanorma
             artwork.name = title.to_s
           end
 
-          # a contentless, sourceless artwork is noise (WS3,
-          # blocks_spec: raw inline <svg> parses to an empty image
-          # entry — 0.2.9 model gap — and emitted a bare <artwork/>)
-          if artwork.src.nil? &&
-              (artwork.content.nil? || artwork.content.to_s.strip.empty?)
-            return nil
-          end
-
-          artwork
+          # Presentation wraps a figure's SVG in an image with src="".
+          artwork.src ? artwork : inline_svg_artwork(img_node, artwork)
         end
 
         def transform_pre_to_artwork(pre_node)
@@ -402,7 +432,13 @@ module Metanorma
           artwork.align = align if align && !align.to_s.empty?
 
           text = ""
-          if pre_node.content
+          if text_inlines?(pre_node)
+            metadata = %w[name note]
+            order = pre_node.element_order.reject do |entry|
+              metadata.include?(entry.element_tag)
+            end
+            text = flatten_ordered_text(pre_node, order)
+          elsif pre_node.content
             c = pre_node.content
             text = c.is_a?(Array) ? c.join : c.to_s
           elsif pre_node.text

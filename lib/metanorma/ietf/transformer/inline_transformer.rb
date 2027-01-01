@@ -4,6 +4,60 @@ module Metanorma
   module Ietf
     module Transformer
       module InlineTransformer
+        # Project these elements to their current text in flattened
+        # labels, literal blocks and ordinary mixed content alike.
+        TEXT_INLINES = %w[identifier callout ruby label input textarea
+                          select add del].freeze
+        INLINE_CONTAINERS = %w[em strong tt sub sup span smallcap strike
+                               underline keyword link xref eref].freeze
+
+        # Look through authored inline wrappers only. Presentation copies
+        # and block children have their own rendering paths. An order entry
+        # alone does not imply the XML mapping retained the child.
+        def text_inlines?(node)
+          order = model_attr(node, :element_order)
+          return false unless order
+
+          order.map(&:element_tag).uniq.any? do |tag|
+            if TEXT_INLINES.include?(tag)
+              to_array(model_attr(node, tag)).any?
+            elsif INLINE_CONTAINERS.include?(tag)
+              to_array(model_attr(node, tag)).any? { |c| text_inlines?(c) }
+            end
+          end
+        end
+
+        def inline_child_text(tag, child, &)
+          return yield(child) if tag == "fn" && block_given?
+
+          case tag
+          # RFC v3 has no change marks. Keep additions through the
+          # regular descendant walk and omit the entire deleted subtree.
+          when "del" then nil
+          when "link"
+            label = flatten_inline_text(child, &)
+            label.to_s.strip.empty? ? model_attr(child, :target).to_s : label
+          when "callout" then "<#{ls_text(child)}>"
+          when "ruby" then ruby_text(child, &)
+          when "input", "textarea"
+            child.value.to_s unless %w[hidden password].include?(child.type)
+          when "select"
+            options = to_array(child.option).map do |option|
+              option.content.to_s.empty? ? option.value : option.content
+            end
+            options.empty? ? child.value.to_s : options.join(", ")
+          else flatten_inline_text(child, &)
+          end
+        end
+
+        # Semantic ruby carries the reading as an attribute. Presentation
+        # splits the same content into rb and rt elements.
+        def ruby_text(node, &)
+          base = flatten_inline_text(node.ruby_base || node, &)
+          reading = node.pronunciation&.value || node.annotation&.value ||
+            to_array(node.ruby_text).join(" ")
+          reading.to_s.empty? ? base : "#{base} (#{reading})"
+        end
 
         def extract_paragraph_text(paragraph)
           text = paragraph.text
@@ -142,6 +196,8 @@ module Metanorma
         end
 
         def extract_eref_text(elem)
+          return flatten_inline_text(elem) if text_inlines?(elem)
+
           # text arrives as an Array of fragments on some vintages —
           # join it; to_s on the array produced inspect strings like
           # ["A"] in output (WS3, inline_spec)
@@ -172,9 +228,7 @@ module Metanorma
         # forbids. Exception constraints: text-only (never
         # structure), with the semantic fallback below (falls back
         # to nil so the builders' local flatten — display-text /
-        # citeas — applies). Nested markup inside the fmt-xref text
-        # is still ghosted (WS3, cleanup_spec; semx survives on this
-        # vintage's paragraph model).
+        # citeas — applies).
         def abstract_semx_rendering(p_node, elem)
           sid = model_attr(elem, :id).to_s
           return nil if sid.empty? || !p_node.respond_to?(:semx)
@@ -183,7 +237,9 @@ module Metanorma
             next unless model_attr(s, :source).to_s == sid
 
             to_array(model_attr(s, :fmt_xref)).each do |fx|
-              t = fx.respond_to?(:text) ? [fx.text].flatten.compact.join : ""
+              t = text_inlines?(fx) ? flatten_inline_text(fx) : ls_text(fx)
+              next if t.nil?
+
               # rendering artifacts have no place in flattened text:
               # the label's NBSP would end up u-wrapped (N11), and the
               # locality join doubles a space
@@ -197,6 +253,8 @@ module Metanorma
         # display-text (own text) plus the texts of nested simple
         # inline children, in that order — for the abstract flatten
         def inline_flat_text(elem, own_text)
+          return own_text.to_s if text_inlines?(elem)
+
           parts = [own_text.to_s]
           %w[em strong tt sub sup].each do |t|
             next unless elem.respond_to?(t)
@@ -230,6 +288,8 @@ module Metanorma
         end
 
         def extract_xref_text(elem)
+          return flatten_inline_text(elem) if text_inlines?(elem)
+
           text = elem.text
           return nil unless text
 
@@ -242,7 +302,7 @@ module Metanorma
 
           ref = Rfcxml::V3::Eref.new
           ref.target = target.to_s
-          text = ls_text(elem)
+          text = text_inlines?(elem) ? flatten_inline_text(elem) : ls_text(elem)
           ref.content = [text] if text && !text.empty?
           ref
         end

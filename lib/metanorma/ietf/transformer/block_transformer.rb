@@ -64,10 +64,45 @@ module Metanorma
           t
         end
 
-        def build_interleaved_content(text_elem, p_node, src_order)
-          content_fragments = []
-
+        # In RFC list items and table cells, inline runs beside blocks
+        # need their own paragraphs. The indices span the entire container.
+        def append_mixed_blocks(parent, node, order, block_map)
           counters = Hash.new(0)
+          runs = order.chunk { |e| block_map.key?(e.element_tag) }
+          runs.each do |blocks, run|
+            unless blocks
+              append_inline_paragraph(parent, node, run, counters)
+              next
+            end
+
+            run.each do |entry|
+              tag = entry.element_tag
+              attr = block_map.fetch(tag)
+              child = to_array(model_attr(node, attr))[counters[tag]]
+              counters[tag] += 1
+              next unless child
+
+              yield(attr, child).compact.each do |result|
+                append_ordered(parent, example_result_tag(result), result)
+              end
+            end
+          end
+        end
+
+        def append_inline_paragraph(parent, node, run, counters)
+          t = Rfcxml::V3::Text.new
+          build_interleaved_content(t, node, run, counters: counters)
+          # Indentation between adjacent blocks is not a paragraph.
+          visible = t.element_order&.any? do |e|
+            !e.text? || !e.text_content.to_s.strip.empty?
+          end
+          append_ordered(parent, :t, t) if visible
+        end
+
+        def build_interleaved_content(text_elem, p_node, src_order,
+                                      builder: :build_inline_element,
+                                      counters: Hash.new(0))
+          content_fragments = []
           prev_was_inline = false
 
           src_order.each_with_index do |e, _i|
@@ -80,7 +115,7 @@ module Metanorma
               rfc_tag = INLINE_TAG_MAP[tag] || tag
               idx = counters[tag]
 
-              inline_obj = build_inline_element(p_node, tag, idx)
+              inline_obj = public_send(builder, p_node, tag, idx)
 
               if inline_obj
                 prev_was_inline = emit_inline_result(text_elem, inline_obj,
@@ -178,7 +213,7 @@ module Metanorma
         }.freeze
 
         DROPPED_INLINE_TAGS = %w[smallcap strike underline keyword
-                                 add del tab semx fmt-stem fmt-fn-label
+                                 tab semx fmt-stem fmt-fn-label
                                  fmt-concept fmt-annotation-start
                                  fmt-annotation-end].freeze
 
@@ -191,6 +226,11 @@ module Metanorma
 
           simple = build_simple_inline(p_node, tag, idx)
           return simple if simple
+
+          if InlineTransformer::TEXT_INLINES.include?(tag)
+            child = to_array(p_node.public_send(tag))[idx]
+            return child && inline_child_text(tag, child)
+          end
 
           return build_dropped_inline(p_node, tag, idx) if
             DROPPED_INLINE_TAGS.include?(tag)
@@ -233,6 +273,7 @@ module Metanorma
           return nil unless coll.is_a?(Array) && coll[idx]
 
           elem = coll[idx]
+          return flatten_inline_text(elem) if text_inlines?(elem)
           return nil unless elem.class_attr == "bcp14"
 
           bcp = Rfcxml::V3::Bcp14.new
@@ -575,18 +616,45 @@ module Metanorma
           nodes = body.each_body_node.to_a
           rendered = nodes.grep(inline::SemxElement)
             .map { |s| s.source.to_s }.reject(&:empty?)
-          nodes.map do |node|
+          nodes.each_with_index.map do |node, index|
             case node
             when String then node
             when body.class::Comment then "<!--#{node.text}-->"
             when inline::BrElement then "\n"
             when inline::SemxElement then semx_listing_text(body.class, node)
-            else
-              next "" if node.respond_to?(:id) && rendered.include?(node.id.to_s)
+            when inline::FmtIdentifierElement
+              # Presentation pairs the semantic identifier with its
+              # display copy. A standalone display still carries text.
+              previous = nodes[index - 1] if index.positive?
+              next "" if previous.is_a?(inline::IdentifierElement)
 
-              body.class.listing_part(node)
+              listing_inline_text(body.class, node)
+            else
+              next "" if rendered.include?(model_attr(node, :id).to_s)
+
+              listing_inline_text(body.class, node)
             end
           end.join
+        end
+
+        # The same inline vocabulary occurs in the listing and in each
+        # semx rendering. Select inherits Input but carries its own options.
+        def listing_inline_text(body_class, node)
+          case node
+          when Metanorma::Document::Elements::Del then ""
+          when Metanorma::Document::Components::TextElements::RubyElement
+            ruby_text(node) { |fn| body_class.listing_part(fn) }
+          when Metanorma::Document::Elements::Select
+            inline_child_text("select", node)
+          when Metanorma::Document::Elements::Input
+            inline_child_text("input", node).to_s
+          else
+            # FnElement exposes its blocks separately from element_order.
+            # Keep the typed listing renderer for footnotes at any depth.
+            return body_class.listing_part(node) unless text_inlines?(node)
+
+            flatten_inline_text(node) { |fn| body_class.listing_part(fn) }.to_s
+          end
         end
 
         # A semx rendering's text; a bare rendered link (no link text)
@@ -595,7 +663,7 @@ module Metanorma
           link = Metanorma::Document::Components::Inline::LinkElement
           parts = []
           semx.each_mixed_content do |child|
-            text = body_class.listing_part(child)
+            text = listing_inline_text(body_class, child)
             text = child.target.to_s if child.is_a?(link) && text.strip.empty?
             parts << text
           end

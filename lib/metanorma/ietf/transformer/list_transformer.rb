@@ -78,6 +78,18 @@ module Metanorma
           li = Rfcxml::V3::Li.new
           li.anchor = to_ncname(anchor_for(item)) if anchor_for(item)
 
+          src_order = item.element_order
+          if text_inlines?(item)
+            if src_order.any? { |e| LI_CHILD_MAP.key?(e.element_tag) }
+              append_mixed_blocks(li, item, src_order, LI_CHILD_MAP) do |k, v|
+                li_child_results(k, v)
+              end
+            else
+              build_interleaved_content(li, item, src_order)
+            end
+            return li
+          end
+
           text = item.text
           if text.nil? || (text.is_a?(Array) && text.empty?)
             text = item.content_text
@@ -93,18 +105,10 @@ end
             li.content = [text_val] unless text_val.nil? || text_val.empty?
           end
 
-          src_order = item.element_order
           if src_order&.any? { |e| !e.text? }
             counters = Hash.new(0)
             src_order.each do |e|
-              next if e.text?
-
-              tag = e.element_tag
-              idx = counters[tag]
-              counters[tag] += 1
-              attr = LI_CHILD_MAP[tag] or next
-              child = to_array(model_attr(item, attr))[idx] or next
-              append_li_results(li, li_child_results(attr, child))
+              append_li_block(li, item, e.element_tag, counters) unless e.text?
             end
           else
             LI_CHILD_MAP.each_value do |attr|
@@ -124,6 +128,13 @@ end
           end
 
           li
+        end
+
+        def append_li_block(li, item, tag, counters)
+          attr = LI_CHILD_MAP[tag] or return
+          child = to_array(model_attr(item, attr))[counters[tag]]
+          counters[tag] += 1
+          append_li_results(li, li_child_results(attr, child)) if child
         end
 
         def li_child_results(attr, child)

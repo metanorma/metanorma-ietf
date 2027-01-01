@@ -21,6 +21,8 @@ module Metanorma
         autoload :FigureTransformer,
                  "metanorma/ietf/transformer/figure_transformer"
         autoload :TermTransformer, "metanorma/ietf/transformer/term_transformer"
+        autoload :PrefatoryBlockTransformer,
+                 "metanorma/ietf/transformer/prefatory_block_transformer"
         autoload :ReferenceTransformer,
                  "metanorma/ietf/transformer/reference_transformer"
         autoload :AnnotationTransformer,
@@ -40,6 +42,7 @@ module Metanorma
         include TableTransformer
         include FigureTransformer
         include TermTransformer
+        include PrefatoryBlockTransformer
         include ReferenceTransformer
         include AnnotationTransformer
         include CleanupTransformer
@@ -197,12 +200,13 @@ module Metanorma
         # caller that flattens to it drops child-element text outright
         # (#292); this is the text-at-minimum fallback for carriers
         # with no inline home (labels, dropped inlines).
-        def flatten_inline_text(node)
+        # An optional block renders footnotes for contexts such as listings.
+        def flatten_inline_text(node, &)
           return nil unless node
 
           order = node.respond_to?(:element_order) ? node.element_order : nil
           if order&.any?
-            joined = flatten_ordered_text(node, order)
+            joined = flatten_ordered_text(node, order, &)
             # the order walk can come up empty when this vintage
             # carries the text runs outside the element order (the
             # pipeline's lutaml config changes the shape) - fall back
@@ -212,7 +216,7 @@ module Metanorma
           ls_text(node)
         end
 
-        def flatten_ordered_text(node, order)
+        def flatten_ordered_text(node, order, &)
           counters = Hash.new(0)
           order.map do |e|
             if e.text?
@@ -223,7 +227,7 @@ module Metanorma
               counters[tag] += 1
               child = node.respond_to?(tag) &&
                 to_array(node.public_send(tag))[idx]
-              child ? flatten_inline_text(child).to_s : ""
+              child ? inline_child_text(tag, child, &).to_s : ""
             end
           end.join
         end
@@ -278,13 +282,14 @@ module Metanorma
           # the text-XOR-children shape dropped the children whenever
           # own text was non-empty (#292) — interleave in source order
           order = model.respond_to?(:element_order) ? model.element_order : nil
-          if order&.any? { |e| !e.text? } &&
-              order.any? { |e| e.text? && !e.text_content.to_s.strip.empty? }
+          if text_inlines?(model) || (order&.any? { |e| !e.text? } &&
+              order.any? { |e| e.text? && !e.text_content.to_s.strip.empty? })
             return build_mixed_simple_inline(elem, model, order)
           end
 
           val = ls_text(model)
-          if val && !val.empty?
+          # Indentation around a nested link is not its display label.
+          if val && !val.strip.empty?
             elem.content = [val]
           elsif !build_nested_inline(elem, model)
             # nested inline (em > strong, tt > link): the own-text is
@@ -312,8 +317,13 @@ module Metanorma
           fragments = []
           counters = Hash.new(0)
           built_children = 0
-          order.each do |e|
+          order.each_with_index do |e, index|
             if e.text?
+              # Ignore indentation around nested markup, keeping the
+              # whitespace between two authored inline children.
+              edge = index.zero? || index == order.size - 1
+              next if edge && e.text_content.to_s.match?(/\A\s*\n\s*\z/)
+
               fragments << e.text_content.to_s
               track_text_order(elem, e.text_content.to_s)
               next
@@ -336,7 +346,7 @@ module Metanorma
               # no v3 home in this container (strong inside em, link
               # inside em): keep the child's text - structure is
               # unrepresentable, content is not (#292)
-              text = flatten_inline_text(child)
+              text = inline_child_text(tag, child)
               if text && !text.empty?
                 fragments << text
                 track_text_order(elem, text)
@@ -391,10 +401,7 @@ module Metanorma
           end
           links.each do |l|
             # a bare link renders as its target text (N4)
-            text = ls_text(l)
-            if (text.nil? || text.empty?) && l.respond_to?(:target)
-              text = l.target.to_s
-            end
+            text = inline_child_text("link", l)
             next if text.nil? || text.empty?
 
             elem.content = to_array(elem.content) + [text]

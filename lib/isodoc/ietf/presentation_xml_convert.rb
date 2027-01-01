@@ -58,6 +58,11 @@ module IsoDoc
       # <index> elements survive to the transformer.
       def index(docxml); end
 
+      # The shared image pass overwrites authored SVG scaling with
+      # "xMidYMin slice", which SVG-1.2-RFC.rng rejects. Leave scaling
+      # to the RFC artwork renderer.
+      def svg_scale(_elem); end
+
       # Grammar epic (metanorma-model-iso#144, standoc#1229, unreleased
       # emitter): unresolved term/symbol references arrive as
       # <concept><errormsg>…</errormsg></concept> instead of the old
