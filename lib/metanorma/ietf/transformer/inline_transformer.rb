@@ -27,16 +27,18 @@ module Metanorma
           end
         end
 
-        def inline_child_text(tag, child)
+        def inline_child_text(tag, child, &)
+          return yield(child) if tag == "fn" && block_given?
+
           case tag
           # RFC v3 has no change marks. Keep additions through the
           # regular descendant walk and omit the entire deleted subtree.
           when "del" then nil
           when "link"
-            label = flatten_inline_text(child)
+            label = flatten_inline_text(child, &)
             label.to_s.strip.empty? ? model_attr(child, :target).to_s : label
           when "callout" then "<#{ls_text(child)}>"
-          when "ruby" then ruby_text(child)
+          when "ruby" then ruby_text(child, &)
           when "input", "textarea"
             child.value.to_s unless %w[hidden password].include?(child.type)
           when "select"
@@ -44,14 +46,14 @@ module Metanorma
               option.content.to_s.empty? ? option.value : option.content
             end
             options.empty? ? child.value.to_s : options.join(", ")
-          else flatten_inline_text(child)
+          else flatten_inline_text(child, &)
           end
         end
 
         # Semantic ruby carries the reading as an attribute. Presentation
         # splits the same content into rb and rt elements.
-        def ruby_text(node)
-          base = flatten_inline_text(node.ruby_base || node)
+        def ruby_text(node, &)
+          base = flatten_inline_text(node.ruby_base || node, &)
           reading = node.pronunciation&.value || node.annotation&.value ||
             to_array(node.ruby_text).join(" ")
           reading.to_s.empty? ? base : "#{base} (#{reading})"

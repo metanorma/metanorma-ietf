@@ -156,32 +156,23 @@ module Metanorma
           rowspan = cell_node.rowspan
           tc.rowspan = rowspan.to_s if rowspan && rowspan.to_i > 1
 
-          get_paragraphs(cell_node).each do |p|
-            t = transform_paragraph(p)
-            safe_append(tc, :t, t) if t
-          end
-
-          cell_order = if cell_node.respond_to?(:element_order)
-                         cell_node.element_order
-                       end
-          if cell_order && cell_order.any? do |e|
-            !e.text? && CELL_BLOCK_MAP.key?(e.element_tag)
-          end
-            # #295: block content in cells (an AsciiDoc a| cell) used
-            # to serialise as an EMPTY cell — the interleave path only
-            # knew inline tags. Blocks walk in source order; block
-            # kinds without a v3 td home go through safe_append's
-            # warn-and-drop rather than vanishing silently.
-            build_cell_blocks(tc, cell_node, cell_order)
-          elsif cell_order && cell_order.any? { |e| !e.text? }
+          order = model_attr(cell_node, :element_order)
+          if order&.any? { |e| CELL_BLOCK_MAP.key?(e.element_tag) }
+            append_mixed_blocks(tc, cell_node, order, CELL_BLOCK_MAP) do |k, v|
+              cell_child_results(k, v)
+            end
+          elsif order&.any? { |e| !e.text? }
             # mixed cell content: keep inline elements (fn, stem, em …)
             # in place instead of joining the bare text runs (WS3)
-            build_interleaved_content(tc, cell_node, cell_order)
-          elsif cell_node.text
-            # Table cells use .text attribute (Array of String)
-            text_val = cell_node.text
-            text_val = text_val.join if text_val.is_a?(Array)
-            tc.content = [text_val] if !text_val.to_s.strip.empty?
+            build_interleaved_content(tc, cell_node, order)
+          else
+            # Without an order, paragraphs have no entries to walk.
+            get_paragraphs(cell_node).each do |p|
+              t = transform_paragraph(p)
+              safe_append(tc, :t, t) if t
+            end
+            text = to_array(cell_node.text).join
+            tc.content = [text] unless text.strip.empty?
           end
 
           tc
@@ -199,22 +190,6 @@ module Metanorma
           "formula" => :formula,
           "note" => :note,
         }.freeze
-
-        def build_cell_blocks(tc, cell_node, cell_order)
-          counters = Hash.new(0)
-          cell_order.each do |e|
-            next if e.text?
-
-            tag = e.element_tag
-            idx = counters[tag]
-            counters[tag] += 1
-            attr = CELL_BLOCK_MAP[tag] or next
-            child = to_array(model_attr(cell_node, attr))[idx] or next
-            cell_child_results(attr, child).compact.each do |r|
-              append_ordered(tc, example_result_tag(r), r)
-            end
-          end
-        end
 
         def cell_child_results(attr, child)
           case attr

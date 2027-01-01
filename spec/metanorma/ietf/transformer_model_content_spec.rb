@@ -80,6 +80,42 @@ RSpec.describe Metanorma::Ietf::Transformer do
         XML
       end
 
+      def mixed_cells
+        <<~XML
+          <clause id="c"><title>Cells</title>
+          <table><thead><tr>
+            <th>Start <callout target="a">1</callout><p>Heading</p><callout target="b">2</callout> end</th>
+          </tr></thead><tbody><tr>
+            <td><p>Body</p>See <callout target="c">3</callout><ul><li>Item</li></ul><callout target="d">4</callout></td>
+          </tr></tbody></table>
+          </clause>
+        XML
+      end
+
+      it "interleaves callouts and blocks in header and body cells" do
+        result = render_sections(mixed_cells, presentation: presentation)
+        cells = result.xpath(".//th | .//td").map { |c| normalized(c) }
+        expect(cells).to eq(["Start <1> Heading <2> end",
+                             "Body See <3> Item <4>"])
+      end
+
+      def listing_with_footnotes
+        <<~XML
+          <clause id="c"><title>Code</title>
+          <sourcecode><body><strong>Start <identifier>ID</identifier> <fn reference="1"><p>First <em>note</em></p><p>Second paragraph</p></fn> end</strong></body></sourcecode>
+          <sourcecode><body><span><em>Before <fn reference="2"><p>Another note</p></fn></em> <callout target="a">2</callout> after</span></body></sourcecode>
+          </clause>
+        XML
+      end
+
+      it "keeps footnote blocks beside new inlines in formatted listings" do
+        result = render_sections(listing_with_footnotes,
+                                 presentation: presentation)
+        lines = result.xpath(".//sourcecode").map { |line| normalized(line) }
+        expect(lines).to eq(["Start ID First note Second paragraph end",
+                             "Before Another note <2> after"])
+      end
+
       it "keeps listing choices and the authored text of rendered links" do
         result = render_sections(listing, presentation: presentation)
         expect(normalized(result.at_xpath(".//sourcecode")))

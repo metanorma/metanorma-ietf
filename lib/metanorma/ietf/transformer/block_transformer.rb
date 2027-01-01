@@ -64,6 +64,41 @@ module Metanorma
           t
         end
 
+        # In RFC list items and table cells, inline runs beside blocks
+        # need their own paragraphs. The indices span the entire container.
+        def append_mixed_blocks(parent, node, order, block_map)
+          counters = Hash.new(0)
+          runs = order.chunk { |e| block_map.key?(e.element_tag) }
+          runs.each do |blocks, run|
+            unless blocks
+              append_inline_paragraph(parent, node, run, counters)
+              next
+            end
+
+            run.each do |entry|
+              tag = entry.element_tag
+              attr = block_map.fetch(tag)
+              child = to_array(model_attr(node, attr))[counters[tag]]
+              counters[tag] += 1
+              next unless child
+
+              yield(attr, child).compact.each do |result|
+                append_ordered(parent, example_result_tag(result), result)
+              end
+            end
+          end
+        end
+
+        def append_inline_paragraph(parent, node, run, counters)
+          t = Rfcxml::V3::Text.new
+          build_interleaved_content(t, node, run, counters: counters)
+          # Indentation between adjacent blocks is not a paragraph.
+          visible = t.element_order&.any? do |e|
+            !e.text? || !e.text_content.to_s.strip.empty?
+          end
+          append_ordered(parent, :t, t) if visible
+        end
+
         def build_interleaved_content(text_elem, p_node, src_order,
                                       builder: :build_inline_element,
                                       counters: Hash.new(0))
@@ -608,15 +643,17 @@ module Metanorma
           case node
           when Metanorma::Document::Elements::Del then ""
           when Metanorma::Document::Components::TextElements::RubyElement
-            ruby_text(node)
+            ruby_text(node) { |fn| body_class.listing_part(fn) }
           when Metanorma::Document::Elements::Select
             inline_child_text("select", node)
           when Metanorma::Document::Elements::Input
             inline_child_text("input", node).to_s
           else
-            return flatten_inline_text(node).to_s if text_inlines?(node)
+            # FnElement exposes its blocks separately from element_order.
+            # Keep the typed listing renderer for footnotes at any depth.
+            return body_class.listing_part(node) unless text_inlines?(node)
 
-            body_class.listing_part(node)
+            flatten_inline_text(node) { |fn| body_class.listing_part(fn) }.to_s
           end
         end
 

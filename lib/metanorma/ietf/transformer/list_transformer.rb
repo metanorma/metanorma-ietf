@@ -81,7 +81,9 @@ module Metanorma
           src_order = item.element_order
           if text_inlines?(item)
             if src_order.any? { |e| LI_CHILD_MAP.key?(e.element_tag) }
-              append_mixed_li_children(li, item, src_order)
+              append_mixed_blocks(li, item, src_order, LI_CHILD_MAP) do |k, v|
+                li_child_results(k, v)
+              end
             else
               build_interleaved_content(li, item, src_order)
             end
@@ -126,33 +128,6 @@ end
           end
 
           li
-        end
-
-        # RFC v3 li takes either inline content or blocks. In a block
-        # item each inline run needs its own t, but the source collections
-        # and their indices span the entire item.
-        def append_mixed_li_children(li, item, order)
-          counters = Hash.new(0)
-          runs = order.chunk { |e| LI_CHILD_MAP.key?(e.element_tag) }
-          runs.each do |blocks, run|
-            if blocks
-              run.each do |entry|
-                append_li_block(li, item, entry.element_tag, counters)
-              end
-            else
-              append_li_paragraph(li, item, run, counters)
-            end
-          end
-        end
-
-        def append_li_paragraph(li, item, run, counters)
-          t = Rfcxml::V3::Text.new
-          build_interleaved_content(t, item, run, counters: counters)
-          # Indentation between adjacent blocks is not a paragraph.
-          visible = t.element_order&.any? do |e|
-            !e.text? || !e.text_content.to_s.strip.empty?
-          end
-          append_ordered(li, :t, t) if visible
         end
 
         def append_li_block(li, item, tag, counters)

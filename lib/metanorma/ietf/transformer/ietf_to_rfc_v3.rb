@@ -200,12 +200,13 @@ module Metanorma
         # caller that flattens to it drops child-element text outright
         # (#292); this is the text-at-minimum fallback for carriers
         # with no inline home (labels, dropped inlines).
-        def flatten_inline_text(node)
+        # An optional block renders footnotes for contexts such as listings.
+        def flatten_inline_text(node, &)
           return nil unless node
 
           order = node.respond_to?(:element_order) ? node.element_order : nil
           if order&.any?
-            joined = flatten_ordered_text(node, order)
+            joined = flatten_ordered_text(node, order, &)
             # the order walk can come up empty when this vintage
             # carries the text runs outside the element order (the
             # pipeline's lutaml config changes the shape) - fall back
@@ -215,7 +216,7 @@ module Metanorma
           ls_text(node)
         end
 
-        def flatten_ordered_text(node, order)
+        def flatten_ordered_text(node, order, &)
           counters = Hash.new(0)
           order.map do |e|
             if e.text?
@@ -226,7 +227,7 @@ module Metanorma
               counters[tag] += 1
               child = node.respond_to?(tag) &&
                 to_array(node.public_send(tag))[idx]
-              child ? inline_child_text(tag, child).to_s : ""
+              child ? inline_child_text(tag, child, &).to_s : ""
             end
           end.join
         end
