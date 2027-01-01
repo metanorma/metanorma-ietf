@@ -30,6 +30,24 @@ RSpec.describe Metanorma::Ietf::Transformer do
         lines = xml.xpath(".//artwork | .//sourcecode").map(&:text)
         expect(lines).to eq(["Acode<1>B", "xtoken<2>y"])
       end
+
+      it "uses nested link labels and reserves the URL for bare links" do
+        labels = render_sections(link_paragraph, presentation: presentation)
+          .xpath(".//tt | .//em | .//strong").map(&:text)
+        expect(labels).to eq(["FID", "base (reading)", "https://example.org"])
+      end
+
+      def link_paragraph
+        <<~XML
+          <clause id="links"><title>Links</title>
+          <p><tt><link target="https://example.org"><identifier>FID</identifier></link></tt>
+          <em>
+            <link target="https://example.org"><ruby><ruby-pronunciation value="reading"/>base</ruby></link>
+          </em>
+          <strong><link target="https://example.org"/></strong></p>
+          </clause>
+        XML
+      end
     end
   end
 
@@ -96,6 +114,32 @@ RSpec.describe Metanorma::Ietf::Transformer do
       transformer = described_class::IetfToRfcV3.new(nil)
       output = transformer.transform_list_item(item).to_xml
       expect(Nokogiri::XML(output).root.text).to eq("See Item<3>base")
+    end
+
+    context "with a nested list between inline runs" do
+      let(:output) do
+        components = Metanorma::Document::Components
+        list = components::Lists::UnorderedList.from_xml(
+          "<ul><li>nested</li></ul>",
+        )
+        item.unordered_lists = [list]
+        order = described_class::OrderTracker
+        order.track_element(item, :ul)
+        order.track_text(item, "Then ")
+        id = components::Inline::IdentifierElement.new(text: ["Next"])
+        marker = components::ReferenceElements::Callout.new(text: ["4"])
+        order.append_ordered(item, :identifier, id)
+        order.append_ordered(item, :callout, marker)
+        transformer = described_class::IetfToRfcV3.new(nil)
+        transformer.transform_list_item(item).to_xml
+      end
+
+      it "wraps each inline run in a paragraph in source order" do
+        expect(output).to be_xml_equivalent_to(
+          "<li><t>See Item&lt;3&gt;base</t><ul><li>nested</li></ul>" \
+          "<t>Then Next&lt;4&gt;</t></li>",
+        )
+      end
     end
   end
 

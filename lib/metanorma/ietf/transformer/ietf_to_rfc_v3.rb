@@ -287,7 +287,8 @@ module Metanorma
           end
 
           val = ls_text(model)
-          if val && !val.empty?
+          # Indentation around a nested link is not its display label.
+          if val && !val.strip.empty?
             elem.content = [val]
           elsif !build_nested_inline(elem, model)
             # nested inline (em > strong, tt > link): the own-text is
@@ -394,7 +395,7 @@ module Metanorma
           end
           links.each do |l|
             # a bare link renders as its target text (N4)
-            text = ls_text(l)
+            text = flatten_inline_text(l)
             if (text.nil? || text.empty?) && l.respond_to?(:target)
               text = l.target.to_s
             end

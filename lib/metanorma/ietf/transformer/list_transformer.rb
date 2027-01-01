@@ -78,6 +78,16 @@ module Metanorma
           li = Rfcxml::V3::Li.new
           li.anchor = to_ncname(anchor_for(item)) if anchor_for(item)
 
+          src_order = item.element_order
+          if text_inlines?(item)
+            if src_order.any? { |e| LI_CHILD_MAP.key?(e.element_tag) }
+              append_mixed_li_children(li, item, src_order)
+            else
+              build_interleaved_content(li, item, src_order)
+            end
+            return li
+          end
+
           text = item.text
           if text.nil? || (text.is_a?(Array) && text.empty?)
             text = item.content_text
@@ -93,23 +103,10 @@ end
             li.content = [text_val] unless text_val.nil? || text_val.empty?
           end
 
-          src_order = item.element_order
-          if text_inlines?(item) &&
-              src_order.none? { |e| LI_CHILD_MAP.key?(e.element_tag) }
-            build_interleaved_content(li, item, src_order)
-            return li
-          end
           if src_order&.any? { |e| !e.text? }
             counters = Hash.new(0)
             src_order.each do |e|
-              next if e.text?
-
-              tag = e.element_tag
-              idx = counters[tag]
-              counters[tag] += 1
-              attr = LI_CHILD_MAP[tag] or next
-              child = to_array(model_attr(item, attr))[idx] or next
-              append_li_results(li, li_child_results(attr, child))
+              append_li_block(li, item, e.element_tag, counters) unless e.text?
             end
           else
             LI_CHILD_MAP.each_value do |attr|
@@ -129,6 +126,40 @@ end
           end
 
           li
+        end
+
+        # RFC v3 li takes either inline content or blocks. In a block
+        # item each inline run needs its own t, but the source collections
+        # and their indices span the entire item.
+        def append_mixed_li_children(li, item, order)
+          counters = Hash.new(0)
+          runs = order.chunk { |e| LI_CHILD_MAP.key?(e.element_tag) }
+          runs.each do |blocks, run|
+            if blocks
+              run.each do |entry|
+                append_li_block(li, item, entry.element_tag, counters)
+              end
+            else
+              append_li_paragraph(li, item, run, counters)
+            end
+          end
+        end
+
+        def append_li_paragraph(li, item, run, counters)
+          t = Rfcxml::V3::Text.new
+          build_interleaved_content(t, item, run, counters: counters)
+          # Indentation between adjacent blocks is not a paragraph.
+          visible = t.element_order&.any? do |e|
+            !e.text? || !e.text_content.to_s.strip.empty?
+          end
+          append_ordered(li, :t, t) if visible
+        end
+
+        def append_li_block(li, item, tag, counters)
+          attr = LI_CHILD_MAP[tag] or return
+          child = to_array(model_attr(item, attr))[counters[tag]]
+          counters[tag] += 1
+          append_li_results(li, li_child_results(attr, child)) if child
         end
 
         def li_child_results(attr, child)

@@ -64,10 +64,9 @@ module Metanorma
           t
         end
 
-        def build_interleaved_content(text_elem, p_node, src_order)
+        def build_interleaved_content(text_elem, p_node, src_order,
+                                      counters: Hash.new(0))
           content_fragments = []
-
-          counters = Hash.new(0)
           prev_was_inline = false
 
           src_order.each_with_index do |e, _i|
