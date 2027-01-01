@@ -49,7 +49,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency "plurimath"
   spec.add_dependency "relaton", "~> 3.1.30"
   spec.add_dependency "rfcxml"
-  spec.add_dependency "vectory"
 
   spec.metadata["rubygems_mfa_required"] = "true"
 end
