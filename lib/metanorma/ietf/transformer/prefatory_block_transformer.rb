@@ -151,7 +151,7 @@ module Metanorma
         }.freeze
 
         def append_provision(section, tag, provision)
-          title = ls_text(provision.title)
+          title = flatten_inline_text(provision.title)
           label = [tag.capitalize, provision.identifier, title]
           append_prefatory_text(section, label.compact.join(" "), provision)
           each_mapped_child(provision, PROVISION_CHILDREN) do |kind, child|

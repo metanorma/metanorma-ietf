@@ -38,6 +38,10 @@ module Metanorma
               counters[tag] += 1
               case tag
               when "svg"
+                # The model retains only the first SVG even when
+                # element_order records multiple direct drawings.
+                next unless idx.zero?
+
                 artwork = inline_svg_artwork(figure_node)
                 if artwork
                   safe_append(figure, :artwork, artwork)

@@ -38,6 +38,23 @@ RSpec.describe "IETF figure and image content (#296, #305)" do
     end
   end
 
+  it "does not repeat the first drawing for a second direct SVG" do
+    input = <<~XML
+      #{BLANK_HDR}
+      <sections><clause id="body"><title>Body</title>
+      <figure id="f"><name>Cap</name>
+        <svg xmlns="http://www.w3.org/2000/svg"><circle r="1"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg"><circle r="2"/></svg>
+      </figure>
+      </clause></sections></metanorma>
+    XML
+    out = Metanorma::Ietf::Transformer.convert(input, presentation: false)
+    xml = Nokogiri::XML(out, &:strict)
+    ns = { "s" => "http://www.w3.org/2000/svg" }
+    circles = xml.xpath("//figure[@anchor='f']/artwork/s:svg/s:circle", ns)
+    expect(circles.map { |circle| circle["r"] }.count("1")).to eq(1)
+  end
+
   it "folds subfigure content into the parent figure" do
     # was pending: subfigure fold inputs were parse-ghosted (#296/#303);
     # FigureBlock maps the subfigures now

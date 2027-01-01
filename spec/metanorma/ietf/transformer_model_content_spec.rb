@@ -9,6 +9,7 @@ RSpec.describe Metanorma::Ietf::Transformer do
     Nokogiri::XML(output, &:strict).at_xpath("//middle")
   end
 
+  section_types = %w[terms definitions]
   [true, false].each do |presentation|
     context "with presentation=#{presentation}" do
       let(:xml) do
@@ -76,6 +77,43 @@ RSpec.describe Metanorma::Ietf::Transformer do
         lines = render_sections(changes, presentation: presentation)
           .xpath(".//artwork | .//sourcecode").map(&:text)
         expect(lines).to eq(["SHA-256", "SHA-256"])
+      end
+
+      section_types.each do |section|
+        it "keeps marked-up provision titles in #{section}" do
+          result = render_sections(provisions(section),
+                                   presentation: presentation)
+          path = ".//section[@anchor='g']/t[@anchor]"
+          labels = result.xpath(path).map(&:text)
+          expect(labels).to eq(provision_labels)
+        end
+      end
+
+      def provisions(section)
+        <<~XML
+          <#{section} id="g"><title>Glossary</title>
+          <requirement id="r" model="default">
+            <title>Servers <strong>must</strong> use <em>strong</em> keys</title>
+            <identifier>/a</identifier><description><p>D</p></description>
+          </requirement>
+          <recommendation id="rec" model="default">
+            <title>Servers <em>should</em> rotate keys</title>
+            <identifier>/b</identifier><description><p>E</p></description>
+          </recommendation>
+          <permission id="perm" model="default">
+            <title>Servers <strong>may</strong> cache keys</title>
+            <identifier>/c</identifier><description><p>F</p></description>
+          </permission>
+          </#{section}>
+        XML
+      end
+
+      def provision_labels
+        [
+          "Requirement /a Servers must use strong keys",
+          "Recommendation /b Servers should rotate keys",
+          "Permission /c Servers may cache keys",
+        ]
       end
 
       def link_paragraph
@@ -184,7 +222,7 @@ RSpec.describe Metanorma::Ietf::Transformer do
     end
   end
 
-  %w[terms definitions].each do |tag|
+  section_types.each do |tag|
     context "with prefatory blocks in #{tag}" do
       let(:section) do
         xml = render_sections(<<~XML)
