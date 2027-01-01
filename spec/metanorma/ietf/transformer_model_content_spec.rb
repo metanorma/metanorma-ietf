@@ -273,6 +273,36 @@ RSpec.describe Metanorma::Ietf::Transformer do
       end
 
       section_types.each do |section|
+        context "with floating titles in #{section}" do
+          let(:xml) do
+            input = <<~XML
+              #{BLANK_HDR_AUTHOR}<sections>
+              <#{section} id="g"><title>Glossary</title>
+                <p>a</p><floating-title id="ft" depth="2">FT</floating-title>
+                <p>b</p><floating-title depth="2">Second</floating-title>
+                <p type="floating-title" id="alone">Standalone</p>
+              </#{section}></sections></metanorma>
+            XML
+            output = described_class.convert(input, presentation: presentation)
+            Nokogiri::XML(output, &:strict)
+          end
+
+          it "emits each title once and keeps standalone paragraphs" do
+            nodes = xml.xpath("//section[@anchor='g']/t")
+            expect(nodes.map { |t| [t["anchor"], t.text] }).to eq(
+              [[nil, "a"], ["ft", "FT"], [nil, "b"], [nil, "Second"],
+               ["alone", "Standalone"]],
+            )
+          end
+
+          it "produces valid RFC XML with unique anchors" do
+            schema = File.open("lib/metanorma/ietf/schema/v3.rng") do |file|
+              Nokogiri::XML::RelaxNG(file)
+            end
+            expect(schema.validate(xml)).to be_empty
+          end
+        end
+
         it "keeps marked-up provision titles in #{section}" do
           result = render_sections(provisions(section),
                                    presentation: presentation)

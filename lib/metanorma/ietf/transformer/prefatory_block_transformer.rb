@@ -40,9 +40,22 @@ module Metanorma
           track_element_order(section, :name, section.name) if section.name
           mapping = PREFATORY_BLOCKS
           mapping = mapping.merge("p" => :p) if node.respond_to?(:p)
+          previous = nil
           each_mapped_child(node, mapping) do |tag, child|
-            append_prefatory_block(section, tag, child)
+            unless floating_title_copy?(previous, tag, child)
+              append_prefatory_block(section, tag, child)
+            end
+            previous = tag
           end
+        end
+
+        # Presentation follows the authored title with a p containing
+        # its semx rendering. Generated IDs can differ between the two.
+        def floating_title_copy?(previous, tag, child)
+          return false unless previous == "floating-title" && tag == "p"
+          return false unless child.type_attr == "floating-title"
+
+          to_array(child.semx).any? { |s| s.element_attr == "floating-title" }
         end
 
         def append_prefatory_block(section, tag, child)
