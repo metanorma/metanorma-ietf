@@ -326,9 +326,27 @@ module Metanorma
           svg = model_attr(node, :inline_svg)
           return if svg.to_s.strip.empty?
 
+          svg_artwork(artwork, svg)
+        end
+
+        def svg_artwork(artwork, svg)
           artwork.type = "svg"
-          artwork.content = svg
+          artwork.content = rfc_svg_content(svg)
           artwork
+        end
+
+        # Inline and decoded drawings can also come from already presented
+        # XML. Omit unsupported scaling so the SVG default applies.
+        def rfc_svg_content(svg)
+          return svg unless svg.include?("preserveAspectRatio")
+
+          root = Moxml.parse(svg).root
+          ratio = root["preserveAspectRatio"]
+          return svg unless ratio
+          return svg if /\A(none|xMidYMid)(\s+meet)?\z/.match?(ratio.strip)
+
+          root.remove_attribute("preserveAspectRatio")
+          root.to_xml
         end
 
         def transform_image_to_artwork(img_node)
@@ -362,9 +380,7 @@ module Metanorma
               begin
                 encoded = src.sub(%r{\Adata:image/svg\+xml;base64,}, "")
                 decoded = Base64.decode64(encoded)
-                artwork.type = "svg"
-                artwork.content = decoded
-                return artwork
+                return svg_artwork(artwork, decoded)
               rescue StandardError
                 # Fall through to use src as-is
               end
@@ -373,9 +389,7 @@ module Metanorma
                 encoded = src.sub(%r{\Adata:image/svg\+xml[;,]}, "")
                 require "cgi"
                 decoded = CGI.unescape(encoded)
-                artwork.type = "svg"
-                artwork.content = decoded
-                return artwork
+                return svg_artwork(artwork, decoded)
               rescue StandardError
                 # Fall through
               end
