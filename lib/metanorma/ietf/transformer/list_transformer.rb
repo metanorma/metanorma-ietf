@@ -94,6 +94,11 @@ end
           end
 
           src_order = item.element_order
+          if text_inlines?(item) &&
+              src_order.none? { |e| LI_CHILD_MAP.key?(e.element_tag) }
+            build_interleaved_content(li, item, src_order)
+            return li
+          end
           if src_order&.any? { |e| !e.text? }
             counters = Hash.new(0)
             src_order.each do |e|

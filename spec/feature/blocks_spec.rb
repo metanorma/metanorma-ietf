@@ -349,10 +349,6 @@ RSpec.describe "IETF block rendering (WS3)" do
   end
 
   it "processes figures with raw svg" do
-    # MODEL GAP (0.2.9): raw inline <svg> parses to an empty image
-    # entry, so no artwork content survives (the empty <artwork/> is
-    # suppressed); caption <em> is likewise parse-ghosted. Re-test on
-    # 0.4.x. Data-URI SVG (the corpus form) works — see antioch.
     input = <<~INPUT
           <metanorma xmlns="https://www.metanorma.org/ns/standoc">
           <sections><clause id="blockclause"><title>Blocks</title>
@@ -385,7 +381,12 @@ RSpec.describe "IETF block rendering (WS3)" do
             <name>Blocks</name>
             <figure anchor="figureA-1">
               <name>Split-it-right <em>sample</em> divider</name>
-              <artwork src=""/>
+              <artwork type="svg">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMin slice">
+                  <circle fill="#009" r="45" cx="50" cy="50"/>
+                  <path d="M33,26H78A37,37,0,0,1,33,83V57H59V43H33Z" fill="#FFF"/>
+                </svg>
+              </artwork>
             </figure>
           </section>
         </middle>

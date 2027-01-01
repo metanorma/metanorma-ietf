@@ -192,6 +192,15 @@ module Metanorma
           simple = build_simple_inline(p_node, tag, idx)
           return simple if simple
 
+          if InlineTransformer::TEXT_INLINES.include?(tag) ||
+              %w[add del].include?(tag)
+            child = to_array(p_node.public_send(tag))[idx]
+            return unless child
+            return if %w[add del].include?(tag) && !text_inlines?(child)
+
+            return inline_child_text(tag, child)
+          end
+
           return build_dropped_inline(p_node, tag, idx) if
             DROPPED_INLINE_TAGS.include?(tag)
 
@@ -233,6 +242,7 @@ module Metanorma
           return nil unless coll.is_a?(Array) && coll[idx]
 
           elem = coll[idx]
+          return flatten_inline_text(elem) if text_inlines?(elem)
           return nil unless elem.class_attr == "bcp14"
 
           bcp = Rfcxml::V3::Bcp14.new
@@ -575,14 +585,26 @@ module Metanorma
           nodes = body.each_body_node.to_a
           rendered = nodes.grep(inline::SemxElement)
             .map { |s| s.source.to_s }.reject(&:empty?)
-          nodes.map do |node|
+          nodes.each_with_index.map do |node, index|
             case node
             when String then node
             when body.class::Comment then "<!--#{node.text}-->"
             when inline::BrElement then "\n"
             when inline::SemxElement then semx_listing_text(body.class, node)
+            when inline::FmtIdentifierElement
+              # Presentation pairs the semantic identifier with its
+              # display copy. A standalone display still carries text.
+              previous = nodes[index - 1] if index.positive?
+              next "" if previous.is_a?(inline::IdentifierElement)
+
+              body.class.listing_part(node)
+            when Metanorma::Document::Components::TextElements::RubyElement
+              ruby_text(node)
+            when Metanorma::Document::Elements::Input
+              inline_child_text("input", node)
             else
-              next "" if node.respond_to?(:id) && rendered.include?(node.id.to_s)
+              next "" if rendered.include?(model_attr(node, :id).to_s)
+              next flatten_inline_text(node) if text_inlines?(node)
 
               body.class.listing_part(node)
             end

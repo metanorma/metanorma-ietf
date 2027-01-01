@@ -1,0 +1,157 @@
+# frozen_string_literal: true
+
+require "spec_helper"
+
+RSpec.describe Metanorma::Ietf::Transformer do
+  def render_sections(sections, presentation: false)
+    input = "#{BLANK_HDR}<sections>#{sections}</sections></metanorma>"
+    output = described_class.convert(input, presentation: presentation)
+    Nokogiri::XML(output, &:strict).at_xpath("//middle")
+  end
+
+  [true, false].each do |presentation|
+    context "with presentation=#{presentation}" do
+      let(:xml) do
+        render_sections(<<~XML, presentation: presentation)
+          <clause id="body"><title>Body</title>
+          <p>Use <tt><identifier>FID</identifier></tt> and <em>read <ruby><ruby-pronunciation value="reading"/>base</ruby></em>.</p>
+          <pre>A<identifier>code</identifier><callout target="a">1</callout>B</pre>
+          <sourcecode id="listing"><body>x<identifier>token</identifier><callout target="b">2</callout>y</body></sourcecode>
+          </clause>
+        XML
+      end
+
+      it "keeps inline identifiers and ruby readings exactly once" do
+        expect(xml.at_xpath(".//t").text)
+          .to eq("Use FID and read base (reading).")
+      end
+
+      it "keeps literal and sourcecode markers in place" do
+        lines = xml.xpath(".//artwork | .//sourcecode").map(&:text)
+        expect(lines).to eq(["Acode<1>B", "xtoken<2>y"])
+      end
+    end
+  end
+
+  context "with form values and readings in listings" do
+    let(:xml) do
+      render_sections(<<~XML)
+        <clause id="body"><title>Body</title>
+        <sourcecode><body><label>Size</label>: <input value="2"/> <textarea value="bytes"/> <ruby><ruby-annotation value="unit"/>B</ruby></body></sourcecode>
+        <pre><label>Size</label>: <input value="2"/> <textarea value="bytes"/> <ruby><ruby-annotation value="unit"/>B</ruby></pre>
+        </clause>
+      XML
+    end
+
+    it "preserves the same text in both kinds of listing" do
+      lines = xml.xpath(".//artwork | .//sourcecode").map(&:text)
+      expect(lines).to eq(["Size: 2 bytes B (unit)"] * 2)
+    end
+  end
+
+  context "with text nested in inline elements" do
+    let(:xml) do
+      render_sections(<<~XML)
+        <clause id="body"><title>Body <identifier>A</identifier></title>
+        <p><xref target="body">See <identifier>ID</identifier></xref>
+          <link target="https://example.com"><ruby><rb>base</rb><rt>hint</rt></ruby></link>
+          <sub><label>Field <identifier>name</identifier></label>: <input value="abc"/> <textarea value="xyz"/></sub></p>
+        <table><tbody><tr><td>Cell <callout target="b">4</callout></td></tr></tbody></table>
+        </clause>
+      XML
+    end
+
+    it "carries titles and reference text" do
+      labels = xml.xpath("./section/name | .//xref | .//eref").map(&:text)
+      expect(labels).to eq(["Body A", "See ID", "base (hint)"])
+    end
+
+    it "keeps form labels and field values" do
+      expect(xml.at_xpath(".//sub").text).to eq("Field name: abc xyz")
+    end
+
+    it "retains callouts in table cells" do
+      expect(xml.at_xpath(".//td").text).to eq("Cell <4>")
+    end
+  end
+
+  # ListItem declares these attributes but its 3.6.30 XML mapping only
+  # populates a subset of the inline vocabulary. Exercise the typed input.
+  context "with a mixed-content list item" do
+    let(:item) do
+      components = Metanorma::Document::Components
+      node = components::Lists::ListItem.new
+      order = described_class::OrderTracker
+      order.track_text(node, "See ")
+      id = components::Inline::IdentifierElement.new(text: ["Item"])
+      marker = components::ReferenceElements::Callout.new(text: ["3"])
+      ruby = components::TextElements::RubyElement.new(text: ["base"])
+      order.append_ordered(node, :identifier, id)
+      order.append_ordered(node, :callout, marker)
+      order.append_ordered(node, :ruby, ruby)
+      node
+    end
+
+    it "interleaves the item text, identifier, callout and ruby base" do
+      transformer = described_class::IetfToRfcV3.new(nil)
+      output = transformer.transform_list_item(item).to_xml
+      expect(Nokogiri::XML(output).root.text).to eq("See Item<3>base")
+    end
+  end
+
+  %w[terms definitions].each do |tag|
+    context "with prefatory blocks in #{tag}" do
+      let(:section) do
+        xml = render_sections(<<~XML)
+          <#{tag} id="glossary"><title>Glossary</title>
+          <floating-title>Key <identifier>terms</identifier></floating-title>
+          <toc><ul><li><p>Contents entry</p></li></ul></toc>
+          <form><label>Choose <identifier>one</identifier></label>
+          <select><option>First</option><option>Second</option></select>
+          <textarea value="Comments"/></form>
+          <imagemap><figure><image src="map.png"/></figure>
+          <area><link target="https://example.com">Map key</link></area></imagemap>
+          <svgmap><figure><svg xmlns="http://www.w3.org/2000/svg"><path d="M1 2"/></svg></figure></svgmap>
+          <termsource>From <identifier>ABC</identifier></termsource>
+          <termsource><origin bibitemid="DOC"/></termsource>
+          <requirement id="req" model="default"><identifier>/req</identifier>
+            <description><p>Required <em>action</em></p></description></requirement>
+          <recommendation model="default"><description><p>Recommended action</p></description></recommendation>
+          <permission model="default"><description><p>Permitted action</p></description></permission>
+          </#{tag}>
+        XML
+        xml.at_xpath("./section[@anchor='glossary']")
+      end
+
+      it "preserves authored text and lists in source order" do
+        content = section.xpath("./t | ./ul").map { |node| node.text.strip }
+        expect(content).to eq(expected_content)
+      end
+
+      it "retains mapped artwork and links" do
+        paths = "./figure/artwork/@src | ./t/eref/@target | ./t/xref/@target"
+        expect(section.xpath(paths).map(&:value))
+          .to eq(["map.png", "https://example.com", "DOC"])
+      end
+
+      it "keeps the SVG from the SVG map" do
+        path = "./figure/artwork[@type='svg']/*"
+        expect(section.at_xpath(path).name).to eq("svg")
+      end
+
+      it "anchors the provision label" do
+        expect(section.at_xpath("./t[@anchor='req']").text)
+          .to eq("Requirement /req")
+      end
+    end
+  end
+
+  def expected_content
+    [
+      "Key terms", "Contents entry", "Choose one", "First, Second", "Comments",
+      "Map key", "From ABC", "[SOURCE: ]", "Requirement /req",
+      "Required action", "Recommendation", "Recommended action",
+      "Permission", "Permitted action"
+    ]
+  end
+end

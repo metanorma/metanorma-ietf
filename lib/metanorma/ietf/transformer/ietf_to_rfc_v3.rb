@@ -21,6 +21,8 @@ module Metanorma
         autoload :FigureTransformer,
                  "metanorma/ietf/transformer/figure_transformer"
         autoload :TermTransformer, "metanorma/ietf/transformer/term_transformer"
+        autoload :PrefatoryBlockTransformer,
+                 "metanorma/ietf/transformer/prefatory_block_transformer"
         autoload :ReferenceTransformer,
                  "metanorma/ietf/transformer/reference_transformer"
         autoload :AnnotationTransformer,
@@ -40,6 +42,7 @@ module Metanorma
         include TableTransformer
         include FigureTransformer
         include TermTransformer
+        include PrefatoryBlockTransformer
         include ReferenceTransformer
         include AnnotationTransformer
         include CleanupTransformer
@@ -223,7 +226,7 @@ module Metanorma
               counters[tag] += 1
               child = node.respond_to?(tag) &&
                 to_array(node.public_send(tag))[idx]
-              child ? flatten_inline_text(child).to_s : ""
+              child ? inline_child_text(tag, child).to_s : ""
             end
           end.join
         end
@@ -278,8 +281,8 @@ module Metanorma
           # the text-XOR-children shape dropped the children whenever
           # own text was non-empty (#292) — interleave in source order
           order = model.respond_to?(:element_order) ? model.element_order : nil
-          if order&.any? { |e| !e.text? } &&
-              order.any? { |e| e.text? && !e.text_content.to_s.strip.empty? }
+          if text_inlines?(model) || (order&.any? { |e| !e.text? } &&
+              order.any? { |e| e.text? && !e.text_content.to_s.strip.empty? })
             return build_mixed_simple_inline(elem, model, order)
           end
 
@@ -336,7 +339,7 @@ module Metanorma
               # no v3 home in this container (strong inside em, link
               # inside em): keep the child's text - structure is
               # unrepresentable, content is not (#292)
-              text = flatten_inline_text(child)
+              text = inline_child_text(tag, child)
               if text && !text.empty?
                 fragments << text
                 track_text_order(elem, text)

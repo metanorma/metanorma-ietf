@@ -13,47 +13,7 @@ module Metanorma
           name = build_inline_name(terms_node.title)
           section.name = name if name
 
-          # Vintage tolerance (WS3): one model maps <p> to .p and
-          # <term> to .term; another maps paragraphs to .paragraphs
-          # and puts Term entries on .terms itself. respond_to? guards
-          # also avoid Kernel#p (private) where .p is unmapped.
-          ps = if terms_node.respond_to?(:p) then terms_node.p
-               elsif terms_node.respond_to?(:paragraphs)
-                 terms_node.paragraphs
-               end
-          if ps
-            ps = [ps] unless ps.is_a?(Array)
-            ps.each do |p|
-              t = transform_paragraph(p)
-              safe_append(section, :t, t) if t
-            end
-          end
-
-          # a bare <dl> directly inside the terms section rendered as
-          # nothing at all (metanorma-ietf#376): the term and
-          # definitions handlers both pass definition lists through,
-          # the terms section itself did not
-          to_array(model_attr(terms_node, :definition_lists)).each do |dl|
-            list = transform_definition_list(dl)
-            safe_append(section, :dl, list) if list
-          end
-
-          # metanorma-ietf#380: the section's lists and notes dropped
-          # the same way; notes render as asides (metanorma-standoc
-          # maps the section note as of 3.5.29)
-          {
-            unordered_lists: [:ul, :transform_unordered_list],
-            ordered_lists: [:ol, :transform_ordered_list],
-          }.each do |attr, (tag, renderer)|
-            to_array(model_attr(terms_node, attr)).each do |child|
-              rendered = public_send(renderer, child)
-              safe_append(section, tag, rendered) if rendered
-            end
-          end
-          to_array(model_attr(terms_node, :notes)).each do |note|
-            aside = transform_note(note, section)
-            safe_append(section, :aside, aside) if aside
-          end
+          append_prefatory_blocks(section, terms_node)
 
           term_entries =
             terms_node.respond_to?(:term) ? to_array(terms_node.term) : []
@@ -70,12 +30,12 @@ module Metanorma
 
           term_entries.each do |term|
             term_sec = transform_term(term)
-            safe_append(section, :section, term_sec) if term_sec
+            append_ordered(section, :section, term_sec) if term_sec
           end
 
           nested_sections.each do |ts|
             sec = transform_terms_section(ts)
-            safe_append(section, :section, sec) if sec
+            append_ordered(section, :section, sec) if sec
           end
 
           clauses = terms_node.respond_to?(:clause) ? terms_node.clause : nil
@@ -83,7 +43,7 @@ module Metanorma
             clauses = [clauses] unless clauses.is_a?(Array)
             clauses.each do |cl|
               sec = transform_clause(cl)
-              safe_append(section, :section, sec) if sec
+              append_ordered(section, :section, sec) if sec
             end
           end
 
@@ -263,12 +223,9 @@ module Metanorma
             return flatten_inline_text(expr.name || expr)
           end
 
-          # MODEL GAP (metanorma-document 0.2.9): Designation maps
-          # only expression + geographic_area — <letter-symbol> and
-          # <graphical-symbol> designations are parse-ghosted, so no
-          # branch can reach them (#300; the former :letter_symbol /
-          # :graphical_symbol probes were dead guards). Re-add the
-          # branches on the model upgrade.
+          # Older presentation XML carries the designation inline.
+          return flatten_inline_text(designation) if text_inlines?(designation)
+
           ls_text(designation) || ""
         end
 
@@ -290,6 +247,9 @@ module Metanorma
         end
 
         def append_term_source(t, source, append_text)
+          if text_inlines?(source) && !source.origin
+            append_text.call(flatten_inline_text(source))
+          end
           origin = source.origin
           if origin
             target = origin.class.method_defined?(:bibitemid) &&
@@ -364,23 +324,8 @@ module Metanorma
           section = Rfcxml::V3::Section.new
           section.anchor = to_ncname(defn_node.id) if defn_node.id
 
-          title = defn_node.title
-          if title
-            name = Rfcxml::V3::Name.new
-            name_text = ls_text(title)
-            name.content = [name_text] if name_text && !name_text.empty?
-            section.name = name unless name.content.nil? || name.content.empty?
-          end
-
-          to_array(defn_node.definition_lists).each do |dl|
-            list = transform_definition_list(dl)
-            safe_append(section, :dl, list) if list
-          end
-
-          get_paragraphs(defn_node).each do |p|
-            t = transform_paragraph(p)
-            safe_append(section, :t, t) if t
-          end
+          section.name = build_inline_name(defn_node.title)
+          append_prefatory_blocks(section, defn_node)
 
           section
         end

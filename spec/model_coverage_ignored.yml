@@ -57,6 +57,7 @@ Metanorma::Document::Components::AncillaryBlocks::SourcecodeBlock:
   subsequence: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
 
 Metanorma::Document::Components::BibData::BibliographicItem:
+  suppress_status_note: "Controls generation of a bibliography status note. RFC v3 has no status-note generation switch."
   access_location: "relaton metadata; no RFC v3 carrier (parity with released leg)"
   biblio_tag: "relaton metadata; no RFC v3 carrier (parity with released leg)"
   classification: "relaton metadata; no RFC v3 carrier (parity with released leg)"
@@ -81,57 +82,21 @@ Metanorma::Document::Components::Blocks::Passthrough:
 
 Metanorma::Document::Components::Blocks::PermissionModel:
   classification: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  component: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  description: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  identifier: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  import: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  inherit: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  measurement_target: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   model: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
   obligation: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  permission: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  recommendation: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  requirement: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  specification: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  subject: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  verification: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Document::Components::Blocks::RecommendationModel:
   classification: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  component: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  description: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  identifier: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  import: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  inherit: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  measurement_target: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   model: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
   obligation: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  permission: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  recommendation: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  requirement: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  specification: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  subject: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  verification: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Document::Components::Blocks::RequirementClassification:
   tag: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
 
 Metanorma::Document::Components::Blocks::RequirementModel:
   classification: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  component: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  description: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  identifier: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  import: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  inherit: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  measurement_target: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   model: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
   obligation: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  permission: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  recommendation: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  requirement: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  specification: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  subject: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  verification: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Document::Components::ContribMetadata::ContributionElementMetadata:
   date_time: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
@@ -164,7 +129,6 @@ Metanorma::Document::Components::IdElements::Audio:
 
 Metanorma::Document::Components::IdElements::Image:
   inline_emf: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  inline_svg: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   longdesc: "released leg never rendered media (parity; no v3 home)"
 
 Metanorma::Document::Components::IdElements::Media:
@@ -195,11 +159,8 @@ Metanorma::Document::Components::Inline::EmRawElement:
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   del: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  input: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   string: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   tab: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
 Metanorma::Document::Components::Inline::ErefElement:
   add: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
@@ -207,14 +168,14 @@ Metanorma::Document::Components::Inline::ErefElement:
   custom_connective: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   del: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  input: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   locality: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   normative: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   tab: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
 Metanorma::Document::Components::Inline::ErrorMessage:
+  callout: "Generator diagnostic for an unresolved concept. RFC v3 has no diagnostic message field."
+  identifier: "Part of a generator diagnostic, outside the authored concept and its RFC cross-reference."
+  ruby: "Annotation of a generator diagnostic. RFC v3 has no diagnostic message field."
   add: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   del: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
@@ -301,11 +262,8 @@ Metanorma::Document::Components::Inline::LinkElement:
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   del: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  input: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   style: "OPEN (WS5b A3.4: released derived eref brackets= from link style=; wave batch 2)"
   tab: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   update_type: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
 
 Metanorma::Document::Components::Inline::LocalizedStringElement:
@@ -318,9 +276,6 @@ Metanorma::Document::Components::Inline::LocalizedStringsElement:
 
 Metanorma::Document::Components::Inline::NameWithIdElement:
   bookmark: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  input: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
 Metanorma::Document::Components::Inline::RenderedMathElement:
   abs_value: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
@@ -817,21 +772,14 @@ Metanorma::Document::Components::Inline::SemxElement:
 
 Metanorma::Document::Components::Inline::SmallCapElement:
   bookmark: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  input: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
 Metanorma::Document::Components::Inline::SpanElement:
   add: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  callout: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   del: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  input: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   style: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   tab: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
 Metanorma::Document::Components::Inline::StemInlineElement:
   block: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
@@ -841,10 +789,7 @@ Metanorma::Document::Components::Inline::StrongRawElement:
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   del: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  input: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   tab: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
 Metanorma::Document::Components::Inline::TermrefElement:
   base: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
@@ -854,12 +799,10 @@ Metanorma::Document::Components::Inline::TitleWithAnnotationElement:
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   del: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  input: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   tab: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
 Metanorma::Document::Components::Inline::XrefElement:
+  bookmark: "Point anchor with no text. RFC v3 anchors require a host element and cannot mark an arbitrary text position."
   location: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   nopage: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   nosee: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
@@ -887,11 +830,13 @@ Metanorma::Document::Components::Lists::ListItem:
   textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
 Metanorma::Document::Components::Lists::OrderedList:
+  type_attr: "Inherited unordered-list style. Ordered numbering maps from the separate type accessor to RFC v3 ol/@type."
   display: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   display_directives: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   display_style: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Document::Components::MultiParagraph::AdmonitionBlock:
+  depth: "Presentation heading depth. RFC v3 expresses hierarchy by nesting sections, with no depth attribute on this block."
   deviation: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   add: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   alignment: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
@@ -921,6 +866,7 @@ Metanorma::Document::Components::MultiParagraph::ParagraphsBlock:
   type_attr: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
 
 Metanorma::Document::Components::MultiParagraph::QuoteBlock:
+  depth: "Presentation heading depth. RFC v3 expresses hierarchy by nesting sections, with no depth attribute on this block."
   deviation: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   add: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   alignment: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
@@ -953,6 +899,7 @@ Metanorma::Document::Components::MultiParagraph::ReviewBlock:
   type_attr: "annotation/review carrier: cref pipeline is a bucket-A model-vintage deferral (#291)"
 
 Metanorma::Document::Components::Paragraphs::ParagraphBlock:
+  depth: "Presentation heading depth. RFC v3 expresses hierarchy by nesting sections, with no depth attribute on this block."
   deviation: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   add: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   alignment: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
@@ -960,15 +907,11 @@ Metanorma::Document::Components::Paragraphs::ParagraphBlock:
   coverpage: "coverpage-only flag; RFC v3 has no cover page (parity with released leg)"
   del: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  identifier: "OPEN metanorma-ietf#292: inline coverage family (identifier vocabulary)"
-  input: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  ruby: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   tab: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   type_attr: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
 
 Metanorma::Document::Components::Paragraphs::ParagraphWithFootnote:
+  depth: "Presentation heading depth. RFC v3 expresses hierarchy by nesting sections, with no depth attribute on this block."
   deviation: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   add: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   alignment: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
@@ -977,15 +920,11 @@ Metanorma::Document::Components::Paragraphs::ParagraphWithFootnote:
   del: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   footnotes: "OPEN metanorma-ietf#293: footnote family"
-  identifier: "OPEN metanorma-ietf#292: inline coverage family (identifier vocabulary)"
-  input: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  ruby: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   tab: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   type_attr: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
 
 Metanorma::Document::Components::ReferenceElements::Callout:
+  text_element: "Empty BasicElement for the inherited text child, carrying only contribution metadata. The visible marker is in callout.text."
   target_attr: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
 
 Metanorma::Document::Components::ReferenceElements::Citation:
@@ -1043,14 +982,9 @@ Metanorma::Document::Components::Tables::ColGroupElement:
 Metanorma::Document::Components::Tables::HeaderTableCell:
   bookmark: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   formula: "OPEN metanorma-ietf#294/#295/#297: container/coverage family (WS5b T4)"
-  identifier: "OPEN metanorma-ietf#292: inline coverage family (identifier vocabulary)"
-  input: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   permission: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
   recommendation: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
   requirement: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  ruby: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   valign: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
 
 Metanorma::Document::Components::Tables::TableBlock:
@@ -1063,25 +997,13 @@ Metanorma::Document::Components::Tables::TableBlock:
 Metanorma::Document::Components::Tables::TextTableCell:
   bookmark: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
   formula: "OPEN metanorma-ietf#294/#295/#297: container/coverage family (WS5b T4)"
-  identifier: "OPEN metanorma-ietf#292: inline coverage family (identifier vocabulary)"
-  input: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   permission: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
   recommendation: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
   requirement: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-  ruby: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   valign: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
 
-Metanorma::Document::Components::TextElements::RbElement:
-  ruby: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-
 Metanorma::Document::Components::TextElements::RubyElement:
-  pronunciation: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  ruby: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  ruby_base: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   ruby_paren: "UNTRIAGED: lazily-loaded model class (suite-order sweep); adjudicate on next ledger pass"
-  ruby_text: "UNTRIAGED: lazily-loaded model class (suite-order sweep); adjudicate on next ledger pass"
 
 Metanorma::Document::Components::TextElements::StemElement:
   block_attr: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
@@ -1089,10 +1011,6 @@ Metanorma::Document::Components::TextElements::StemElement:
 
 Metanorma::Document::Components::TextElements::StrikeElement:
   bookmark: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  input: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  ruby: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
 Metanorma::Document::Components::TextElements::TextElementType:
   elements: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
@@ -1100,10 +1018,6 @@ Metanorma::Document::Components::TextElements::TextElementType:
 Metanorma::Document::Components::TextElements::UnderlineElement:
   style: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   bookmark: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  input: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  ruby: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
 Metanorma::Document::Components::UpdateUnits::AmendmentRecord:
   affected_unit: "loose-leaf update units; no RFC v3 carrier (parity with released leg)"
@@ -1133,9 +1047,6 @@ Metanorma::Document::Elements::Input:
 Metanorma::Document::Elements::Label:
   bookmark: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   for_attr: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  input: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
 Metanorma::Document::Elements::Option:
   disabled: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
@@ -1264,6 +1175,7 @@ Metanorma::Ietf::Document::Metadata::IetfBibDataExtensionType:
   flavor: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Ietf::Document::Metadata::IetfBibliographicItem:
+  suppress_status_note: "Controls generation of a bibliography status note. RFC v3 has no status-note generation switch."
   access_location: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   biblio_tag: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   classification: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
@@ -1625,6 +1537,11 @@ Metanorma::Standoc::Document::AnnotationContainer:
   annotations: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Standoc::Document::AnnotationContainer::Annotation:
+  columnbreaks: "Column layout instruction. RFC v3 has no explicit column breaks."
+  imagemaps: "Review-only image map. RFC v3 cref cannot contain figures or interactive image maps."
+  svgmaps: "Review-only SVG map. RFC v3 cref cannot contain SVG artwork or map targets."
+  term_sources: "Review metadata outside the document body. RFC v3 cref has no structured terminology source."
+  toc_blocks: "Review-only table of contents. RFC v3 cref cannot contain lists."
   reviewer: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   to: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
@@ -1640,8 +1557,6 @@ Metanorma::Standoc::Document::Blocks::AmendBlock:
 
 Metanorma::Standoc::Document::Blocks::Form:
   action: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  input: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  label: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   tag: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Standoc::Document::Blocks::ToC:
@@ -1654,6 +1569,7 @@ Metanorma::Standoc::Document::Boilerplate:
   license_statement: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Standoc::Document::Lists::StandardUnorderedList:
+  type_attr: "Bullet style. RFC v3 ul supports bullet suppression but has no bullet type selector."
   display: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   display_directives: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
@@ -1827,6 +1743,9 @@ Metanorma::Standoc::Document::Sections::ContentSection:
   variant_title: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Standoc::Document::Sections::DefinitionSection:
+  bookmark: "Point anchor with no text. RFC v3 anchors require a host element and cannot mark an arbitrary text position."
+  columnbreaks: "Column layout instruction. RFC v3 has no explicit column breaks."
+  pagebreak: "Pagination instruction. RFC v3 has no explicit page breaks."
   inline_header: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   obligation: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   variant_title: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
@@ -1834,10 +1753,7 @@ Metanorma::Standoc::Document::Sections::DefinitionSection:
 Metanorma::Standoc::Document::Sections::FloatingTitle:
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   depth: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  input: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   tag: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
 Metanorma::Standoc::Document::Sections::Introduction:
   columnbreaks: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
@@ -1862,6 +1778,9 @@ Metanorma::Standoc::Document::Sections::StandardReferencesSection:
   variant_title: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Standoc::Document::Sections::TermsSection:
+  bookmark: "Point anchor with no text. RFC v3 anchors require a host element and cannot mark an arbitrary text position."
+  columnbreaks: "Column layout instruction. RFC v3 has no explicit column breaks."
+  pagebreak: "Pagination instruction. RFC v3 has no explicit page breaks."
   inline_header: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   obligation: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   term_sections: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
@@ -1876,12 +1795,9 @@ Metanorma::Standoc::Document::Terms::Designation:
   field_of_application: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   geographic_area: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   graphical_symbol: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  input: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   letter_symbol: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   sources: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   tab: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   usage_info: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
 
 Metanorma::Standoc::Document::Terms::FmtDefinition:
@@ -1934,20 +1850,14 @@ Metanorma::Standoc::Document::Terms::TermNameElement:
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   del: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  input: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   tab: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
 Metanorma::Standoc::Document::Terms::TermSource:
   add: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   bookmark: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   del: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
   erefstack: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  input: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
   tab: "0.4.x model migration: attribute introduced/renamed on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
 Relaton::Bib::LocalizedString:
   locale: "0.4.x model migration: relaton-bib locale tag surfaces on the localized string; the transformer renders content only (0.4.x re-adjudication pending)"
@@ -1988,15 +1898,9 @@ Metanorma::Document::Components::Inline::FmtTermsourceElement:
 
 Metanorma::Document::Elements::Add:
   bookmark: "0.4.x model migration: attribute introduced on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  input: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
 Metanorma::Document::Elements::Del:
   bookmark: "0.4.x model migration: attribute introduced on the unified models; no RFC v3 carrier in the transformer yet (0.4.x re-adjudication pending)"
-  input: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  label: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
-  textarea: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
 Metanorma::Standoc::Document::Elements::FormInput:
   checked: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
@@ -2006,4 +1910,49 @@ Metanorma::Standoc::Document::Elements::FormInput:
   readonly: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
 
 Metanorma::Standoc::Document::Elements::Label:
+  bookmark: "Point anchor with no text. RFC v3 anchors require a host element and cannot mark an arbitrary text position."
   for_attr: "form-input vocabulary; RFC v3 has no form carrier (released leg never rendered forms)"
+
+Metanorma::Document::Components::AncillaryBlocks::LiteralBlock:
+  bookmark: "Point anchor with no text. RFC v3 anchors require a host element and cannot mark an arbitrary text position."
+
+Metanorma::Document::Components::AncillaryBlocks::SourcecodeBody:
+  bookmark: "Point anchor with no text. RFC v3 anchors require a host element and cannot mark an arbitrary text position."
+
+Metanorma::Document::Components::Inline::FmtIdentifierElement:
+  bookmark: "Point anchor with no text. RFC v3 anchors require a host element and cannot mark an arbitrary text position."
+
+Metanorma::Document::Components::Inline::KeywordElement:
+  bookmark: "Point anchor with no text. RFC v3 anchors require a host element and cannot mark an arbitrary text position."
+
+Metanorma::Document::Components::Inline::SubElement:
+  bookmark: "Point anchor with no text. RFC v3 anchors require a host element and cannot mark an arbitrary text position."
+
+Metanorma::Document::Components::Inline::SupElement:
+  bookmark: "Point anchor with no text. RFC v3 anchors require a host element and cannot mark an arbitrary text position."
+
+Metanorma::Document::Components::Inline::TtElement:
+  bookmark: "Point anchor with no text. RFC v3 anchors require a host element and cannot mark an arbitrary text position."
+
+Metanorma::Document::Components::Lists::UnorderedList:
+  type_attr: "Bullet style. RFC v3 ul supports bullet suppression but has no bullet type selector."
+
+Metanorma::Standoc::Document::Elements::Option:
+  disabled: "Option availability. RFC v3 has no interactive selection controls."
+
+Metanorma::Standoc::Document::Elements::Select:
+  checked: "Interactive check state. RFC v3 has no checkable controls."
+  disabled: "Control availability. RFC v3 has no interactive form controls."
+  maxlength: "Input validation. RFC v3 has no maximum field length."
+  minlength: "Input validation. RFC v3 has no minimum field length."
+  readonly: "Editing constraint. RFC v3 has no editable fields."
+  multiple: "Selection cardinality. RFC v3 cannot limit interactive choices."
+
+Metanorma::Standoc::Document::Elements::Textarea:
+  checked: "Interactive check state. RFC v3 has no checkable controls."
+  disabled: "Control availability. RFC v3 has no interactive form controls."
+  maxlength: "Input validation. RFC v3 has no maximum field length."
+  minlength: "Input validation. RFC v3 has no minimum field length."
+  readonly: "Editing constraint. RFC v3 has no editable fields."
+  cols: "Width of an editable text area. RFC v3 has no text area widget."
+  rows: "Height of an editable text area. RFC v3 has no text area widget."

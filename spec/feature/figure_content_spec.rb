@@ -8,6 +8,36 @@ RSpec.describe "IETF figure and image content (#296, #305)" do
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQD" \
         "wAEhQGAhKmMIQAAAABJRU5ErkJggg==".freeze
 
+  [true, false].each do |presentation|
+    it "keeps both SVG drawings with presentation=#{presentation}" do
+      input = <<~XML
+        #{BLANK_HDR}
+        <sections><clause id="body"><title>Body</title>
+        <figure id="direct"><p>Before</p>
+          <svg xmlns="http://www.w3.org/2000/svg"><circle r="10"/></svg>
+          <p>After</p></figure>
+        <figure id="parent"><figure id="sub"><name>Detail</name>
+          <svg xmlns="http://www.w3.org/2000/svg"><path d="M0 1"/></svg>
+        </figure></figure>
+        </clause></sections></metanorma>
+      XML
+      transformer = Metanorma::Ietf::Transformer
+      out = transformer.convert(input, presentation: presentation)
+      xml = Nokogiri::XML(out, &:strict)
+      ns = { "s" => "http://www.w3.org/2000/svg" }
+      expect(xml.xpath("//artwork").size).to eq(2)
+      direct = xml.at_xpath("//figure[@anchor='direct']")
+      expect(direct.at_xpath("preamble").text).to eq("Before")
+      circle = direct.at_xpath("artwork[@type='svg']/s:svg/s:circle", ns)
+      expect(circle["r"]).to eq("10")
+      expect(direct.at_xpath("postamble").text).to eq("After")
+      parent = xml.at_xpath("//figure[@anchor='parent']")
+      sub = parent.at_xpath("artwork[@anchor='sub'][@type='svg']")
+      expect(sub["name"]).to eq("Detail")
+      expect(sub.at_xpath("s:svg/s:path", ns)["d"]).to eq("M0 1")
+    end
+  end
+
   it "folds subfigure content into the parent figure" do
     # was pending: subfigure fold inputs were parse-ghosted (#296/#303);
     # FigureBlock maps the subfigures now
