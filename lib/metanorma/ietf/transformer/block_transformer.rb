@@ -554,7 +554,11 @@ module Metanorma
           content = c ? (c.is_a?(Array) ? c.join : c.to_s) : ""
           if content.strip.empty? && sc_node.respond_to?(:body) && sc_node.body
             body = sc_node.body
-            return CGI.escapeHTML(sourcecode_body_text(body)) if body.respond_to?(:each_body_node)
+            blocks = Metanorma::Document::Components::AncillaryBlocks
+            if defined?(blocks::SourcecodeBody) &&
+                body.is_a?(blocks::SourcecodeBody)
+              return CGI.escapeHTML(sourcecode_body_text(body))
+            end
 
             bc = body.content
             content = bc.is_a?(Array) ? bc.join : bc.to_s
@@ -562,8 +566,8 @@ module Metanorma
           content
         end
 
-        # The typed sourcecode body (metanorma >= 3.6.14) hands back the
-        # listing as text runs and inline models, not raw markup. The
+        # The typed sourcecode body returns the listing as text runs
+        # and inline models, not raw markup. The
         # presentation layer leaves each inline element TWICE: the
         # semantic original, then a semx carrying its rendering. Keep
         # the rendering, drop the original it renders (WS3,
