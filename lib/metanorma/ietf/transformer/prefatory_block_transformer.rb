@@ -62,11 +62,32 @@ module Metanorma
             append_ordered(section, :t, transform_term_sources([child]))
           elsif child.element_order&.any?
             t = prefatory_text(child)
-            build_interleaved_content(t, child, child.element_order)
+            build_interleaved_content(t, child, child.element_order,
+                                      builder: :prefatory_inline)
             append_ordered(section, :t, t)
           else
             append_prefatory_text(section, flatten_inline_text(child), child)
           end
+        end
+
+        REFERENCE_BUILDERS = {
+          "xref" => :build_xref, "link" => :build_link,
+          "eref" => :build_eref_xref
+        }.freeze
+
+        # Map targets are singular, while inline references are collections.
+        # Keep the target and flatten the full label, including plain emphasis.
+        def prefatory_inline(parent, tag, index)
+          builder = REFERENCE_BUILDERS[tag]
+          return build_inline_element(parent, tag, index) unless builder
+
+          child = to_array(model_attr(parent, tag))[index]
+          return unless child
+
+          ref = public_send(builder, child)
+          label = flatten_inline_text(child)
+          ref.content = [label] if ref && !label.to_s.empty?
+          ref
         end
 
         def prefatory_text(node)
@@ -108,14 +129,14 @@ module Metanorma
         end
 
         def append_map_link(section, area)
-          link = if area.xref then build_xref(area.xref)
-                 elsif area.link then build_link(area.link)
-                 elsif area.eref then build_eref_xref(area.eref)
-                 end
+          tag = REFERENCE_BUILDERS.keys.find { |name| model_attr(area, name) }
+          return unless tag
+
+          link = prefatory_inline(area, tag, 0)
           return unless link
 
           t = Rfcxml::V3::Text.new
-          append_ordered(t, area.link ? :eref : :xref, link)
+          append_ordered(t, tag == "link" ? :eref : :xref, link)
           append_ordered(section, :t, t)
         end
 
@@ -142,7 +163,8 @@ module Metanorma
           "description" => :description, "component" => :component,
           "specification" => :specification, "verification" => :verification,
           "measurement-target" => :measurement_target, "import" => :import,
-          "example" => :example, "subject" => :subject, "inherit" => :inherit
+          "example" => :example, "subject" => :subject, "inherit" => :inherit,
+          "classification" => :classification
         ).freeze
         PROVISION_BLOCKS = {
           "p" => :p, "ul" => :ul, "ol" => :ol, "table" => :table,
@@ -162,13 +184,22 @@ module Metanorma
         def append_provision_part(section, kind, child)
           case kind
           when *PROVISIONS.keys then append_provision(section, kind, child)
-          when "subject", "inherit"
-            append_prefatory_text(section, flatten_inline_text(child))
+          when "subject" then append_prefatory_text(section, child)
+          when "inherit" then append_prefatory_inline(section, kind, child)
+          when "classification" then append_classification(section, child)
           when "example" then append_prefatory_child(section, kind, child)
-          else
-            each_mapped_child(child, PROVISION_BLOCKS) do |name, block|
-              append_prefatory_child(section, name, block)
-            end
+          else append_provision_blocks(section, child)
+          end
+        end
+
+        def append_classification(section, child)
+          parts = [child.tag, flatten_inline_text(child.value)]
+          append_prefatory_text(section, parts.compact.join(": "))
+        end
+
+        def append_provision_blocks(section, child)
+          each_mapped_child(child, PROVISION_BLOCKS) do |name, block|
+            append_prefatory_child(section, name, block)
           end
         end
       end

@@ -10,8 +10,39 @@ RSpec.describe Metanorma::Ietf::Transformer do
   end
 
   section_types = %w[terms definitions]
+  let(:containers) do
+    {
+      "paragraph" => "<p>%s</p>",
+      "em" => "<p><em>%s</em></p>",
+      "strong" => "<p><strong>%s</strong></p>",
+      "tt" => "<p><tt>%s</tt></p>",
+      "sub" => "<p><sub>%s</sub></p>",
+      "sup" => "<p><sup>%s</sup></p>",
+      "span" => '<p><span class="custom">%s</span></p>',
+      "link" => '<p><link target="https://example.org">%s</link></p>',
+      "xref" => '<p><xref target="paragraph">%s</xref></p>',
+      "eref" => '<p><eref bibitemid="DOC">%s</eref></p>',
+      "literal" => "<pre>%s</pre>",
+      "listing" => "<sourcecode><body>%s</body></sourcecode>",
+      "cell" => "<table><tbody><tr><td>%s</td></tr></tbody></table>",
+      "item" => "<ul><li>%s</li></ul>",
+    }
+  end
+  let(:parts) do
+    %w[description specification measurement-target verification
+       import component]
+  end
+
+  provision_types = %w[requirement recommendation permission]
   [true, false].each do |presentation|
     context "with presentation=#{presentation}" do
+      let(:run) do
+        <<~XML.strip
+          <strong>left <identifier>ID</identifier> <callout target="a">3</callout> <ruby><ruby-pronunciation value="r"/>b</ruby> <label>Size</label> <input value="2"/> <textarea value="bytes"/> <select><option>A</option><option>B</option></select> <del>old</del><add>new</add> right</strong>
+        XML
+      end
+      let(:words) { "left ID <3> b (r) Size 2 bytes A, B new right" }
+
       let(:xml) do
         render_sections(<<~XML, presentation: presentation)
           <clause id="body"><title>Body</title>
@@ -20,6 +51,132 @@ RSpec.describe Metanorma::Ietf::Transformer do
           <sourcecode id="listing"><body>x<identifier>token</identifier><callout target="b">2</callout>y</body></sourcecode>
           </clause>
         XML
+      end
+
+      def normalized(node)
+        node.text.gsub(/[[:space:]]+/, " ").strip
+      end
+
+      def nested_sections
+        containers.map do |id, template|
+          block = format(template, run)
+          %(<clause id="#{id}"><title>T</title>#{block}</clause>)
+        end.join
+      end
+
+      it "keeps the complete run once through nested inline containers" do
+        result = render_sections(nested_sections, presentation: presentation)
+        actual = result.xpath("./section").to_h do |section|
+          [section["anchor"], normalized(section)]
+        end
+        expect(actual).to eq(containers.transform_values { "T #{words}" })
+      end
+
+      def listing
+        <<~XML
+          <clause id="c"><title>Code</title>
+          <sourcecode><body>before <select><option>X</option><option>Y</option></select> <link target="https://example.org">#{run}</link> after</body></sourcecode>
+          </clause>
+        XML
+      end
+
+      it "keeps listing choices and the authored text of rendered links" do
+        result = render_sections(listing, presentation: presentation)
+        expect(normalized(result.at_xpath(".//sourcecode")))
+          .to eq("before X, Y #{words} after")
+      end
+
+      def terms_with_sources
+        <<~XML
+          <terms id="g"><title>#{run}</title><floating-title>#{run}</floating-title>
+          <termsource status="modified"><origin bibitemid="DOC"/><modification><p>#{run}</p></modification></termsource>
+          <term id="t1">
+            <preferred><expression><name>First #{run}</name></expression></preferred>
+            <admitted><expression><name>Also #{run}</name></expression></admitted>
+            <deprecates><expression><name>Was #{run}</name></expression></deprecates>
+            <definition><verbal-definition><p>Def</p></verbal-definition></definition>
+            <termsource>From #{run}</termsource>
+          </term></terms>
+        XML
+      end
+
+      it "keeps titles, term names, sources and modifications in order" do
+        result = render_sections(terms_with_sources, presentation: presentation)
+        expect(normalized(result)).to eq(
+          "#{words} #{words} [SOURCE: , modified — #{words}] First #{words} " \
+          "Also #{words} DEPRECATED: Was #{words} Def [SOURCE: From #{words}]",
+        )
+      end
+
+      def form_and_maps
+        <<~XML
+          <definitions id="g"><title>G</title>
+          <form><label>Field #{run}</label><textarea value="Value"/></form>
+          <imagemap><figure><image src="map.png"/></figure>
+          <area><link target="https://example.org">Area #{run}</link></area></imagemap>
+          <svgmap><figure><svg xmlns="http://www.w3.org/2000/svg"><circle r="3"/></svg></figure>
+          <target href="key"><xref target="g">Key #{run}</xref></target></svgmap>
+          </definitions>
+        XML
+      end
+
+      it "keeps form labels and both kinds of map targets" do
+        result = render_sections(form_and_maps, presentation: presentation)
+        expect(normalized(result))
+          .to eq("G Field #{words} Value Area #{words} Key #{words}")
+      end
+
+      def provision(kind)
+        blocks = parts.map do |part|
+          "<#{part}><p>#{part} #{run}</p></#{part}>"
+        end
+        <<~XML
+          <terms id="g"><title>G</title><#{kind} model="default" id="r">
+          <title>Title #{run}</title><identifier>/abc</identifier><subject>Users</subject>
+          <classification><tag>Category</tag><value>For <link target="https://example.org">#{run}</link></value></classification>
+          <inherit>From <xref target="g"/></inherit>
+          #{blocks.join}<example><p>Eg #{run}</p></example>
+          <permission model="default"><description><p>Nested #{run}</p></description></permission>
+          </#{kind}></terms>
+        XML
+      end
+
+      def prefatory_labels
+        label = "See <em>this</em> now"
+        <<~XML
+          <terms id="g"><title>G</title>
+          <floating-title><link target="https://example.org">#{label}</link></floating-title>
+          <termsource><xref target="g">#{label}</xref></termsource>
+          <imagemap><figure><image src="map.png"/></figure>
+          <area><link target="https://example.org">#{label}</link></area></imagemap>
+          <svgmap><figure><svg xmlns="http://www.w3.org/2000/svg"><path d="M1 1"/></svg></figure>
+          <target href="key"><xref target="g">#{label}</xref></target></svgmap>
+          <requirement model="default"><inherit>From <xref target="g">#{label}</xref>
+          and <eref bibitemid="DOC">#{label}</eref></inherit></requirement>
+          </terms>
+        XML
+      end
+
+      it "keeps nested wording in prefatory references without identifiers" do
+        result = render_sections(prefatory_labels, presentation: presentation)
+        labels = result.xpath(".//xref | .//eref").map(&:text)
+        expect(labels).to eq(Array.new(6, "See this now"))
+      end
+
+      def provision_text(kind)
+        blocks = parts.map { |part| "#{part} #{words}" }.join(" ")
+        "G #{kind.capitalize} /abc Title #{words} Users Category: " \
+          "For #{words} From #{blocks} EXAMPLE Eg #{words} " \
+          "Permission Nested #{words}"
+      end
+
+      provision_types.each do |kind|
+        it "preserves all #{kind} parts and nested provisions" do
+          result = render_sections(provision(kind), presentation: presentation)
+          targets = result.xpath(".//xref/@target").map(&:value)
+          expect([normalized(result), targets])
+            .to eq([provision_text(kind), ["g"]])
+        end
       end
 
       it "keeps inline identifiers and ruby readings exactly once" do

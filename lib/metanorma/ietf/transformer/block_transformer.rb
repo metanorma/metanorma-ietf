@@ -65,6 +65,7 @@ module Metanorma
         end
 
         def build_interleaved_content(text_elem, p_node, src_order,
+                                      builder: :build_inline_element,
                                       counters: Hash.new(0))
           content_fragments = []
           prev_was_inline = false
@@ -79,7 +80,7 @@ module Metanorma
               rfc_tag = INLINE_TAG_MAP[tag] || tag
               idx = counters[tag]
 
-              inline_obj = build_inline_element(p_node, tag, idx)
+              inline_obj = public_send(builder, p_node, tag, idx)
 
               if inline_obj
                 prev_was_inline = emit_inline_result(text_elem, inline_obj,
@@ -585,7 +586,6 @@ module Metanorma
             when String then node
             when body.class::Comment then "<!--#{node.text}-->"
             when inline::BrElement then "\n"
-            when Metanorma::Document::Elements::Del then ""
             when inline::SemxElement then semx_listing_text(body.class, node)
             when inline::FmtIdentifierElement
               # Presentation pairs the semantic identifier with its
@@ -593,18 +593,31 @@ module Metanorma
               previous = nodes[index - 1] if index.positive?
               next "" if previous.is_a?(inline::IdentifierElement)
 
-              body.class.listing_part(node)
-            when Metanorma::Document::Components::TextElements::RubyElement
-              ruby_text(node)
-            when Metanorma::Document::Elements::Input
-              inline_child_text("input", node)
+              listing_inline_text(body.class, node)
             else
               next "" if rendered.include?(model_attr(node, :id).to_s)
-              next flatten_inline_text(node) if text_inlines?(node)
 
-              body.class.listing_part(node)
+              listing_inline_text(body.class, node)
             end
           end.join
+        end
+
+        # The same inline vocabulary occurs in the listing and in each
+        # semx rendering. Select inherits Input but carries its own options.
+        def listing_inline_text(body_class, node)
+          case node
+          when Metanorma::Document::Elements::Del then ""
+          when Metanorma::Document::Components::TextElements::RubyElement
+            ruby_text(node)
+          when Metanorma::Document::Elements::Select
+            inline_child_text("select", node)
+          when Metanorma::Document::Elements::Input
+            inline_child_text("input", node).to_s
+          else
+            return flatten_inline_text(node).to_s if text_inlines?(node)
+
+            body_class.listing_part(node)
+          end
         end
 
         # A semx rendering's text; a bare rendered link (no link text)
@@ -613,9 +626,7 @@ module Metanorma
           link = Metanorma::Document::Components::Inline::LinkElement
           parts = []
           semx.each_mixed_content do |child|
-            next if child.is_a?(Metanorma::Document::Elements::Del)
-
-            text = body_class.listing_part(child)
+            text = listing_inline_text(body_class, child)
             text = child.target.to_s if child.is_a?(link) && text.strip.empty?
             parts << text
           end

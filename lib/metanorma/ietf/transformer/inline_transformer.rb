@@ -8,10 +8,22 @@ module Metanorma
         # labels, literal blocks and ordinary mixed content alike.
         TEXT_INLINES = %w[identifier callout ruby label input textarea
                           select add del].freeze
+        INLINE_CONTAINERS = %w[em strong tt sub sup span smallcap strike
+                               underline keyword link xref eref].freeze
 
+        # Look through authored inline wrappers only. Presentation copies
+        # and block children have their own rendering paths. An order entry
+        # alone does not imply the XML mapping retained the child.
         def text_inlines?(node)
-          model_attr(node, :element_order)&.any? do |entry|
-            !entry.text? && TEXT_INLINES.include?(entry.element_tag)
+          order = model_attr(node, :element_order)
+          return false unless order
+
+          order.map(&:element_tag).uniq.any? do |tag|
+            if TEXT_INLINES.include?(tag)
+              to_array(model_attr(node, tag)).any?
+            elsif INLINE_CONTAINERS.include?(tag)
+              to_array(model_attr(node, tag)).any? { |c| text_inlines?(c) }
+            end
           end
         end
 
@@ -20,6 +32,9 @@ module Metanorma
           # RFC v3 has no change marks. Keep additions through the
           # regular descendant walk and omit the entire deleted subtree.
           when "del" then nil
+          when "link"
+            label = flatten_inline_text(child)
+            label.to_s.strip.empty? ? model_attr(child, :target).to_s : label
           when "callout" then "<#{ls_text(child)}>"
           when "ruby" then ruby_text(child)
           when "input", "textarea"

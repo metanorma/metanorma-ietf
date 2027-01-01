@@ -316,8 +316,13 @@ module Metanorma
           fragments = []
           counters = Hash.new(0)
           built_children = 0
-          order.each do |e|
+          order.each_with_index do |e, index|
             if e.text?
+              # Ignore indentation around nested markup, keeping the
+              # whitespace between two authored inline children.
+              edge = index.zero? || index == order.size - 1
+              next if edge && e.text_content.to_s.match?(/\A\s*\n\s*\z/)
+
               fragments << e.text_content.to_s
               track_text_order(elem, e.text_content.to_s)
               next
@@ -395,10 +400,7 @@ module Metanorma
           end
           links.each do |l|
             # a bare link renders as its target text (N4)
-            text = flatten_inline_text(l)
-            if (text.nil? || text.empty?) && l.respond_to?(:target)
-              text = l.target.to_s
-            end
+            text = inline_child_text("link", l)
             next if text.nil? || text.empty?
 
             elem.content = to_array(elem.content) + [text]

@@ -81,20 +81,14 @@ Metanorma::Document::Components::Blocks::Passthrough:
   formats: "UNTRIAGED: see docs/ws5c/c2-model-vs-transformer.md (+ session diff.txt); adjudicate on next ledger pass"
 
 Metanorma::Document::Components::Blocks::PermissionModel:
-  classification: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
   model: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
   obligation: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
 
 Metanorma::Document::Components::Blocks::RecommendationModel:
-  classification: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
   model: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
   obligation: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
 
-Metanorma::Document::Components::Blocks::RequirementClassification:
-  tag: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
-
 Metanorma::Document::Components::Blocks::RequirementModel:
-  classification: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
   model: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
   obligation: "OPEN metanorma-ietf#299 + metanorma-document#46: reqt family (model-blocked)"
 

@@ -281,20 +281,12 @@ module Metanorma
           # (#300): the released path did not gate it on "modified"
           mod = model_attr(source, :modification)
           if mod
-            # mixed_text: the modification carries its text in
-            # paragraphs (SourceModification maps p); the wrapper
-            # model's own text runs are empty (#300)
-            mod_text = if mod.respond_to?(:p) && mod.p.to_a.any?
-              mod.p.to_a.filter_map { |para|
-                mt = mixed_text(para)
-                mt unless mt.to_s.empty?
-              }.join(" ")
-            else
-              mt = mixed_text(mod)
-              mt.to_s.empty? ? nil : mt
-            end
-            append_text.call(" \u2014 #{mod_text}") if mod_text &&
-              !mod_text.empty?
+            paragraphs = to_array(model_attr(mod, :p))
+            paragraphs = [mod] if paragraphs.empty?
+            mod_text = paragraphs.map do |para|
+              text_inlines?(para) ? flatten_inline_text(para) : mixed_text(para)
+            end.reject { |text| text.to_s.empty? }.join(" ")
+            append_text.call(" \u2014 #{mod_text}") unless mod_text.empty?
           end
         end
 
